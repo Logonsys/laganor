@@ -11,7 +11,7 @@ text of its GitHub release.
 
 First release.
 
-- Backups of SQL Server, PostgreSQL, MySQL and MariaDB through pluggable engines:
+- Backups of PostgreSQL, SQL Server, MySQL and MariaDB through pluggable engines:
   full, differential and log backups where the engine has them, whole-server
   PostgreSQL backups with WAL, and point-in-time restores.
 - Client-side encryption with escrowed keys, compression, and storage on file

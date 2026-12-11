@@ -1,6 +1,6 @@
 # Laganor
 
-Backup and restore for SQL Server, PostgreSQL, MySQL and MariaDB. Backups are encrypted on your server, stored where you choose and test-restored on a schedule.
+Backup and restore for PostgreSQL, SQL Server, MySQL and MariaDB. Backups are encrypted on your server, stored where you choose and test-restored on a schedule.
 
 [Website](https://laganor.com) | [Documentation](https://laganor.com/docs/) | [Download](https://github.com/logonsys/laganor/releases/latest)
 
@@ -18,8 +18,8 @@ Backup and restore for SQL Server, PostgreSQL, MySQL and MariaDB. Backups are en
 
 | Database | Full | Differential | Log | Point in time |
 |---|---|---|---|---|
-| SQL Server | Yes | Yes | Transaction log | Yes |
 | PostgreSQL | Database or server | No | WAL | Yes |
+| SQL Server | Yes | Yes | Transaction log | Yes |
 | MySQL | Yes | No | Binary log | Yes |
 | MariaDB | Yes | No | Binary log | Yes |
 

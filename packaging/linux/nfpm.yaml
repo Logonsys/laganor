@@ -10,7 +10,7 @@ vendor: Logonsys
 homepage: https://laganor.com
 license: AGPL-3.0-only
 description: |
-  Laganor by Logonsys: database backup service for SQL Server, PostgreSQL,
+  Laganor by Logonsys: database backup service for PostgreSQL, SQL Server,
   MySQL and MariaDB with client-side encryption, pluggable storage, retention,
   restore drills, a web console, a REST API and a command-line tool.
 deb:

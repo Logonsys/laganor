@@ -30,11 +30,14 @@ USER 10001:10001
 The vault key must not live next to the vault (see
 [secret-vault.md](secret-vault.md)). In a container it comes from a file the
 orchestrator mounts, through `LAGANOR_VAULT_KEY_FILE` (protector `env`). Create
-it once, keep a copy outside the host, and never put it in the volume:
+it once, keep a copy outside the host, and never put it in the volume. On Linux
+the container's user (10001) must own it; Docker Desktop needs no owner change.
+The scripts `https://laganor.com/install.sh` and `install.ps1` do all of this:
 
 ```sh
 openssl rand -base64 32 > laganor-vault-key
 chmod 0400 laganor-vault-key
+sudo chown 10001:10001 laganor-vault-key
 ```
 
 With Docker Compose, `packaging/container/compose.yaml` mounts that file as a
