@@ -1,6 +1,7 @@
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
+  --mark-band: #ece8de;
   --bg: #1b1e23;
   --p1: #22262c;
   --p2: #2a2f36;
@@ -20,6 +21,7 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
+  --mark-band: #1e2c37;
   --bg: #f4f5f7;
   --p1: #ffffff;
   --p2: #eceef1;
@@ -120,13 +122,36 @@ body {
   font-size: 14px;
 }
 
+.app a.brand.large {
+  gap: 10px;
+  font-size: 18px;
+}
+
 .mark {
-  width: 18px;
-  height: 18px;
-  border: 3px solid var(--fg);
-  border-radius: 3px;
-  box-sizing: border-box;
-  display: inline-block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.brand.large .mark {
+  width: 36px;
+  height: 36px;
+}
+
+.mark-band {
+  fill: var(--mark-band);
+}
+
+.mark-line {
+  fill: #73899a;
+}
+
+.mark-core {
+  fill: #56707f;
+}
+
+.mark-dot {
+  fill: #d9622b;
 }
 
 .ver {
@@ -1810,6 +1835,7 @@ dl.enrol dd {
   :root[data-theme='dark'],
   :root[data-theme='light'] {
     color-scheme: light;
+    --mark-band: #1e2c37;
     --bg: #ffffff;
     --p1: #ffffff;
     --p2: #ffffff;
@@ -2106,7 +2132,7 @@ input.num {
   flex-direction: column;
   align-items: center;
   box-sizing: border-box;
-  padding: max(24px, calc(33.3vh - 56px)) 16px 48px;
+  padding: max(24px, calc(33.3vh - 72px)) 16px 48px;
 }
 
 .cardbrand {
@@ -2115,7 +2141,7 @@ input.num {
   align-items: center;
   justify-content: flex-end;
   gap: 4px;
-  height: 40px;
+  height: 56px;
   margin-bottom: 16px;
 }
 

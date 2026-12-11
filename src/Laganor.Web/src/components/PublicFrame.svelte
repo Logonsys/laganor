@@ -22,7 +22,7 @@
   <a class="skip" href="#main">{t('shell.skip')}</a>
   <div class="cardframe">
     <header class="cardbrand">
-      <Mark href={brandHref} />
+      <Mark href={brandHref} large />
       {#if hostName !== ''}<span class="mono host">{hostName}</span>{/if}
     </header>
     <main class="card" class:wide-card={wide} id="main" tabindex="-1">

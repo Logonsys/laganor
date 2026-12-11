@@ -2945,7 +2945,6 @@
   "tone.warn": "Warning",
   "topbar.failedTasks.one": "{count} failed task",
   "topbar.failedTasks.other": "{count} failed tasks",
-  "topbar.mark": "Laganor mark placeholder",
   "topbar.search": "Search inventory",
   "topbar.warnings.one": "{count} warning",
   "topbar.warnings.other": "{count} warnings",
