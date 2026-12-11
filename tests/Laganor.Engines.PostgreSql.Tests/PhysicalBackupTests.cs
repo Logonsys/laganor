@@ -1,0 +1,321 @@
+using System.Text.Json;
+using Laganor.Core.Chains;
+using Laganor.Core.Engines;
+using Laganor.Core.Jobs;
+using Laganor.Core.Preflight;
+using Laganor.Engines.PostgreSql.Physical;
+using Laganor.Engines.PostgreSql.Tools;
+using Xunit;
+
+namespace Laganor.Engines.PostgreSql.Tests;
+
+public sealed class PhysicalBackupTests
+{
+    private const string System = "7312345678901234567";
+    private static readonly string[] _databases = ["shop", "crm"];
+
+    private static ChainArtifact Artifact(string id, BackupKind kind, string start, string end, int minute, string system = System, string timeline = "1", string format = PhysicalNames.PhysicalFormat)
+        => new(
+            id,
+            kind,
+            false,
+            new DateTimeOffset(2026, 12, 10, 10, minute, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 12, 10, 10, minute, 30, TimeSpan.Zero),
+            new Dictionary<string, string>
+            {
+                [PhysicalNames.Format] = kind == BackupKind.Log ? PhysicalNames.WalFormat : format,
+                [PhysicalNames.StartLsn] = start,
+                [PhysicalNames.EndLsn] = end,
+                [PhysicalNames.SystemId] = system,
+                [PhysicalNames.Timeline] = timeline,
+                [PhysicalNames.Databases] = JsonSerializer.Serialize(_databases),
+            });
+
+    [Fact]
+    public void WalLocationsParseCompareAndPrintLikePostgreSql()
+    {
+        var low = Lsn.Parse("0/16B3748");
+        var high = Lsn.Parse("1/0");
+
+        Assert.Equal(0x16B3748UL, low.Value);
+        Assert.Equal(0x1_0000_0000UL, high.Value);
+        Assert.True(low < high);
+        Assert.Equal("0/16B3748", low.ToString());
+        Assert.Equal("1/0", high.ToString());
+        Assert.Equal(high, Lsn.Max(low, high));
+        Assert.False(Lsn.TryParse("16B3748", out _));
+        Assert.False(Lsn.TryParse("0/", out _));
+        Assert.False(Lsn.TryParse("x/1", out _));
+    }
+
+    [Fact]
+    public void TheManifestGivesTheWalRangeAndTheFileSizes()
+    {
+        const string manifest = """
+            { "PostgreSQL-Backup-Manifest-Version": 1,
+              "Files": [ { "Path": "global/pg_control", "Size": 8192 }, { "Path": "PG_VERSION", "Size": 3 } ],
+              "WAL-Ranges": [ { "Timeline": 1, "Start-LSN": "0/2000028", "End-LSN": "0/2000100" } ] }
+            """;
+
+        var range = Assert.Single(BaseBackupManifest.WalRanges(manifest));
+        Assert.Equal(new WalRange(1, Lsn.Parse("0/2000028"), Lsn.Parse("0/2000100")), range);
+        Assert.Equal(8192, BaseBackupManifest.FileSizes(manifest)["global/pg_control"]);
+        Assert.Throws<InvalidDataException>(() => BaseBackupManifest.WalRanges("""{ "WAL-Ranges": [] }"""));
+    }
+
+    [Fact]
+    public void AFullSegmentWinsOverAPartialOneAndTheLaterBackupWinsAmongEquals()
+    {
+        var files = new[]
+        {
+            WalSegmentFile.From("a/000000010000000000000003.partial", 0)!,
+            WalSegmentFile.From("b/000000010000000000000003.gz", 1)!,
+            WalSegmentFile.From("b/000000010000000000000004.gz.partial", 1)!,
+            WalSegmentFile.From("c/000000010000000000000004.partial", 2)!,
+            WalSegmentFile.From("a/000000010000000000000002", 0)!,
+        };
+
+        var chosen = WalSelection.Choose(files);
+
+        Assert.Equal(["a/000000010000000000000002", "b/000000010000000000000003.gz", "c/000000010000000000000004.partial"], chosen.Select(f => f.Path));
+        Assert.True(chosen[1].Compressed);
+        Assert.True(chosen[2].Partial);
+        Assert.Null(WalSegmentFile.From("000000010000000000000004.history", 0));
+        Assert.False(WalSegmentFile.IsSegmentName("../000000010000000000000004"));
+    }
+
+    [Fact]
+    public void TheRecoveryConfigurationIsolatesTheInstanceAndStopsAtTheChosenMoment()
+    {
+        var text = RecoveryConfiguration.Render(new RecoverySettings
+        {
+            SocketDirectory = @"C:\stage\it's\s",
+            HbaFile = "/data/laganor_hba.conf",
+            IdentFile = "/data/laganor_ident.conf",
+            Target = RecoveryTargetKind.Time,
+            TargetTimeUtc = new DateTimeOffset(2026, 12, 10, 13, 59, 43, TimeSpan.Zero),
+        });
+
+        Assert.Contains("listen_addresses = ''\n", text, StringComparison.Ordinal);
+        Assert.Contains("unix_socket_directories = 'C:/stage/it''s/s'\n", text, StringComparison.Ordinal);
+        Assert.Contains("archive_mode = off\n", text, StringComparison.Ordinal);
+        Assert.Contains("hot_standby = off\n", text, StringComparison.Ordinal);
+        Assert.Contains("shared_preload_libraries = ''\n", text, StringComparison.Ordinal);
+        Assert.Contains("restore_command = 'exit 1'\n", text, StringComparison.Ordinal);
+        Assert.Contains("recovery_target_time = '2026-12-10 13:59:43.000000+00'\n", text, StringComparison.Ordinal);
+        Assert.Contains("recovery_target_action = 'promote'\n", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("recovery_target = ", text, StringComparison.Ordinal);
+        Assert.Contains("recovery_target = 'immediate'", RecoveryConfiguration.Render(new RecoverySettings { SocketDirectory = "/s", HbaFile = "/h", IdentFile = "/i", Target = RecoveryTargetKind.Immediate }), StringComparison.Ordinal);
+        Assert.DoesNotContain("recovery_target", RecoveryConfiguration.Render(new RecoverySettings { SocketDirectory = "/s", HbaFile = "/h", IdentFile = "/i", Target = RecoveryTargetKind.Latest }).Replace("recovery_target_timeline", "", StringComparison.Ordinal).Replace("recovery_target_action", "", StringComparison.Ordinal), StringComparison.Ordinal);
+        Assert.Throws<ArgumentException>(() => RecoveryConfiguration.Quote("a\nb"));
+        Assert.Equal("local all all trust\n", RecoveryConfiguration.HbaContent);
+    }
+
+    [Fact]
+    public void TheTargetFollowsThePointAndTheLogs()
+    {
+        Assert.Equal(RecoveryTargetKind.Immediate, PhysicalRecovery.TargetFor(null, 0));
+        Assert.Equal(RecoveryTargetKind.Latest, PhysicalRecovery.TargetFor(null, 2));
+        Assert.Equal(RecoveryTargetKind.Time, PhysicalRecovery.TargetFor(DateTimeOffset.UnixEpoch, 2));
+    }
+
+    [Fact]
+    public void TablespacesAreMappedToTheirUnpackedFolders()
+    {
+        Assert.Equal("16400 /x/ts/16400\n16401 C:/w/ts/16401\n", RecoveryConfiguration.TablespaceMap([("16400", "/x/ts/16400"), ("16401", @"C:\w\ts\16401")]));
+        Assert.Throws<InvalidDataException>(() => RecoveryConfiguration.TablespaceMap([("x", "/a")]));
+        Assert.Equal(["16400", "16401"], RecoveryConfiguration.TablespaceOids("16400 /old/a b\n16401 /old/c\n"));
+    }
+
+    [Fact]
+    public void AWalBackupContinuesWhenItStartsAtOrBeforeTheEndOfThePreviousLink()
+    {
+        var full = Artifact("full", BackupKind.Full, "0/2000028", "0/3000000", 0);
+
+        Assert.Equal(LogFit.Continues, PostgreSqlChain.Fit(full, Artifact("l1", BackupKind.Log, "0/3000000", "0/5000000", 5)));
+        Assert.Equal(LogFit.Continues, PostgreSqlChain.Fit(full, Artifact("l1", BackupKind.Log, "0/2800000", "0/5000000", 5)));
+        Assert.Equal(LogFit.Gap, PostgreSqlChain.Fit(full, Artifact("l1", BackupKind.Log, "0/3000001", "0/5000000", 5)));
+        Assert.Equal(LogFit.Before, PostgreSqlChain.Fit(full, Artifact("l1", BackupKind.Log, "0/1000000", "0/3000000", 5)));
+        Assert.Equal(LogFit.Gap, PostgreSqlChain.Fit(full, Artifact("l1", BackupKind.Log, "0/3000000", "0/5000000", 5, system: "1")));
+        Assert.Equal(LogFit.Gap, PostgreSqlChain.Fit(full, Artifact("l1", BackupKind.Log, "0/3000000", "0/5000000", 5, timeline: "2")));
+        var dump = new ChainArtifact("dump", BackupKind.Full, false, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch, new Dictionary<string, string>());
+        Assert.Equal(LogFit.Gap, PostgreSqlChain.Fit(dump, Artifact("l1", BackupKind.Log, "0/3000000", "0/5000000", 5)));
+    }
+
+    [Fact]
+    public void TheChainContinuesFromTheNewestStoredLinkAndOnlyAClusterBackupCanStartIt()
+    {
+        var full = Artifact("full", BackupKind.Full, "0/2000028", "0/3000000", 0);
+        var newer = Artifact("newer", BackupKind.Full, "0/7000028", "0/8000000", 20);
+        var log = Artifact("l1", BackupKind.Log, "0/3000000", "0/5000000", 10);
+        var dump = new ChainArtifact("dump", BackupKind.Full, false, DateTimeOffset.UnixEpoch.AddYears(60), DateTimeOffset.UnixEpoch.AddYears(60), new Dictionary<string, string>());
+
+        Assert.Equal("l1", PostgreSqlChain.Choose([new(log, true), new(full, true)]).ParentArtifactId);
+        Assert.Equal("full", PostgreSqlChain.Choose([new(dump, true), new(full, true)]).ParentArtifactId);
+        Assert.Equal(ChainCodes.BaseFailed, PostgreSqlChain.Choose([new(log, false), new(full, true)]).BreakCode);
+        Assert.Equal("newer", PostgreSqlChain.Choose([new(newer, true), new(log, false), new(full, true)]).ParentArtifactId);
+        Assert.Equal(ChainCodes.NoBase, PostgreSqlChain.Choose([new(dump, true)]).BreakCode);
+        Assert.Equal(["shop", "crm"], new PostgreSqlChain(new StubBackup()).DatabasesIn(full));
+        Assert.Null(new PostgreSqlChain(new StubBackup()).DatabasesIn(dump));
+    }
+
+    [Fact]
+    public void TheServerMustStillHoldTheWalWhereTheChainContinues()
+    {
+        var parent = Artifact("l1", BackupKind.Log, "0/3000000", "0/5000000", 10);
+        var identity = new ServerIdentity(System, 1, Lsn.Parse("0/9000000"));
+        var held = new ReplicationSlotState(Lsn.Parse("0/5000000"), false, "reserved", 1024);
+
+        Assert.Null(PostgreSqlChain.CheckServer(parent, identity, held));
+        Assert.Null(PostgreSqlChain.CheckServer(parent, identity, held with { RestartLsn = Lsn.Parse("0/4000000") }));
+        Assert.Equal(PostgreSqlErrorCodes.WalLost, PostgreSqlChain.CheckServer(parent, identity, held with { RestartLsn = Lsn.Parse("0/5000001") }));
+        Assert.Equal(PostgreSqlErrorCodes.WalLost, PostgreSqlChain.CheckServer(parent, identity, held with { WalStatus = "lost" }));
+        Assert.Equal(PostgreSqlErrorCodes.WalSlotMissing, PostgreSqlChain.CheckServer(parent, identity, null));
+        Assert.Equal(PostgreSqlErrorCodes.WalServerChanged, PostgreSqlChain.CheckServer(parent, identity with { SystemId = "1" }, held));
+        Assert.Equal(PostgreSqlErrorCodes.WalTimelineChanged, PostgreSqlChain.CheckServer(parent, identity with { Timeline = 2 }, held));
+    }
+
+    [Fact]
+    public void TheSlotFindingWarnsWhenTheServerKeepsWalWithoutLimit()
+    {
+        var bounded = new PhysicalSettings("replica", 10, "10240");
+        var slot = new ReplicationSlotState(Lsn.Parse("0/5000000"), false, "reserved", 1024);
+
+        Assert.Equal((CheckStatus.Ok, PostgreSqlPreflightFindings.PhysicalReady), PostgreSqlPreflight.SlotFinding(bounded, slot));
+        Assert.Equal((CheckStatus.Warning, PostgreSqlPreflightFindings.SlotUnbounded), PostgreSqlPreflight.SlotFinding(bounded with { MaxSlotWalKeepSize = "-1" }, slot));
+        Assert.Equal((CheckStatus.Warning, PostgreSqlPreflightFindings.SlotNotYetCreated), PostgreSqlPreflight.SlotFinding(bounded, null));
+        Assert.Equal((CheckStatus.Error, PostgreSqlErrorCodes.WalLost), PostgreSqlPreflight.SlotFinding(bounded, slot with { WalStatus = "lost" }));
+    }
+
+    [Fact]
+    public void OnlyAnEnabledLogJobForTheWholeServerAsksForASlot()
+    {
+        var server = Profiles.Server();
+        Assert.False(PostgreSqlBackupService.WantsSlot(server));
+        server.Jobs = [new BackupJob { Id = "logs", Kind = BackupKind.Log, Unit = BackupUnit.Instance, Enabled = false }];
+        Assert.False(PostgreSqlBackupService.WantsSlot(server));
+        Assert.True(PostgreSqlPreflight.HasClusterJobs(new Core.Configuration.ServerProfile { Id = "x", Jobs = [new BackupJob { Id = "f", Unit = BackupUnit.Instance }] }));
+        server.Jobs[0].Enabled = true;
+        Assert.True(PostgreSqlBackupService.WantsSlot(server));
+        Assert.Equal("laganor_pg_main", PhysicalNames.SlotFor("pg-main"));
+        Assert.Equal(PhysicalNames.MaxSlotNameLength, PhysicalNames.SlotFor(new string('a', 100)).Length);
+    }
+
+    [Fact]
+    public void TheToolArgumentsAskForAStreamedTarBackupAndStopAtTheChosenWalLocation()
+    {
+        Assert.Equal(
+            ["--pgdata=/s/p", "--format=tar", "--wal-method=stream", "--checkpoint=fast", "--no-password", "--label=laganor", "--progress", "--gzip", "--slot=laganor_pg", "--create-slot"],
+            PostgreSqlBackupService.BaseBackupArguments("/s/p", compress: true, "laganor_pg", createSlot: true));
+        Assert.DoesNotContain("--create-slot", PostgreSqlBackupService.BaseBackupArguments("/s/p", compress: false, "laganor_pg", createSlot: false));
+        Assert.DoesNotContain(PostgreSqlBackupService.BaseBackupArguments("/s/p", compress: false, null, createSlot: false), a => a.StartsWith("--slot", StringComparison.Ordinal));
+        Assert.Equal(
+            ["--directory=/s/w", "--slot=laganor_pg", "--endpos=0/5000000", "--no-loop", "--no-password", "--compress=5"],
+            PostgreSqlBackupService.ReceiveWalArguments("/s/w", "laganor_pg", Lsn.Parse("0/5000000"), compress: true));
+        Assert.Equal(42, PostgreSqlBackupService.ProgressPercent("12345/29393 kB (42%), 0/1 tablespace"));
+        Assert.Equal(99, PostgreSqlBackupService.ProgressPercent("29393/29393 kB (100%), 1/1 tablespace"));
+        Assert.Null(PostgreSqlBackupService.ProgressPercent("waiting for checkpoint"));
+    }
+
+    [Theory]
+    [InlineData("FATAL:  no pg_hba.conf entry for replication connection from host \"172.17.0.1\"", PostgreSqlErrorCodes.ReplicationNotAllowed)]
+    [InlineData("FATAL:  must be superuser or replication role to start walsender", PostgreSqlErrorCodes.ReplicationPrivilegeMissing)]
+    [InlineData("FATAL:  number of requested standby connections exceeds max_wal_senders (currently 1)", PostgreSqlErrorCodes.WalSendersExhausted)]
+    [InlineData("ERROR:  replication slot \"laganor_pg\" does not exist", PostgreSqlErrorCodes.WalSlotMissing)]
+    [InlineData("ERROR:  requested WAL segment 000000010000000000000003 has already been removed", PostgreSqlErrorCodes.WalLost)]
+    public void ToolFailuresOfReplicationAreNamed(string line, string code)
+        => Assert.Equal(code, PostgreSqlBackupService.PhysicalToolFailure("pg_basebackup", new ToolResult(1, ["pg_basebackup: error: " + line], false)).Code);
+
+    [Fact]
+    public void ARecoveryThatEndsBeforeTheTargetIsNamed()
+    {
+        Assert.Equal(PostgreSqlErrorCodes.RecoveryTargetNotReached, PhysicalRecovery.StartFailure("2026-12-10 FATAL:  recovery ended before configured recovery target was reached", "").Failure);
+        var other = PhysicalRecovery.StartFailure("LOG:  starting\n2026-12-10 FATAL:  could not access file \"timescaledb\"", "pg_ctl: could not start server");
+        Assert.Equal(PostgreSqlErrorCodes.RecoveryFailed, other.Failure);
+        Assert.Contains("timescaledb", other.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheContainerImageNamesTheMajorVersionAndTheSettingsRoundTrip()
+    {
+        var settings = PostgreSqlSettings.From(Profiles.Server(s =>
+        {
+            s.RecoveryRuntime = RecoveryRuntime.Container;
+            s.RecoveryContainerCommand = "podman";
+            s.RecoveryContainerImage = "registry.example/postgres:{major}-alpine";
+        }));
+
+        Assert.Equal(RecoveryRuntime.Container, settings.RecoveryRuntime);
+        Assert.Equal("podman", settings.RecoveryContainerCommand);
+        Assert.Equal("registry.example/postgres:17-alpine", settings.ContainerImageFor(17));
+        Assert.Equal("postgres:13", new PostgreSqlSettings().ContainerImageFor(13));
+        Assert.Equal(RecoveryRuntime.Local, new PostgreSqlSettings().RecoveryRuntime);
+    }
+
+    [Fact]
+    public void TheWorkFolderGetsTheIsolatingConfigurationAndKeepsTheSourceFilesAside()
+    {
+        var data = Path.Combine(Path.GetTempPath(), "lg-recovery-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(data);
+        try
+        {
+            File.WriteAllText(Path.Combine(data, "postgresql.conf"), "shared_preload_libraries = 'timescaledb'\n");
+            File.WriteAllText(Path.Combine(data, "postgresql.auto.conf"), "archive_command = 'cp %p /mnt'\n");
+            File.WriteAllText(Path.Combine(data, "standby.signal"), "");
+            PhysicalRecovery.WriteConfiguration(
+                data,
+                new RecoverySettings { SocketDirectory = "/s", HbaFile = "/h", IdentFile = "/i", Target = RecoveryTargetKind.Immediate },
+                [("16400", "/w/ts/16400")]);
+
+            Assert.Contains("shared_preload_libraries = ''", File.ReadAllText(Path.Combine(data, "postgresql.conf")), StringComparison.Ordinal);
+            Assert.Equal("", File.ReadAllText(Path.Combine(data, "postgresql.auto.conf")));
+            Assert.True(File.Exists(Path.Combine(data, "postgresql.conf.source")));
+            Assert.True(File.Exists(Path.Combine(data, "postgresql.auto.conf.source")));
+            Assert.True(File.Exists(Path.Combine(data, "recovery.signal")));
+            Assert.False(File.Exists(Path.Combine(data, "standby.signal")));
+            Assert.Equal("16400 /w/ts/16400\n", File.ReadAllText(Path.Combine(data, "tablespace_map")));
+            Assert.Equal("local all all trust\n", File.ReadAllText(Path.Combine(data, RecoveryConfiguration.HbaFileName)));
+        }
+        finally
+        {
+            Directory.Delete(data, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void ARestoreFromTheWholeServerNeedsRoomForItsDataAndWalTwiceInAContainer()
+    {
+        const long Segment = 16 * 1024 * 1024;
+        var full = Artifact("full", BackupKind.Full, "0/2000028", "0/3000000", 0);
+        full = full with { Metadata = new Dictionary<string, string>(full.Metadata) { [PhysicalNames.DataBytes] = "100000000", [PhysicalNames.WalSegmentSize] = "16777216" } };
+        var log = Artifact("l1", BackupKind.Log, "0/3000000", "0/5000000", 5);
+        log = log with { Metadata = new Dictionary<string, string>(log.Metadata) { [PhysicalNames.WalFiles] = "3", [PhysicalNames.WalSegmentSize] = "16777216" } };
+        var restore = new PostgreSqlEngineRestore(new PostgreSqlConnectionFactory(), new StubBackup(), Microsoft.Extensions.Logging.Abstractions.NullLogger<PostgreSqlEngineRestore>.Instance);
+
+        Assert.Equal(100_000_000 + (4 * Segment), restore.WorkBytes(Profiles.Server(), [full, log]));
+        Assert.Equal(2 * (100_000_000 + (4 * Segment)), restore.WorkBytes(Profiles.Server(s => s.RecoveryRuntime = RecoveryRuntime.Container), [full, log]));
+        var dump = new ChainArtifact("dump", BackupKind.Full, false, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch, new Dictionary<string, string>());
+        Assert.Null(restore.WorkBytes(Profiles.Server(), [dump]));
+    }
+
+    private sealed class StubBackup : IPostgreSqlBackup
+    {
+        public Task<ServerIdentity> IdentifyAsync(Core.Configuration.ServerProfile server, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<ReplicationSlotState?> ReadSlotAsync(Core.Configuration.ServerProfile server, string slot, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<PhysicalSettings> ReadPhysicalSettingsAsync(Core.Configuration.ServerProfile server, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<PostgreSqlRestoreResult> RestoreDatabaseAsync(Core.Engines.StagedArtifact artifact, string newDatabaseName, PostgreSqlRestoreOptions options, IProgress<int>? percent = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<GlobalsRestoreResult> RestoreGlobalsAsync(Core.Engines.StagedArtifact artifact, bool stopOnError = false, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<Archive.ArchiveToc> ReadArchiveAsync(string path, IReadOnlyList<string> clientToolsPaths, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<BackupArtifact> BackupAsync(BackupRequest request, IProgress<int>? percent = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task VerifyAsync(Core.Engines.StagedArtifact artifact, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task RestoreAsNewDatabaseAsync(Core.Engines.StagedArtifact artifact, string newDatabaseName, IProgress<int>? percent = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    }
+}

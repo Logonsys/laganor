@@ -1,0 +1,42 @@
+Laganor
+Copyright 2026 Logonsys
+
+The web console embedded in laganord includes the following third-party
+components:
+
+IBM Plex Sans and IBM Plex Mono typefaces (WOFF2 files, latin and latin-ext
+subsets, from the @fontsource/ibm-plex-sans and @fontsource/ibm-plex-mono
+packages)
+Copyright 2017, 2019 IBM Corp. All rights reserved.
+Licensed under the SIL Open Font License, Version 1.1.
+The license text is available at https://openfontlicense.org and in the
+LICENSE file of each @fontsource package.
+
+Svelte runtime
+Copyright (c) 2016-2026 Svelte Contributors
+Licensed under the MIT License.
+The bundled runtime also contains code from clsx (Copyright (c) Luke Edwards)
+and esm-env (Copyright 2022 Benjamin McCann), both licensed under the MIT
+License.
+
+Leaked password list (src/Laganor.Core/Identity/leaked-passwords.bin)
+Derived from xato-net-10-million-passwords-100000.txt and
+xato-net-10-million-passwords-1000000.txt in SecLists
+(https://github.com/danielmiessler/SecLists, Passwords/Common-Credentials),
+Copyright (c) 2018 Daniel Miessler, licensed under the MIT License; the
+underlying data set was published by Mark Burnett (xato.net) in 2015.
+The file holds only sorted 4-byte prefixes of SHA-256 hashes of the
+lower-cased entries, not the passwords themselves. It is regenerated with
+tools/leaked-passwords/generate.mjs as described in docs/identity-and-access.md.
+
+laganord includes the following third-party components for the SFTP storage
+provider (src/Laganor.Storage.Sftp):
+
+SSH.NET 2026.0.1 (https://github.com/sshnet/SSH.NET)
+Copyright (c) Renci 2010-2026
+Licensed under the MIT License.
+
+BouncyCastle.Cryptography 2.7.0, a dependency of SSH.NET
+(https://github.com/bcgit/bc-csharp)
+Copyright (c) Legion of the Bouncy Castle Inc. 2000-2026
+Licensed under the MIT License.

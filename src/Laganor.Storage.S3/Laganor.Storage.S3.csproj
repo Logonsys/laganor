@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.S3" />
+    <PackageReference Include="AWSSDK.SecurityToken" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Laganor.Core\Laganor.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Laganor.Storage.S3.Tests" />
+  </ItemGroup>
+
+</Project>

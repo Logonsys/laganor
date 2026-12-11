@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="account-exists" xml:space="preserve">
+    <value>The account already exists on the target server.</value>
+  </data>
+  <data name="account-exists.fix" xml:space="preserve">
+    <value>Drop or rename the existing account, or restore with existing accounts skipped.</value>
+  </data>
+  <data name="accounts-not-readable" xml:space="preserve">
+    <value>Accounts and grants cannot be read.</value>
+  </data>
+  <data name="accounts-not-readable.fix" xml:space="preserve">
+    <value>Grant SELECT on the mysql schema to the backup account, or turn BackupGlobals off.</value>
+  </data>
+  <data name="accounts-readable" xml:space="preserve">
+    <value>Accounts and grants can be read.</value>
+  </data>
+  <data name="binlog-apply-failed" xml:space="preserve">
+    <value>The binary logs could not be applied to the restored database.</value>
+  </data>
+  <data name="binlog-apply-failed.fix" xml:space="preserve">
+    <value>Check the detail; restore to an earlier moment or to the moment of a full backup if a log backup is damaged.</value>
+  </data>
+  <data name="binlog-format-not-row" xml:space="preserve">
+    <value>binlog_format is not ROW, so the changes of one database cannot be separated reliably.</value>
+  </data>
+  <data name="binlog-format-not-row.fix" xml:space="preserve">
+    <value>Set binlog_format to ROW on the server.</value>
+  </data>
+  <data name="binlog-off" xml:space="preserve">
+    <value>Binary logging is off on the server, so binary log backups and restores to a moment between backups are not possible.</value>
+  </data>
+  <data name="binlog-off.fix" xml:space="preserve">
+    <value>Turn binary logging on (log_bin) and restart the server, then take a full backup to start the chain.</value>
+  </data>
+  <data name="binlog-position-not-exact" xml:space="preserve">
+    <value>The full backup did not record the exact binary log position of its snapshot, so binary logs cannot continue from it.</value>
+  </data>
+  <data name="binlog-position-not-exact.fix" xml:space="preserve">
+    <value>Give the backup account RELOAD and REPLICATION CLIENT and use the single-transaction consistency, then take a full backup.</value>
+  </data>
+  <data name="binlog-privilege-missing" xml:space="preserve">
+    <value>The backup account may not read the binary logs.</value>
+  </data>
+  <data name="binlog-privilege-missing.fix" xml:space="preserve">
+    <value>Grant REPLICATION SLAVE, REPLICATION CLIENT and RELOAD (or BINLOG_ADMIN) to the backup account.</value>
+  </data>
+  <data name="binlog-purged" xml:space="preserve">
+    <value>The binary log where the chain continues is no longer on the server; the server removed it before Laganor copied it.</value>
+  </data>
+  <data name="binlog-purged.fix" xml:space="preserve">
+    <value>Take a full backup to start a new chain, and keep binary logs on the server longer than the interval of the log job (binlog_expire_logs_seconds).</value>
+  </data>
+  <data name="binlog-read-failed" xml:space="preserve">
+    <value>The binary logs could not be copied from the server.</value>
+  </data>
+  <data name="binlog-read-failed.fix" xml:space="preserve">
+    <value>Check that the binary log tool of the same product is installed and that the server is reachable; the detail names the cause.</value>
+  </data>
+  <data name="binlog-server-changed" xml:space="preserve">
+    <value>The server's identity changed since the previous binary log backup, so its binary logs belong to a different history.</value>
+  </data>
+  <data name="binlog-server-changed.fix" xml:space="preserve">
+    <value>Take a full backup to start a new chain on this server.</value>
+  </data>
+  <data name="check.binary-log-backup" xml:space="preserve">
+    <value>Binary log backups</value>
+  </data>
+  <data name="globals-restore-is-separate" xml:space="preserve">
+    <value>This artifact holds accounts and grants, not a schema.</value>
+  </data>
+  <data name="globals-restore-is-separate.fix" xml:space="preserve">
+    <value>Restore accounts and grants with the separate accounts restore, which must be requested explicitly.</value>
+  </data>
+  <data name="all-transactional" xml:space="preserve">
+    <value>Every table supports a consistent snapshot.</value>
+  </data>
+  <data name="authentication-failed" xml:space="preserve">
+    <value>The server rejected the user name or password.</value>
+  </data>
+  <data name="authentication-failed.fix" xml:space="preserve">
+    <value>Check the user name and the password secret, and that the account may connect from this host.</value>
+  </data>
+  <data name="binary-log-off" xml:space="preserve">
+    <value>Binary logging is off, so no position for point-in-time recovery is recorded.</value>
+  </data>
+  <data name="binary-log-position-approximate" xml:space="preserve">
+    <value>The binary log position is read just before the dump starts and is therefore approximate.</value>
+  </data>
+  <data name="binary-log-position-approximate.fix" xml:space="preserve">
+    <value>For an exact position, MySQL needs RELOAD and REPLICATION CLIENT (not available on most managed services) and MariaDB needs BINLOG MONITOR, both with the single-transaction consistency.</value>
+  </data>
+  <data name="binary-log-position-disabled" xml:space="preserve">
+    <value>Recording the binary log position is turned off (RecordBinaryLogPosition).</value>
+  </data>
+  <data name="binary-log-position-exact" xml:space="preserve">
+    <value>The binary log position of the snapshot is recorded exactly.</value>
+  </data>
+  <data name="binary-log-position-unavailable" xml:space="preserve">
+    <value>The binary log position cannot be read.</value>
+  </data>
+  <data name="binary-log-position-unavailable.fix" xml:space="preserve">
+    <value>Grant REPLICATION CLIENT (MySQL) or BINLOG MONITOR (MariaDB) to the backup account to record where each backup sits in the binary log.</value>
+  </data>
+  <data name="connection-lost" xml:space="preserve">
+    <value>The connection to the server was lost during the operation.</value>
+  </data>
+  <data name="connection-lost.fix" xml:space="preserve">
+    <value>Check the network and the server's error log, and raise net_read_timeout and net_write_timeout on the server for large tables.</value>
+  </data>
+  <data name="core.connection-failed" xml:space="preserve">
+    <value>The server could not be reached or rejected the login.</value>
+  </data>
+  <data name="core.connection-failed.fix" xml:space="preserve">
+    <value>Check host, port or socket, the user name, the password secret and the TLS settings; the detail shows the server's error.</value>
+  </data>
+  <data name="core.database-list-failed" xml:space="preserve">
+    <value>The schemas could not be listed.</value>
+  </data>
+  <data name="core.database-list-failed.fix" xml:space="preserve">
+    <value>Check that the backup account can read information_schema.</value>
+  </data>
+  <data name="core.disk-space-insufficient" xml:space="preserve">
+    <value>The staging directory has less free space than the largest schema needs.</value>
+  </data>
+  <data name="core.disk-space-insufficient.fix" xml:space="preserve">
+    <value>Free space or move staging; a dump needs about as much space as the data and indexes of the largest selected schema.</value>
+  </data>
+  <data name="core.scope-empty" xml:space="preserve">
+    <value>No schema is selected for backup.</value>
+  </data>
+  <data name="core.scope-empty.fix" xml:space="preserve">
+    <value>Select at least one schema, and check that the backup account can see the schemas.</value>
+  </data>
+  <data name="core.staging-not-writable" xml:space="preserve">
+    <value>The staging directory is not writable.</value>
+  </data>
+  <data name="core.staging-not-writable.fix" xml:space="preserve">
+    <value>Create the staging directory and let the service account write to it.</value>
+  </data>
+  <data name="dump-implausibly-small" xml:space="preserve">
+    <value>The dump is implausibly small for the size of the schema.</value>
+  </data>
+  <data name="dump-implausibly-small.fix" xml:space="preserve">
+    <value>Check the tool's warnings and the privileges of the backup account, then run the backup again.</value>
+  </data>
+  <data name="dump-incomplete" xml:space="preserve">
+    <value>The dump has no completion marker; it is truncated.</value>
+  </data>
+  <data name="dump-incomplete.fix" xml:space="preserve">
+    <value>Run the backup again, and check the free space in staging and the server's error log.</value>
+  </data>
+  <data name="dump-not-recognized" xml:space="preserve">
+    <value>The file is not a dump of this product.</value>
+  </data>
+  <data name="dump-not-recognized.fix" xml:space="preserve">
+    <value>Restore the file with the engine that produced it.</value>
+  </data>
+  <data name="integrated-authentication-unsupported" xml:space="preserve">
+    <value>Integrated authentication is not supported for MySQL and MariaDB.</value>
+  </data>
+  <data name="integrated-authentication-unsupported.fix" xml:space="preserve">
+    <value>Use an account with a user name and password.</value>
+  </data>
+  <data name="invalid-name" xml:space="preserve">
+    <value>The name is not a valid schema or account name.</value>
+  </data>
+  <data name="invalid-name.fix" xml:space="preserve">
+    <value>Use a schema name of at most 64 characters that does not end with a space, or an account name of the form user or user@host.</value>
+  </data>
+  <data name="lock-not-permitted" xml:space="preserve">
+    <value>The server refused the short global lock that an exact binary log position needs.</value>
+  </data>
+  <data name="lock-not-permitted.fix" xml:space="preserve">
+    <value>Grant RELOAD to the backup account, or turn RecordBinaryLogPosition off.</value>
+  </data>
+  <data name="log-backup-binlog-off" xml:space="preserve">
+    <value>A log job is set up, but binary logging is off on the server.</value>
+  </data>
+  <data name="log-backup-binlog-off.fix" xml:space="preserve">
+    <value>Turn binary logging on (log_bin) and restart the server, or remove the log job.</value>
+  </data>
+  <data name="log-backup-format-not-row" xml:space="preserve">
+    <value>A log job is set up, but binlog_format is not ROW; the changes of one database cannot be separated reliably.</value>
+  </data>
+  <data name="log-backup-format-not-row.fix" xml:space="preserve">
+    <value>Set binlog_format to ROW on the server.</value>
+  </data>
+  <data name="log-backup-position-not-exact" xml:space="preserve">
+    <value>A log job is set up, but the full backup cannot record the exact binary log position of its snapshot, so the log chain cannot start.</value>
+  </data>
+  <data name="log-backup-position-not-exact.fix" xml:space="preserve">
+    <value>Give the backup account RELOAD and REPLICATION CLIENT, use the single-transaction consistency and a dump tool of the server's release series.</value>
+  </data>
+  <data name="log-backup-privilege-missing" xml:space="preserve">
+    <value>The backup account lacks privileges that binary log backups need.</value>
+  </data>
+  <data name="log-backup-privilege-missing.fix" xml:space="preserve">
+    <value>Grant the privileges named in the detail to the backup account.</value>
+  </data>
+  <data name="log-backup-ready" xml:space="preserve">
+    <value>Binary log backups can run: binary logging is on in ROW format, the full backup records an exact position, the account has the privileges and the binary log tool is installed.</value>
+  </data>
+  <data name="log-backup-retention-short" xml:space="preserve">
+    <value>The server removes binary logs sooner than twice the longest gap between log backups; a missed log backup can break the chain.</value>
+  </data>
+  <data name="log-backup-retention-short.fix" xml:space="preserve">
+    <value>Raise binlog_expire_logs_seconds on the server, or run the log job more often.</value>
+  </data>
+  <data name="log-backup-tool-missing" xml:space="preserve">
+    <value>The binary log tool of this product is not installed on the Laganor computer.</value>
+  </data>
+  <data name="log-backup-tool-missing.fix" xml:space="preserve">
+    <value>Install the product's client tools, or set the client tools folder of the source to where they are.</value>
+  </data>
+  <data name="managed-service-detected" xml:space="preserve">
+    <value>A managed database service was detected; Laganor avoids operations it does not permit, such as FLUSH TABLES WITH READ LOCK.</value>
+  </data>
+  <data name="max-allowed-packet-ok" xml:space="preserve">
+    <value>max_allowed_packet is large enough for the largest rows.</value>
+  </data>
+  <data name="max-allowed-packet-too-small" xml:space="preserve">
+    <value>The largest rows may exceed the server's max_allowed_packet.</value>
+  </data>
+  <data name="max-allowed-packet-too-small.fix" xml:space="preserve">
+    <value>Raise max_allowed_packet on the source and on every server you restore to, for example to 256M or 1G.</value>
+  </data>
+  <data name="non-transactional-tables" xml:space="preserve">
+    <value>Some tables use storage engines without transactions (such as MyISAM, Aria or MEMORY); a single-transaction dump cannot make them consistent.</value>
+  </data>
+  <data name="non-transactional-tables-locked" xml:space="preserve">
+    <value>Tables without transactions are present; they are made consistent by locking the tables of the schema during its dump.</value>
+  </data>
+  <data name="non-transactional-tables.fix" xml:space="preserve">
+    <value>Accept that these tables may change during the dump, convert them to InnoDB, or set Consistency to lock-tables. With lock-tables all tables of the schema are locked for reading during its whole dump, so writes to them wait until the dump finishes.</value>
+  </data>
+  <data name="not-replica" xml:space="preserve">
+    <value>The server is not a replica.</value>
+  </data>
+  <data name="packet-too-large" xml:space="preserve">
+    <value>A row is larger than max_allowed_packet.</value>
+  </data>
+  <data name="packet-too-large.fix" xml:space="preserve">
+    <value>Raise max_allowed_packet on the server.</value>
+  </data>
+  <data name="privilege-missing" xml:space="preserve">
+    <value>The backup account lacks privileges that the backup needs.</value>
+  </data>
+  <data name="privilege-missing.fix" xml:space="preserve">
+    <value>Grant SELECT, SHOW VIEW, TRIGGER, EVENT and, with lock-tables, LOCK TABLES on every selected schema to the backup account, or let Laganor create the account. The missing privileges are listed with the finding.</value>
+  </data>
+  <data name="privileges-sufficient" xml:space="preserve">
+    <value>The backup account has the privileges the dump needs.</value>
+  </data>
+  <data name="privileges-unknown" xml:space="preserve">
+    <value>The privileges of the backup account could not be read.</value>
+  </data>
+  <data name="privileges-unknown.fix" xml:space="preserve">
+    <value>Make sure SHOW GRANTS works for the backup account; otherwise a missing privilege only shows when the backup runs.</value>
+  </data>
+  <data name="product-matches" xml:space="preserve">
+    <value>The server product matches the engine of this source.</value>
+  </data>
+  <data name="replica" xml:space="preserve">
+    <value>The server is a replica.</value>
+  </data>
+  <data name="replica-unknown" xml:space="preserve">
+    <value>Whether the server is a replica could not be determined; the account lacks REPLICATION CLIENT or REPLICA MONITOR.</value>
+  </data>
+  <data name="replica.fix" xml:space="preserve">
+    <value>Backing up a replica works, but the data is only as current as the replica, and recorded binary log positions are the replica's own. Make sure replication runs without lag before relying on these backups.</value>
+  </data>
+  <data name="restore-failed" xml:space="preserve">
+    <value>Loading the dump into the new schema failed; the new schema was removed.</value>
+  </data>
+  <data name="restore-failed.fix" xml:space="preserve">
+    <value>Read the client tool's errors in the detail; missing users referenced as definers, a too small max_allowed_packet and missing privileges on the target are the usual causes.</value>
+  </data>
+  <data name="routine-visibility-limited" xml:space="preserve">
+    <value>The backup account may not be able to read every stored procedure and function; a dump silently leaves out routines it cannot read.</value>
+  </data>
+  <data name="routine-visibility-limited.fix" xml:space="preserve">
+    <value>Grant SHOW_ROUTINE (MySQL 8.0.20 and later), SHOW CREATE ROUTINE (MariaDB 11.3 and later) or SELECT on mysql.proc (older MariaDB) to the backup account.</value>
+  </data>
+  <data name="routines-visible" xml:space="preserve">
+    <value>Stored procedures and functions are readable.</value>
+  </data>
+  <data name="schema-not-found" xml:space="preserve">
+    <value>The schema does not exist or is not visible to the backup account.</value>
+  </data>
+  <data name="schema-not-found.fix" xml:space="preserve">
+    <value>Check the schema name and the privileges of the backup account.</value>
+  </data>
+  <data name="server-product-mismatch" xml:space="preserve">
+    <value>The server is a different product than the engine this source is configured for.</value>
+  </data>
+  <data name="server-product-mismatch.fix" xml:space="preserve">
+    <value>Change the engine of the source: 'mysql' for MySQL and Percona Server, 'mariadb' for MariaDB. The dump formats and tools of the two products are not interchangeable.</value>
+  </data>
+  <data name="server-unreachable" xml:space="preserve">
+    <value>The server could not be reached.</value>
+  </data>
+  <data name="server-unreachable.fix" xml:space="preserve">
+    <value>Check the host name, port or socket, firewalls and that the server is running.</value>
+  </data>
+  <data name="server-version-supported" xml:space="preserve">
+    <value>The server version is supported.</value>
+  </data>
+  <data name="server-version-unsupported" xml:space="preserve">
+    <value>The server version is older than the oldest supported version (MySQL 8.0, MariaDB 10.6).</value>
+  </data>
+  <data name="server-version-unsupported.fix" xml:space="preserve">
+    <value>Upgrade the server to a supported release.</value>
+  </data>
+  <data name="tls-failed" xml:space="preserve">
+    <value>The TLS connection could not be established or verified.</value>
+  </data>
+  <data name="tls-failed.fix" xml:space="preserve">
+    <value>Check TlsMode and TlsCaPath against the server's certificate, or enable TLS on the server.</value>
+  </data>
+  <data name="tls-off" xml:space="preserve">
+    <value>The connection to the server is not encrypted.</value>
+  </data>
+  <data name="tls-off.fix" xml:space="preserve">
+    <value>Enable TLS on the server and set TlsMode to required, verify-ca or verify-full (with TlsCaPath) so that passwords and data do not cross the network in clear text.</value>
+  </data>
+  <data name="tls-on" xml:space="preserve">
+    <value>The connection is encrypted with TLS.</value>
+  </data>
+  <data name="tool-arguments-not-unicode" xml:space="preserve">
+    <value>The dump tool cannot receive this schema name, which contains characters outside ASCII.</value>
+  </data>
+  <data name="tool-arguments-not-unicode.fix" xml:space="preserve">
+    <value>On Windows, MySQL's mysqldump receives its arguments in the system code page. Run the agent on Linux or in a container, turn on the Windows setting 'Use Unicode UTF-8 for worldwide language support', or rename the schema.</value>
+  </data>
+  <data name="tool-failed" xml:space="preserve">
+    <value>The client tool failed.</value>
+  </data>
+  <data name="tool-failed.fix" xml:space="preserve">
+    <value>Read the error output of the tool in the detail of the failure.</value>
+  </data>
+  <data name="tool-incompatible" xml:space="preserve">
+    <value>The client tools found are older than the server's release series.</value>
+  </data>
+  <data name="tool-incompatible.fix" xml:space="preserve">
+    <value>Install client tools of the same or a newer release series than the server, or point ClientToolsDirectory at such tools.</value>
+  </data>
+  <data name="tool-not-found" xml:space="preserve">
+    <value>No client tool of the server's product was found.</value>
+  </data>
+  <data name="tool-not-found.fix" xml:space="preserve">
+    <value>Install the client tools of the server's product (mysqldump and mysql for MySQL, mariadb-dump and mariadb for MariaDB) in the same or a newer release series than the server, or set ClientToolsDirectory to the folder that contains them.</value>
+  </data>
+  <data name="tool-ok" xml:space="preserve">
+    <value>A compatible client tool of the server's product was found.</value>
+  </data>
+  <data name="tool-timeout" xml:space="preserve">
+    <value>The client tool did not finish within RunTimeoutMinutes and was stopped.</value>
+  </data>
+  <data name="tool-timeout.fix" xml:space="preserve">
+    <value>Raise RunTimeoutMinutes, or look for locks or a slow network that hold up the tool.</value>
+  </data>
+  <data name="tool-wrong-product" xml:space="preserve">
+    <value>Only client tools of the other product were found.</value>
+  </data>
+  <data name="tool-wrong-product.fix" xml:space="preserve">
+    <value>Install the tools of the server's own product. MySQL's mysqldump is never used against MariaDB, and MariaDB's mariadb-dump is never used against MySQL.</value>
+  </data>
+  <data name="trial-load-failed" xml:space="preserve">
+    <value>The trial load of the dump into a scratch schema failed.</value>
+  </data>
+  <data name="trial-load-failed.fix" xml:space="preserve">
+    <value>Read the detail; the backup account needs all privileges on schemas named laganor_verify_ followed by any suffix, or turn TrialLoad off.</value>
+  </data>
+  <data name="check.tls" xml:space="preserve">
+    <value>Encrypted connection</value>
+  </data>
+  <data name="check.product" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="check.server-version" xml:space="preserve">
+    <value>Server version</value>
+  </data>
+  <data name="check.dump-tool" xml:space="preserve">
+    <value>Dump tool</value>
+  </data>
+  <data name="check.restore-tool" xml:space="preserve">
+    <value>Restore tool</value>
+  </data>
+  <data name="check.consistency" xml:space="preserve">
+    <value>Consistent snapshot</value>
+  </data>
+  <data name="check.max-allowed-packet" xml:space="preserve">
+    <value>Packet size</value>
+  </data>
+  <data name="check.replication" xml:space="preserve">
+    <value>Replication</value>
+  </data>
+  <data name="check.binary-log" xml:space="preserve">
+    <value>Binary log</value>
+  </data>
+  <data name="check.routines" xml:space="preserve">
+    <value>Routines</value>
+  </data>
+  <data name="check.accounts" xml:space="preserve">
+    <value>Accounts</value>
+  </data>
+  <data name="check.managed-service" xml:space="preserve">
+    <value>Managed service</value>
+  </data>
+  <data name="differential-not-supported" xml:space="preserve">
+    <value>The dump tools write complete logical backups. There is no differential form of them, so this source can only have full backup jobs.</value>
+  </data>
+  <data name="differential-not-supported.fix" xml:space="preserve">
+    <value>Use full backup jobs for this source; schedule them as often as the data loss you can accept.</value>
+  </data>
+  <data name="no-restoring-state" xml:space="preserve">
+    <value>This engine has no restoring state for a schema: a restored schema is usable at once and cannot take further backups on top.</value>
+  </data>
+  <data name="no-file-placement" xml:space="preserve">
+    <value>The server keeps the files of a schema in its own data directory, so there are no files to place.</value>
+  </data>
+  <data name="disk-space-not-reported" xml:space="preserve">
+    <value>The server does not report its free disk space to a client, so Laganor cannot tell whether the restored schema fits.</value>
+  </data>
+  <data name="restore-name-reserved" xml:space="preserve">
+    <value>This name belongs to a schema the server itself needs.</value>
+  </data>
+  <data name="restore-name-reserved.fix" xml:space="preserve">
+    <value>Choose another name.</value>
+  </data>
+  <data name="restore-create-permission-missing" xml:space="preserve">
+    <value>The account has no global CREATE privilege, so it cannot create a schema.</value>
+  </data>
+  <data name="restore-create-permission-missing.fix" xml:space="preserve">
+    <value>Grant CREATE ON *.* to the account, or restore to a source that signs in with such an account.</value>
+  </data>
+  <data name="restore-replace-permission-missing" xml:space="preserve">
+    <value>To replace a schema the account needs the global CREATE privilege and DROP on the schema.</value>
+  </data>
+  <data name="restore-replace-permission-missing.fix" xml:space="preserve">
+    <value>Grant CREATE ON *.* and DROP on the schema, or restore as a new schema.</value>
+  </data>
+  <data name="no-restoring-state.fix" xml:space="preserve">
+    <value>Restore the backup you need directly; there is nothing to apply afterwards.</value>
+  </data>
+  <data name="no-file-placement.fix" xml:space="preserve">
+    <value>Change the data directory on the server itself if the schema has to live elsewhere.</value>
+  </data>
+  <data name="disk-space-not-reported.fix" xml:space="preserve">
+    <value>Check the free space of the server's data directory before a large restore.</value>
+  </data>
+</root>

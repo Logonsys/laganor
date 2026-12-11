@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Laganor.Storage.FileSystem\Laganor.Storage.FileSystem.csproj" />
+    <ProjectReference Include="..\..\src\Laganor.Platform\Laganor.Platform.csproj" />
+    <ProjectReference Include="..\Laganor.Storage.Contract\Laganor.Storage.Contract.csproj" />
+  </ItemGroup>
+
+</Project>

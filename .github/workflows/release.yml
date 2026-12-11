@@ -1,0 +1,310 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  IMAGE: ghcr.io/logonsys/laganor
+  HUB_IMAGE: docker.io/logonsys/laganor
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Check the tag against Directory.Build.props and CHANGELOG.md
+        id: version
+        run: |
+          version="$(bash packaging/release/version.sh "$GITHUB_REF")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+
+  container:
+    name: Container image
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up QEMU (docker/setup-qemu-action v4.4.0)
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
+
+      - name: Set up Buildx (docker/setup-buildx-action v4.4.1)
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+
+      - name: Build and smoke test the amd64 image before publishing
+        run: |
+          docker build -f packaging/container/Dockerfile \
+            --build-arg VERSION="${{ needs.version.outputs.version }}" --build-arg REVISION="$GITHUB_SHA" \
+            -t laganor:release .
+          bash packaging/container/smoke-test.sh laganor:release
+
+      - name: Choose the image tags
+        id: tags
+        run: |
+          version="${{ needs.version.outputs.version }}"
+          tags=""
+          for name in "$IMAGE" "$HUB_IMAGE"; do
+            tags="$tags,$name:$version"
+            if [ "${{ needs.version.outputs.prerelease }}" = "false" ]; then
+              major="${version%%.*}"
+              minor="${version#*.}"; minor="$major.${minor%%.*}"
+              tags="$tags,$name:$minor,$name:$major,$name:latest"
+            fi
+          done
+          echo "tags=${tags#,}" >> "$GITHUB_OUTPUT"
+
+      - name: Sign in to the GitHub container registry (docker/login-action v4.8.0)
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sign in to Docker Hub (docker/login-action v4.8.0)
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: docker.io
+          username: logonsys
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push the multi-architecture image (docker/build-push-action v7.4.0)
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: packaging/container/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.tags.outputs.tags }}
+          build-args: |
+            VERSION=${{ needs.version.outputs.version }}
+            REVISION=${{ github.sha }}
+          sbom: true
+          provenance: mode=max
+
+      - name: Install cosign (sigstore/cosign-installer v4.1.4)
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
+
+      - name: Sign the image without a key (Sigstore)
+        run: |
+          cosign sign --yes "$IMAGE@${{ steps.push.outputs.digest }}"
+          cosign sign --yes "$HUB_IMAGE@${{ steps.push.outputs.digest }}"
+
+      - name: Attest the build provenance of the image (actions/attest-build-provenance v4.2.2)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+      - name: Attest the build provenance of the Docker Hub image (actions/attest-build-provenance v4.2.2)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-name: ${{ env.HUB_IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+  linux-packages:
+    name: Linux packages
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET SDK from global.json (actions/setup-dotnet v6.1.0)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+
+      - name: Set up Node.js from .nvmrc (actions/setup-node v7.1.0)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: src/Laganor.Web/.nvmrc
+          cache: npm
+          cache-dependency-path: src/Laganor.Web/package-lock.json
+
+      - name: Build the deb and rpm packages (signed when a signing key is configured)
+        env:
+          PACKAGE_SIGNING_KEY: ${{ secrets.PACKAGE_SIGNING_KEY }}
+          NFPM_PASSPHRASE: ${{ secrets.PACKAGE_SIGNING_PASSPHRASE }}
+        run: |
+          if [ -n "$PACKAGE_SIGNING_KEY" ]; then
+            mkdir -p artifacts/signing
+            umask 077
+            printf '%s\n' "$PACKAGE_SIGNING_KEY" > artifacts/signing/key.asc
+            export NFPM_SIGNING_KEY_FILE=artifacts/signing/key.asc
+          else
+            echo "::warning::PACKAGE_SIGNING_KEY is not set; the deb and rpm packages are not GPG-signed."
+          fi
+          bash packaging/linux/build-packages.sh "${{ needs.version.outputs.version }}" amd64 arm64
+          rm -rf artifacts/signing
+
+      - name: Install in clean Debian, Ubuntu and AlmaLinux containers
+        run: bash packaging/linux/install-test.sh artifacts/packages
+
+      - name: Run the service under the runner's systemd
+        run: bash packaging/linux/systemd-test.sh artifacts/packages host
+
+      - name: Keep the packages (actions/upload-artifact v7.0.2)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: linux-packages
+          path: |
+            artifacts/packages/*.deb
+            artifacts/packages/*.rpm
+          if-no-files-found: error
+          retention-days: 7
+
+  windows-installer:
+    name: Windows installer
+    needs: version
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET SDK from global.json (actions/setup-dotnet v6.1.0)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+
+      - name: Set up Node.js from .nvmrc (actions/setup-node v7.1.0)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: src/Laganor.Web/.nvmrc
+          cache: npm
+          cache-dependency-path: src/Laganor.Web/package-lock.json
+
+      - name: Build the MSI
+        shell: pwsh
+        run: ./packaging/windows/build-msi.ps1 -Version "${{ needs.version.outputs.version }}"
+
+      - name: Install, run and remove on a clean Windows Server
+        shell: pwsh
+        run: ./packaging/windows/install-test.ps1 -Msi "artifacts/packages/laganor-${{ needs.version.outputs.version }}-win-x64.msi"
+
+      - name: Render the winget manifests
+        shell: pwsh
+        run: ./packaging/windows/winget/render.ps1 -Version "${{ needs.version.outputs.version }}" -Msi "artifacts/packages/laganor-${{ needs.version.outputs.version }}-win-x64.msi" -OutputDirectory artifacts/winget
+
+      - name: Keep the MSI and the manifests (actions/upload-artifact v7.0.2)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: windows-installer
+          path: |
+            artifacts/packages/*.msi
+            artifacts/winget/**
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish the release
+    needs: [version, container, linux-packages, windows-installer]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Collect the packages (actions/download-artifact v8.0.2)
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: download
+
+      - name: Gather the release files
+        run: |
+          mkdir -p release
+          find download -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.msi' \) -exec cp {} release/ \;
+          tar -C download/windows-installer/winget -czf "release/laganor-${{ needs.version.outputs.version }}-winget-manifests.tar.gz" manifests
+          ls -l release
+
+      - name: Generate the SBOM of every file (anchore/sbom-action v0.24.4)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56
+        with:
+          path: download
+          format: spdx-json
+          output-file: release/laganor-${{ needs.version.outputs.version }}.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Write the checksum list
+        working-directory: release
+        run: sha256sum -- * > SHA256SUMS && cat SHA256SUMS
+
+      - name: Install cosign (sigstore/cosign-installer v4.1.4)
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
+
+      - name: Sign the checksum list without a key (Sigstore)
+        working-directory: release
+        run: cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+
+      - name: Attest the build provenance of every file (actions/attest-build-provenance v4.2.2)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: release/*
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.version.outputs.version }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+          DIGEST: ${{ needs.container.outputs.digest }}
+        run: |
+          {
+            bash packaging/release/release-notes.sh "$VERSION"
+            printf "\n## Container image\n\n\`%s:%s\`, \`%s:%s\` (\`%s\`)\n\n" "$IMAGE" "$VERSION" "$HUB_IMAGE" "$VERSION" "$DIGEST"
+            printf 'Verify the files and the image as described in [verifying releases](https://github.com/%s/blob/v%s/docs/verifying-releases.md).\n' "$GITHUB_REPOSITORY" "$VERSION"
+          } > notes.md
+          flags=()
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+          gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" --title "Laganor $VERSION" --notes-file notes.md --verify-tag "${flags[@]}"

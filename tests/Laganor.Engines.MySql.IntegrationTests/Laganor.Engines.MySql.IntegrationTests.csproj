@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Testcontainers.MariaDb" />
+    <PackageReference Include="Testcontainers.MySql" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Laganor.Engines.MySql\Laganor.Engines.MySql.csproj" />
+    <ProjectReference Include="..\..\src\Laganor.Persistence\Laganor.Persistence.csproj" />
+    <ProjectReference Include="..\..\src\Laganor.Platform\Laganor.Platform.csproj" />
+    <ProjectReference Include="..\..\src\Laganor.Storage.FileSystem\Laganor.Storage.FileSystem.csproj" />
+  </ItemGroup>
+
+</Project>

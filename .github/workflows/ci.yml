@@ -1,0 +1,423 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'wip/**'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build-and-unit-tests:
+    name: Build and unit tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET SDK from global.json (actions/setup-dotnet v6.1.0)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages (actions/cache v6.1.0)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Set up Node.js from .nvmrc (actions/setup-node v7.1.0)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: src/Laganor.Web/.nvmrc
+          cache: npm
+          cache-dependency-path: src/Laganor.Web/package-lock.json
+
+      - name: Restore
+        run: dotnet restore Laganor.slnx
+
+      - name: Build
+        run: dotnet build Laganor.slnx -c Release --no-restore
+
+      - name: Run unit tests
+        run: >-
+          dotnet test --solution Laganor.slnx -c Release --no-build
+          --results-directory "${{ runner.temp }}/test-results"
+          -- --filter-not-trait "Category=Integration" --report-xunit-trx
+
+      - name: Upload unit test results on failure (actions/upload-artifact v7.0.2)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: unit-test-results-${{ matrix.os }}
+          path: ${{ runner.temp }}/test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+  integration-tests:
+    name: Integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET SDK from global.json (actions/setup-dotnet v6.1.0)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages (actions/cache v6.1.0)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Pull SQL Server test image
+        run: docker pull mcr.microsoft.com/mssql/server:2022-latest
+
+      - name: Pull Azurite test image
+        run: docker pull mcr.microsoft.com/azure-storage/azurite:3.38.0
+
+      - name: Pull S3 test images (MinIO, Garage)
+        run: |
+          docker pull pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+          docker pull dxflrs/garage:v2.5.0
+
+      - name: Pull PostgreSQL test images
+        run: |
+          docker pull postgres:13.23-alpine
+          docker pull postgres:19.0-alpine
+
+      - name: Install PostgreSQL 17 and 19 client tools from the PGDG repository
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-19 postgresql-client-17
+          ls /usr/lib/postgresql
+
+      - name: Pull MySQL and MariaDB test images
+        run: |
+          for image in mysql:8.0.46 mysql:26.10.0 mariadb:10.6.28 mariadb:13.1.2; do
+            docker pull "$image"
+          done
+
+      - name: Cache MySQL and MariaDB client tools (actions/cache v6.1.0)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/laganor-client-tools
+          key: client-tools-${{ runner.os }}-mysql-26.10.0-mariadb-13.1.2
+
+      - name: Install MySQL and MariaDB client tools for the tests (separate programs, never bundled)
+        run: |
+          sudo apt-get install -y --no-install-recommends xz-utils libncurses6
+          tools="${RUNNER_TEMP}/laganor-client-tools"
+          if [[ ! -x "$tools/mysql/26.10.0/bin/mysqldump" || ! -x "$tools/mariadb/13.1.2/bin/mariadb-dump" || ! -x "$tools/mariadb/13.1.2/bin/mysqldump" ]]; then
+            rm -rf "$tools"
+            mkdir -p "$tools/mysql/26.10.0" "$tools/mariadb/13.1.2"
+            curl -fsSL https://cdn.mysql.com/Downloads/MySQL-26.10/mysql-26.10.0-linux-glibc2.28-x86_64-minimal.tar.xz \
+              | tar -xJ -C "$tools/mysql/26.10.0" --strip-components=1 --wildcards '*/bin/mysqldump' '*/bin/mysql' '*/lib/private/*'
+            curl -fsSL https://archive.mariadb.org/mariadb-13.1.2/bintar-linux-systemd-x86_64/mariadb-13.1.2-linux-systemd-x86_64.tar.gz \
+              | tar -xz -C "$tools/mariadb/13.1.2" --strip-components=1 --wildcards '*/bin/mariadb-dump' '*/bin/mariadb' '*/bin/mysqldump' '*/bin/mysql'
+          fi
+          "$tools/mysql/26.10.0/bin/mysqldump" --version
+          "$tools/mariadb/13.1.2/bin/mariadb-dump" --version
+          echo "LAGANOR_TEST_CLIENT_TOOLS=$tools" >> "$GITHUB_ENV"
+
+      - name: Set up Node.js from .nvmrc (actions/setup-node v7.1.0)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: src/Laganor.Web/.nvmrc
+          cache: npm
+          cache-dependency-path: src/Laganor.Web/package-lock.json
+
+      - name: Restore
+        run: dotnet restore Laganor.slnx
+
+      - name: Build
+        run: dotnet build Laganor.slnx -c Release --no-restore
+
+      - name: Run integration tests
+        run: >-
+          dotnet test --solution Laganor.slnx -c Release --no-build
+          --results-directory "${{ runner.temp }}/test-results"
+          -- --filter-trait "Category=Integration" --report-xunit-trx
+
+      - name: Upload integration test results on failure (actions/upload-artifact v7.0.2)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: integration-test-results
+          path: ${{ runner.temp }}/test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+  web:
+    name: Web console
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: src/Laganor.Web
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET SDK from global.json (actions/setup-dotnet v6.1.0)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages (actions/cache v6.1.0)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Set up Node.js from .nvmrc (actions/setup-node v7.1.0)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: src/Laganor.Web/.nvmrc
+          cache: npm
+          cache-dependency-path: src/Laganor.Web/package-lock.json
+
+      - name: Install web dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Type check
+        run: npm run check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Install PostgreSQL 19 client tools from the PGDG repository
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-19
+          ls /usr/lib/postgresql
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Smoke test against a real laganord
+        run: npm run test:e2e
+
+      - name: Upload Playwright results on failure (actions/upload-artifact v7.0.2)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: web-smoke-results
+          path: src/Laganor.Web/test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+  format:
+    name: Formatting (whitespace)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET SDK from global.json (actions/setup-dotnet v6.1.0)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages (actions/cache v6.1.0)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore Laganor.slnx
+
+      - name: Verify whitespace formatting
+        run: dotnet format whitespace Laganor.slnx --verify-no-changes --no-restore
+
+  dependencies:
+    name: Dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET SDK from global.json (actions/setup-dotnet v6.1.0)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages (actions/cache v6.1.0)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore, in locked mode when lock files exist
+        run: |
+          if [[ -n "$(git ls-files '*packages.lock.json')" ]]; then
+            dotnet restore Laganor.slnx --locked-mode
+          else
+            echo "No packages.lock.json files are tracked; restoring without locked mode."
+            dotnet restore Laganor.slnx
+          fi
+
+      - name: Fail on vulnerable packages, including transitive ones
+        run: |
+          report="${RUNNER_TEMP}/vulnerable-packages.json"
+          dotnet list Laganor.slnx package --vulnerable --include-transitive --no-restore
+          dotnet list Laganor.slnx package --vulnerable --include-transitive --no-restore --format json > "$report"
+          problems="$(jq '[.problems[]? | select(.level == "error")] | length' "$report")"
+          vulnerable="$(jq '[.projects[].frameworks[]? | (.topLevelPackages[]?, .transitivePackages[]?) | select((.vulnerabilities // []) | length > 0)] | length' "$report")"
+          if (( problems > 0 )); then
+            echo "::error::The vulnerability check reported $problems error(s)."
+            jq '.problems' "$report"
+            exit 1
+          fi
+          if (( vulnerable > 0 )); then
+            echo "::error::$vulnerable vulnerable package reference(s) found."
+            exit 1
+          fi
+          echo "No vulnerable packages found."
+
+  container-image:
+    name: Container image smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: >-
+          docker build -f packaging/container/Dockerfile
+          --build-arg VERSION=ci --build-arg REVISION="${{ github.sha }}"
+          -t laganor:smoke .
+
+      - name: Smoke test the image
+        run: bash packaging/container/smoke-test.sh laganor:smoke
+
+  linux-packages:
+    name: Linux packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET SDK from global.json (actions/setup-dotnet v6.1.0)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+
+      - name: Set up Node.js from .nvmrc (actions/setup-node v7.1.0)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: src/Laganor.Web/.nvmrc
+          cache: npm
+          cache-dependency-path: src/Laganor.Web/package-lock.json
+
+      - name: Build the deb and rpm packages (amd64)
+        run: bash packaging/linux/build-packages.sh "0.0.0-ci" amd64
+
+      - name: Install in clean Debian, Ubuntu and AlmaLinux containers
+        run: bash packaging/linux/install-test.sh artifacts/packages
+
+      - name: Run the service under the runner's systemd
+        run: bash packaging/linux/systemd-test.sh artifacts/packages host
+
+  windows-installer:
+    name: Windows installer
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET SDK from global.json (actions/setup-dotnet v6.1.0)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+
+      - name: Set up Node.js from .nvmrc (actions/setup-node v7.1.0)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: src/Laganor.Web/.nvmrc
+          cache: npm
+          cache-dependency-path: src/Laganor.Web/package-lock.json
+
+      - name: Build the MSI
+        shell: pwsh
+        run: ./packaging/windows/build-msi.ps1 -Version 0.0.0-ci
+
+      - name: Install, run and remove on a clean Windows Server
+        shell: pwsh
+        run: ./packaging/windows/install-test.ps1 -Msi artifacts/packages/laganor-0.0.0-ci-win-x64.msi
+
+  repository-rules:
+    name: Repository rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Check repository rules
+        run: bash .github/scripts/check-repository-rules.sh

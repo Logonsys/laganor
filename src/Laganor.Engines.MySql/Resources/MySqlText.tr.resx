@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="account-exists" xml:space="preserve">
+    <value>Hesap hedef sunucuda zaten var.</value>
+  </data>
+  <data name="account-exists.fix" xml:space="preserve">
+    <value>Mevcut hesabı kaldırın veya yeniden adlandırın ya da mevcut hesapları atlayarak geri yükleyin.</value>
+  </data>
+  <data name="accounts-not-readable" xml:space="preserve">
+    <value>Hesaplar ve yetkiler okunamıyor.</value>
+  </data>
+  <data name="accounts-not-readable.fix" xml:space="preserve">
+    <value>Yedekleme hesabına mysql şeması üzerinde SELECT yetkisi verin veya BackupGlobals ayarını kapatın.</value>
+  </data>
+  <data name="accounts-readable" xml:space="preserve">
+    <value>Hesaplar ve yetkiler okunabiliyor.</value>
+  </data>
+  <data name="binlog-apply-failed" xml:space="preserve">
+    <value>İkili günlükler geri yüklenen veritabanına uygulanamadı.</value>
+  </data>
+  <data name="binlog-apply-failed.fix" xml:space="preserve">
+    <value>Ayrıntıyı denetleyin; bir günlük yedeği bozuksa daha önceki bir ana ya da bir tam yedeğin anına geri yükleyin.</value>
+  </data>
+  <data name="binlog-format-not-row" xml:space="preserve">
+    <value>binlog_format ROW değil; bu yüzden tek bir veritabanının değişiklikleri güvenilir biçimde ayrılamaz.</value>
+  </data>
+  <data name="binlog-format-not-row.fix" xml:space="preserve">
+    <value>Sunucuda binlog_format değerini ROW yapın.</value>
+  </data>
+  <data name="binlog-off" xml:space="preserve">
+    <value>Sunucuda ikili günlük kapalı; bu yüzden ikili günlük yedeği ve iki yedek arasındaki bir ana geri yükleme yapılamaz.</value>
+  </data>
+  <data name="binlog-off.fix" xml:space="preserve">
+    <value>İkili günlüğü açın (log_bin) ve sunucuyu yeniden başlatın; ardından zinciri başlatmak için bir tam yedek alın.</value>
+  </data>
+  <data name="binlog-position-not-exact" xml:space="preserve">
+    <value>Tam yedek anlık görüntüsünün kesin ikili günlük konumunu kaydetmedi; bu yüzden ikili günlükler ondan devam edemez.</value>
+  </data>
+  <data name="binlog-position-not-exact.fix" xml:space="preserve">
+    <value>Yedekleme hesabına RELOAD ve REPLICATION CLIENT yetkisi verin, tek işlem (single-transaction) tutarlılığını kullanın ve bir tam yedek alın.</value>
+  </data>
+  <data name="binlog-privilege-missing" xml:space="preserve">
+    <value>Yedekleme hesabı ikili günlükleri okuyamıyor.</value>
+  </data>
+  <data name="binlog-privilege-missing.fix" xml:space="preserve">
+    <value>Yedekleme hesabına REPLICATION SLAVE, REPLICATION CLIENT ve RELOAD (ya da BINLOG_ADMIN) yetkilerini verin.</value>
+  </data>
+  <data name="binlog-purged" xml:space="preserve">
+    <value>Zincirin devam ettiği ikili günlük artık sunucuda yok; sunucu onu Laganor kopyalamadan önce sildi.</value>
+  </data>
+  <data name="binlog-purged.fix" xml:space="preserve">
+    <value>Yeni bir zincir başlatmak için tam yedek alın ve ikili günlükleri sunucuda günlük işinin aralığından daha uzun tutun (binlog_expire_logs_seconds).</value>
+  </data>
+  <data name="binlog-read-failed" xml:space="preserve">
+    <value>İkili günlükler sunucudan kopyalanamadı.</value>
+  </data>
+  <data name="binlog-read-failed.fix" xml:space="preserve">
+    <value>Aynı ürünün ikili günlük aracının kurulu olduğunu ve sunucuya erişilebildiğini denetleyin; ayrıntı nedeni söyler.</value>
+  </data>
+  <data name="binlog-server-changed" xml:space="preserve">
+    <value>Önceki ikili günlük yedeğinden bu yana sunucunun kimliği değişti; bu yüzden ikili günlükleri başka bir geçmişe ait.</value>
+  </data>
+  <data name="binlog-server-changed.fix" xml:space="preserve">
+    <value>Bu sunucuda yeni bir zincir başlatmak için tam yedek alın.</value>
+  </data>
+  <data name="check.binary-log-backup" xml:space="preserve">
+    <value>İkili günlük yedekleri</value>
+  </data>
+  <data name="globals-restore-is-separate" xml:space="preserve">
+    <value>Bu yedek bir şema değil, hesapları ve yetkileri içeriyor.</value>
+  </data>
+  <data name="globals-restore-is-separate.fix" xml:space="preserve">
+    <value>Hesapları ve yetkileri, açıkça istenmesi gereken ayrı hesap geri yükleme işlemiyle geri yükleyin.</value>
+  </data>
+  <data name="all-transactional" xml:space="preserve">
+    <value>Tüm tablolar tutarlı anlık görüntüyü destekliyor.</value>
+  </data>
+  <data name="authentication-failed" xml:space="preserve">
+    <value>Sunucu kullanıcı adını veya parolayı reddetti.</value>
+  </data>
+  <data name="authentication-failed.fix" xml:space="preserve">
+    <value>Kullanıcı adını ve parola sırrını, ayrıca hesabın bu makineden bağlanma izni olduğunu kontrol edin.</value>
+  </data>
+  <data name="binary-log-off" xml:space="preserve">
+    <value>İkili günlük kapalı; bu nedenle zamana bağlı kurtarma için konum kaydedilmiyor.</value>
+  </data>
+  <data name="binary-log-position-approximate" xml:space="preserve">
+    <value>İkili günlük konumu döküm başlamadan hemen önce okunuyor ve bu nedenle yaklaşık.</value>
+  </data>
+  <data name="binary-log-position-approximate.fix" xml:space="preserve">
+    <value>Tam konum için MySQL'de RELOAD ve REPLICATION CLIENT (çoğu yönetilen hizmette kullanılamaz), MariaDB'de BINLOG MONITOR yetkisi ve her ikisinde de single-transaction tutarlılığı gerekir.</value>
+  </data>
+  <data name="binary-log-position-disabled" xml:space="preserve">
+    <value>İkili günlük konumunun kaydedilmesi kapalı (RecordBinaryLogPosition).</value>
+  </data>
+  <data name="binary-log-position-exact" xml:space="preserve">
+    <value>Anlık görüntünün ikili günlük konumu tam olarak kaydediliyor.</value>
+  </data>
+  <data name="binary-log-position-unavailable" xml:space="preserve">
+    <value>İkili günlük konumu okunamıyor.</value>
+  </data>
+  <data name="binary-log-position-unavailable.fix" xml:space="preserve">
+    <value>Her yedeğin ikili günlükteki yerini kaydetmek için yedekleme hesabına REPLICATION CLIENT (MySQL) veya BINLOG MONITOR (MariaDB) yetkisini verin.</value>
+  </data>
+  <data name="connection-lost" xml:space="preserve">
+    <value>İşlem sırasında sunucu bağlantısı koptu.</value>
+  </data>
+  <data name="connection-lost.fix" xml:space="preserve">
+    <value>Ağı ve sunucunun hata günlüğünü kontrol edin; büyük tablolar için sunucuda net_read_timeout ve net_write_timeout değerlerini artırın.</value>
+  </data>
+  <data name="core.connection-failed" xml:space="preserve">
+    <value>Sunucuya ulaşılamadı veya oturum açma reddedildi.</value>
+  </data>
+  <data name="core.connection-failed.fix" xml:space="preserve">
+    <value>Ana makineyi, bağlantı noktasını veya soketi, kullanıcı adını, parola sırrını ve TLS ayarlarını kontrol edin; ayrıntı sunucunun hatasını gösterir.</value>
+  </data>
+  <data name="core.database-list-failed" xml:space="preserve">
+    <value>Şemalar listelenemedi.</value>
+  </data>
+  <data name="core.database-list-failed.fix" xml:space="preserve">
+    <value>Yedekleme hesabının information_schema'yı okuyabildiğini kontrol edin.</value>
+  </data>
+  <data name="core.disk-space-insufficient" xml:space="preserve">
+    <value>Hazırlık klasöründe en büyük şemanın gerektirdiğinden daha az boş alan var.</value>
+  </data>
+  <data name="core.disk-space-insufficient.fix" xml:space="preserve">
+    <value>Yer açın veya hazırlık klasörünü taşıyın; bir döküm, seçili en büyük şemanın verileri ve dizinleri kadar alan gerektirir.</value>
+  </data>
+  <data name="core.scope-empty" xml:space="preserve">
+    <value>Yedekleme için hiçbir şema seçilmedi.</value>
+  </data>
+  <data name="core.scope-empty.fix" xml:space="preserve">
+    <value>En az bir şema seçin ve yedekleme hesabının şemaları görebildiğini kontrol edin.</value>
+  </data>
+  <data name="core.staging-not-writable" xml:space="preserve">
+    <value>Hazırlık klasörüne yazılamıyor.</value>
+  </data>
+  <data name="core.staging-not-writable.fix" xml:space="preserve">
+    <value>Hazırlık klasörünü oluşturun ve hizmet hesabının bu klasöre yazmasına izin verin.</value>
+  </data>
+  <data name="dump-implausibly-small" xml:space="preserve">
+    <value>Döküm, şemanın boyutuna göre olağan dışı derecede küçük.</value>
+  </data>
+  <data name="dump-implausibly-small.fix" xml:space="preserve">
+    <value>Aracın uyarılarını ve yedekleme hesabının yetkilerini kontrol edip yedeklemeyi yeniden çalıştırın.</value>
+  </data>
+  <data name="dump-incomplete" xml:space="preserve">
+    <value>Dökümde tamamlanma işareti yok; döküm yarım kalmış.</value>
+  </data>
+  <data name="dump-incomplete.fix" xml:space="preserve">
+    <value>Yedeklemeyi yeniden çalıştırın; hazırlık klasöründeki boş alanı ve sunucunun hata günlüğünü kontrol edin.</value>
+  </data>
+  <data name="dump-not-recognized" xml:space="preserve">
+    <value>Dosya bu ürüne ait bir döküm değil.</value>
+  </data>
+  <data name="dump-not-recognized.fix" xml:space="preserve">
+    <value>Dosyayı, onu oluşturan motorla geri yükleyin.</value>
+  </data>
+  <data name="integrated-authentication-unsupported" xml:space="preserve">
+    <value>MySQL ve MariaDB için tümleşik kimlik doğrulama desteklenmiyor.</value>
+  </data>
+  <data name="integrated-authentication-unsupported.fix" xml:space="preserve">
+    <value>Kullanıcı adı ve parolası olan bir hesap kullanın.</value>
+  </data>
+  <data name="invalid-name" xml:space="preserve">
+    <value>Ad geçerli bir şema veya hesap adı değil.</value>
+  </data>
+  <data name="invalid-name.fix" xml:space="preserve">
+    <value>En fazla 64 karakterden oluşan ve boşlukla bitmeyen bir şema adı ya da kullanıcı veya kullanıcı@makine biçiminde bir hesap adı kullanın.</value>
+  </data>
+  <data name="lock-not-permitted" xml:space="preserve">
+    <value>Sunucu, tam ikili günlük konumu için gereken kısa genel kilidi reddetti.</value>
+  </data>
+  <data name="lock-not-permitted.fix" xml:space="preserve">
+    <value>Yedekleme hesabına RELOAD yetkisi verin veya RecordBinaryLogPosition ayarını kapatın.</value>
+  </data>
+  <data name="log-backup-binlog-off" xml:space="preserve">
+    <value>Bir günlük işi tanımlı, ama sunucuda ikili günlük kapalı.</value>
+  </data>
+  <data name="log-backup-binlog-off.fix" xml:space="preserve">
+    <value>İkili günlüğü açın (log_bin) ve sunucuyu yeniden başlatın ya da günlük işini kaldırın.</value>
+  </data>
+  <data name="log-backup-format-not-row" xml:space="preserve">
+    <value>Bir günlük işi tanımlı, ama binlog_format ROW değil; tek bir veritabanının değişiklikleri güvenilir biçimde ayrılamaz.</value>
+  </data>
+  <data name="log-backup-format-not-row.fix" xml:space="preserve">
+    <value>Sunucuda binlog_format değerini ROW yapın.</value>
+  </data>
+  <data name="log-backup-position-not-exact" xml:space="preserve">
+    <value>Bir günlük işi tanımlı, ama tam yedek anlık görüntüsünün kesin ikili günlük konumunu kaydedemiyor; bu yüzden günlük zinciri başlayamaz.</value>
+  </data>
+  <data name="log-backup-position-not-exact.fix" xml:space="preserve">
+    <value>Yedekleme hesabına RELOAD ve REPLICATION CLIENT verin, tek işlem (single-transaction) tutarlılığını ve sunucunun sürüm serisinden bir döküm aracı kullanın.</value>
+  </data>
+  <data name="log-backup-privilege-missing" xml:space="preserve">
+    <value>Yedekleme hesabında ikili günlük yedeklerinin gerektirdiği yetkiler eksik.</value>
+  </data>
+  <data name="log-backup-privilege-missing.fix" xml:space="preserve">
+    <value>Ayrıntıda adı geçen yetkileri yedekleme hesabına verin.</value>
+  </data>
+  <data name="log-backup-ready" xml:space="preserve">
+    <value>İkili günlük yedekleri çalışabilir: ikili günlük ROW biçiminde açık, tam yedek kesin konumu kaydediyor, hesabın yetkileri var ve ikili günlük aracı kurulu.</value>
+  </data>
+  <data name="log-backup-retention-short" xml:space="preserve">
+    <value>Sunucu ikili günlükleri günlük yedekleri arasındaki en uzun aralığın iki katından önce siliyor; kaçırılan bir günlük yedeği zinciri koparabilir.</value>
+  </data>
+  <data name="log-backup-retention-short.fix" xml:space="preserve">
+    <value>Sunucuda binlog_expire_logs_seconds değerini artırın ya da günlük işini daha sık çalıştırın.</value>
+  </data>
+  <data name="log-backup-tool-missing" xml:space="preserve">
+    <value>Bu ürünün ikili günlük aracı Laganor bilgisayarında kurulu değil.</value>
+  </data>
+  <data name="log-backup-tool-missing.fix" xml:space="preserve">
+    <value>Ürünün istemci araçlarını kurun ya da kaynağın istemci araçları klasörünü bulundukları yere ayarlayın.</value>
+  </data>
+  <data name="managed-service-detected" xml:space="preserve">
+    <value>Yönetilen bir veritabanı hizmeti algılandı; Laganor, FLUSH TABLES WITH READ LOCK gibi izin verilmeyen işlemlerden kaçınır.</value>
+  </data>
+  <data name="max-allowed-packet-ok" xml:space="preserve">
+    <value>max_allowed_packet en büyük satırlar için yeterince büyük.</value>
+  </data>
+  <data name="max-allowed-packet-too-small" xml:space="preserve">
+    <value>En büyük satırlar sunucunun max_allowed_packet değerini aşabilir.</value>
+  </data>
+  <data name="max-allowed-packet-too-small.fix" xml:space="preserve">
+    <value>Kaynak sunucuda ve geri yükleme yapacağınız her sunucuda max_allowed_packet değerini örneğin 256M ya da 1G'ye yükseltin.</value>
+  </data>
+  <data name="non-transactional-tables" xml:space="preserve">
+    <value>Bazı tablolar işlem desteği olmayan depolama motorları (MyISAM, Aria veya MEMORY gibi) kullanıyor; tek işlemli döküm bu tabloları tutarlı hale getiremez.</value>
+  </data>
+  <data name="non-transactional-tables-locked" xml:space="preserve">
+    <value>İşlem desteği olmayan tablolar var; şemanın tabloları döküm sırasında kilitlenerek tutarlı hale getiriliyor.</value>
+  </data>
+  <data name="non-transactional-tables.fix" xml:space="preserve">
+    <value>Bu tabloların döküm sırasında değişebileceğini kabul edin, tabloları InnoDB'ye dönüştürün veya Consistency ayarını lock-tables yapın. lock-tables ile şemanın tüm tabloları dökümü boyunca okuma için kilitlenir; bu tablolara yazma işlemleri döküm bitene kadar bekler.</value>
+  </data>
+  <data name="not-replica" xml:space="preserve">
+    <value>Sunucu bir kopya (replica) değil.</value>
+  </data>
+  <data name="packet-too-large" xml:space="preserve">
+    <value>Bir satır max_allowed_packet değerinden büyük.</value>
+  </data>
+  <data name="packet-too-large.fix" xml:space="preserve">
+    <value>Sunucuda max_allowed_packet değerini artırın.</value>
+  </data>
+  <data name="privilege-missing" xml:space="preserve">
+    <value>Yedekleme hesabında yedeklemenin gerektirdiği bazı yetkiler eksik.</value>
+  </data>
+  <data name="privilege-missing.fix" xml:space="preserve">
+    <value>Yedekleme hesabına seçili her şema üzerinde SELECT, SHOW VIEW, TRIGGER, EVENT ve lock-tables kullanılıyorsa LOCK TABLES yetkilerini verin ya da hesabı Laganor'a oluşturtun. Eksik yetkiler bulguyla birlikte listelenir.</value>
+  </data>
+  <data name="privileges-sufficient" xml:space="preserve">
+    <value>Yedekleme hesabı dökümün gerektirdiği yetkilere sahip.</value>
+  </data>
+  <data name="privileges-unknown" xml:space="preserve">
+    <value>Yedekleme hesabının yetkileri okunamadı.</value>
+  </data>
+  <data name="privileges-unknown.fix" xml:space="preserve">
+    <value>SHOW GRANTS komutunun yedekleme hesabı için çalıştığından emin olun; aksi halde eksik bir yetki ancak yedekleme çalıştığında ortaya çıkar.</value>
+  </data>
+  <data name="product-matches" xml:space="preserve">
+    <value>Sunucu ürünü bu kaynağın motoruyla eşleşiyor.</value>
+  </data>
+  <data name="replica" xml:space="preserve">
+    <value>Sunucu bir kopya (replica).</value>
+  </data>
+  <data name="replica-unknown" xml:space="preserve">
+    <value>Sunucunun bir kopya olup olmadığı belirlenemedi; hesapta REPLICATION CLIENT veya REPLICA MONITOR yetkisi yok.</value>
+  </data>
+  <data name="replica.fix" xml:space="preserve">
+    <value>Bir kopyayı yedeklemek mümkündür; ancak veriler yalnızca kopya kadar günceldir ve kaydedilen ikili günlük konumları kopyanın kendisine aittir. Bu yedeklere güvenmeden önce çoğaltmanın gecikmesiz çalıştığından emin olun.</value>
+  </data>
+  <data name="restore-failed" xml:space="preserve">
+    <value>Dökümün yeni şemaya yüklenmesi başarısız oldu; yeni şema kaldırıldı.</value>
+  </data>
+  <data name="restore-failed.fix" xml:space="preserve">
+    <value>Ayrıntıdaki istemci aracı hatalarını inceleyin; tanımlayıcı (definer) olarak geçen eksik kullanıcılar, küçük bir max_allowed_packet değeri ve hedefteki eksik yetkiler en yaygın nedenlerdir.</value>
+  </data>
+  <data name="routine-visibility-limited" xml:space="preserve">
+    <value>Yedekleme hesabı tüm saklı yordamları ve işlevleri okuyamayabilir; döküm, okuyamadığı yordamları hiçbir uyarı vermeden dışarıda bırakır.</value>
+  </data>
+  <data name="routine-visibility-limited.fix" xml:space="preserve">
+    <value>Yedekleme hesabına SHOW_ROUTINE (MySQL 8.0.20 ve sonrası), SHOW CREATE ROUTINE (MariaDB 11.3 ve sonrası) veya mysql.proc üzerinde SELECT (daha eski MariaDB) yetkisini verin.</value>
+  </data>
+  <data name="routines-visible" xml:space="preserve">
+    <value>Saklı yordamlar ve işlevler okunabiliyor.</value>
+  </data>
+  <data name="schema-not-found" xml:space="preserve">
+    <value>Şema yok ya da yedekleme hesabı tarafından görülemiyor.</value>
+  </data>
+  <data name="schema-not-found.fix" xml:space="preserve">
+    <value>Şema adını ve yedekleme hesabının yetkilerini kontrol edin.</value>
+  </data>
+  <data name="server-product-mismatch" xml:space="preserve">
+    <value>Sunucu, bu kaynak için yapılandırılan motordan farklı bir ürün.</value>
+  </data>
+  <data name="server-product-mismatch.fix" xml:space="preserve">
+    <value>Kaynağın motorunu değiştirin: MySQL ve Percona Server için 'mysql', MariaDB için 'mariadb'. İki ürünün döküm biçimleri ve araçları birbirinin yerine kullanılamaz.</value>
+  </data>
+  <data name="server-unreachable" xml:space="preserve">
+    <value>Sunucuya ulaşılamadı.</value>
+  </data>
+  <data name="server-unreachable.fix" xml:space="preserve">
+    <value>Ana makine adını, bağlantı noktasını veya soketi, güvenlik duvarlarını ve sunucunun çalıştığını kontrol edin.</value>
+  </data>
+  <data name="server-version-supported" xml:space="preserve">
+    <value>Sunucu sürümü destekleniyor.</value>
+  </data>
+  <data name="server-version-unsupported" xml:space="preserve">
+    <value>Sunucu sürümü desteklenen en eski sürümden (MySQL 8.0, MariaDB 10.6) daha eski.</value>
+  </data>
+  <data name="server-version-unsupported.fix" xml:space="preserve">
+    <value>Sunucuyu desteklenen bir sürüme yükseltin.</value>
+  </data>
+  <data name="tls-failed" xml:space="preserve">
+    <value>TLS bağlantısı kurulamadı veya doğrulanamadı.</value>
+  </data>
+  <data name="tls-failed.fix" xml:space="preserve">
+    <value>TlsMode ve TlsCaPath ayarlarını sunucunun sertifikasıyla karşılaştırın veya sunucuda TLS'i etkinleştirin.</value>
+  </data>
+  <data name="tls-off" xml:space="preserve">
+    <value>Sunucu bağlantısı şifrelenmiyor.</value>
+  </data>
+  <data name="tls-off.fix" xml:space="preserve">
+    <value>Parolalar ve veriler ağda açık metin olarak taşınmasın diye sunucuda TLS'i etkinleştirin ve TlsMode ayarını required, verify-ca ya da verify-full (TlsCaPath ile birlikte) yapın.</value>
+  </data>
+  <data name="tls-on" xml:space="preserve">
+    <value>Bağlantı TLS ile şifreleniyor.</value>
+  </data>
+  <data name="tool-arguments-not-unicode" xml:space="preserve">
+    <value>Döküm aracı, ASCII dışı karakterler içeren bu şema adını alamıyor.</value>
+  </data>
+  <data name="tool-arguments-not-unicode.fix" xml:space="preserve">
+    <value>Windows'ta MySQL'in mysqldump aracı bağımsız değişkenlerini sistem kod sayfasıyla alır. Aracıyı Linux'ta ya da bir kapsayıcıda çalıştırın, Windows'taki 'Dünya çapında dil desteği için Unicode UTF-8 kullan' ayarını açın veya şemayı yeniden adlandırın.</value>
+  </data>
+  <data name="tool-failed" xml:space="preserve">
+    <value>İstemci aracı başarısız oldu.</value>
+  </data>
+  <data name="tool-failed.fix" xml:space="preserve">
+    <value>Hatanın ayrıntısındaki araç çıktısını inceleyin.</value>
+  </data>
+  <data name="tool-incompatible" xml:space="preserve">
+    <value>Bulunan istemci araçları sunucunun sürüm serisinden daha eski.</value>
+  </data>
+  <data name="tool-incompatible.fix" xml:space="preserve">
+    <value>Sunucuyla aynı ya da daha yeni bir sürüm serisinden istemci araçları kurun veya ClientToolsDirectory ayarını bu araçlara yöneltin.</value>
+  </data>
+  <data name="tool-not-found" xml:space="preserve">
+    <value>Sunucu ürününe ait bir istemci aracı bulunamadı.</value>
+  </data>
+  <data name="tool-not-found.fix" xml:space="preserve">
+    <value>Sunucu ürününün istemci araçlarını (MySQL için mysqldump ve mysql, MariaDB için mariadb-dump ve mariadb) sunucuyla aynı ya da daha yeni bir sürüm serisinden kurun veya ClientToolsDirectory ayarını bu araçların bulunduğu klasöre yöneltin.</value>
+  </data>
+  <data name="tool-ok" xml:space="preserve">
+    <value>Sunucu ürününe ait uyumlu bir istemci aracı bulundu.</value>
+  </data>
+  <data name="tool-timeout" xml:space="preserve">
+    <value>İstemci aracı RunTimeoutMinutes süresi içinde bitmediği için durduruldu.</value>
+  </data>
+  <data name="tool-timeout.fix" xml:space="preserve">
+    <value>RunTimeoutMinutes değerini artırın veya aracı yavaşlatan kilitleri ya da yavaş ağ bağlantısını araştırın.</value>
+  </data>
+  <data name="tool-wrong-product" xml:space="preserve">
+    <value>Yalnızca diğer ürünün istemci araçları bulundu.</value>
+  </data>
+  <data name="tool-wrong-product.fix" xml:space="preserve">
+    <value>Sunucunun kendi ürününe ait araçları kurun. MySQL'in mysqldump aracı hiçbir zaman MariaDB'ye, MariaDB'nin mariadb-dump aracı da hiçbir zaman MySQL'e karşı kullanılmaz.</value>
+  </data>
+  <data name="trial-load-failed" xml:space="preserve">
+    <value>Dökümün geçici bir şemaya deneme yüklemesi başarısız oldu.</value>
+  </data>
+  <data name="trial-load-failed.fix" xml:space="preserve">
+    <value>Ayrıntıyı inceleyin; yedekleme hesabının laganor_verify_ ile başlayan şemalar üzerinde tüm yetkilere sahip olması gerekir, aksi halde TrialLoad ayarını kapatın.</value>
+  </data>
+  <data name="check.tls" xml:space="preserve">
+    <value>Şifreli bağlantı</value>
+  </data>
+  <data name="check.product" xml:space="preserve">
+    <value>Ürün</value>
+  </data>
+  <data name="check.server-version" xml:space="preserve">
+    <value>Sunucu sürümü</value>
+  </data>
+  <data name="check.dump-tool" xml:space="preserve">
+    <value>Döküm aracı</value>
+  </data>
+  <data name="check.restore-tool" xml:space="preserve">
+    <value>Geri yükleme aracı</value>
+  </data>
+  <data name="check.consistency" xml:space="preserve">
+    <value>Tutarlı anlık görüntü</value>
+  </data>
+  <data name="check.max-allowed-packet" xml:space="preserve">
+    <value>Paket boyutu</value>
+  </data>
+  <data name="check.replication" xml:space="preserve">
+    <value>Çoğaltma</value>
+  </data>
+  <data name="check.binary-log" xml:space="preserve">
+    <value>İkili günlük</value>
+  </data>
+  <data name="check.routines" xml:space="preserve">
+    <value>Yordamlar</value>
+  </data>
+  <data name="check.accounts" xml:space="preserve">
+    <value>Hesaplar</value>
+  </data>
+  <data name="check.managed-service" xml:space="preserve">
+    <value>Yönetilen hizmet</value>
+  </data>
+  <data name="differential-not-supported" xml:space="preserve">
+    <value>Döküm araçları eksiksiz mantıksal yedekler yazar. Bunların fark biçimi yoktur; bu kaynakta yalnızca tam yedek işleri olabilir.</value>
+  </data>
+  <data name="differential-not-supported.fix" xml:space="preserve">
+    <value>Bu kaynak için tam yedek işleri kullanın ve bunları kabul edebileceğiniz veri kaybı sıklığında zamanlayın.</value>
+  </data>
+  <data name="no-restoring-state" xml:space="preserve">
+    <value>Bu motorda bir şema için geri yükleme durumu yoktur: geri yüklenen şema hemen kullanılabilir ve üzerine başka yedek uygulanamaz.</value>
+  </data>
+  <data name="no-file-placement" xml:space="preserve">
+    <value>Sunucu bir şemanın dosyalarını kendi veri dizininde tutar; bu nedenle yerleştirilecek dosya yoktur.</value>
+  </data>
+  <data name="disk-space-not-reported" xml:space="preserve">
+    <value>Sunucu boş disk alanını istemciye bildirmez; Laganor geri yüklenen şemanın sığıp sığmayacağını bu nedenle bilemez.</value>
+  </data>
+  <data name="restore-name-reserved" xml:space="preserve">
+    <value>Bu ad, sunucunun kendisinin ihtiyaç duyduğu bir şemaya aittir.</value>
+  </data>
+  <data name="restore-name-reserved.fix" xml:space="preserve">
+    <value>Başka bir ad seçin.</value>
+  </data>
+  <data name="restore-create-permission-missing" xml:space="preserve">
+    <value>Hesabın genel CREATE yetkisi yok; bu nedenle şema oluşturamaz.</value>
+  </data>
+  <data name="restore-create-permission-missing.fix" xml:space="preserve">
+    <value>Hesaba CREATE ON *.* yetkisi verin ya da bu yetkiye sahip bir hesapla oturum açan bir kaynağa geri yükleyin.</value>
+  </data>
+  <data name="restore-replace-permission-missing" xml:space="preserve">
+    <value>Bir şemanın yerine geri yüklemek için hesabın genel CREATE yetkisine ve şema üzerinde DROP yetkisine ihtiyacı vardır.</value>
+  </data>
+  <data name="restore-replace-permission-missing.fix" xml:space="preserve">
+    <value>CREATE ON *.* ve şema üzerinde DROP yetkisi verin ya da yeni bir şema olarak geri yükleyin.</value>
+  </data>
+  <data name="no-restoring-state.fix" xml:space="preserve">
+    <value>İhtiyacınız olan yedeği doğrudan geri yükleyin; sonrasında uygulanacak bir şey yoktur.</value>
+  </data>
+  <data name="no-file-placement.fix" xml:space="preserve">
+    <value>Şemanın başka bir yerde durması gerekiyorsa veri dizinini sunucunun kendisinde değiştirin.</value>
+  </data>
+  <data name="disk-space-not-reported.fix" xml:space="preserve">
+    <value>Büyük bir geri yüklemeden önce sunucunun veri dizinindeki boş alanı denetleyin.</value>
+  </data>
+</root>

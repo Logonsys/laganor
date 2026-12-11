@@ -1,0 +1,726 @@
+using System.Globalization;
+using System.Data;
+using Laganor.Core.Configuration;
+using Laganor.Core.Engines;
+using Laganor.Core.Restore;
+using Laganor.Core.Staging;
+using Laganor.Core.Storage;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Logging;
+
+namespace Laganor.Engines.SqlServer;
+
+public sealed partial class SqlServerBackupService : ISqlServerBackup
+{
+    public const int ProbeTimeoutSeconds = 300;
+    public const int UnlimitedTimeout = 0;
+    private const int PathParameterLength = 4000;
+
+    private readonly SqlConnectionFactory _connections;
+    private readonly ILogger<SqlServerBackupService> _logger;
+
+    public SqlServerBackupService(SqlConnectionFactory connections, ILogger<SqlServerBackupService> logger)
+    {
+        _connections = connections;
+        _logger = logger;
+    }
+
+    public async Task<BackupArtifact> BackupAsync(
+        BackupRequest request,
+        IProgress<int>? percent = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.Method is not { Unit: BackupUnit.Database, Kind: BackupKind.Full or BackupKind.Differential or BackupKind.Log })
+        {
+            throw new EngineOperationException(
+                EngineErrorCodes.CapabilityNotSupported,
+                $"SQL Server backups support full, differential and log database backups, not {request.Method.Kind} of {request.Method.Unit}.");
+        }
+
+        var server = request.Server;
+        var database = request.Database;
+        SqlStatements.ValidateIdentifier(database, nameof(request));
+
+        var settings = SqlServerSettings.From(server);
+        var kind = request.Method.Kind;
+        var copyOnly = kind == BackupKind.Full && (request.CopyOnly ?? settings.CopyOnly);
+        if (request.Direct is { } direct)
+        {
+            return await BackupToUrlAsync(request, direct, settings, copyOnly, cancellationToken).ConfigureAwait(false);
+        }
+
+        var agentPath = request.AgentPath;
+        var sqlServerPath = request.Staging.ServerPath(request.FileName);
+        TryCreateDirectory(request.Staging.AgentDirectory);
+        Func<bool, string> statement = kind switch
+        {
+            BackupKind.Differential => compress => SqlStatements.BackupDifferential(settings.Checksum, compress),
+            BackupKind.Log => compress => SqlStatements.BackupLog(settings.Checksum, compress),
+            _ => compress => SqlStatements.BackupDatabase(copyOnly, settings.Checksum, compress),
+        };
+
+        IReadOnlyDictionary<string, string> metadata;
+        var compressed = request.Compression;
+        var connection = await _connections.OpenAsync(server, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await using (connection.ConfigureAwait(false))
+        {
+            if (kind == BackupKind.Full && !copyOnly && !await IsPrimaryReplicaAsync(connection, database, cancellationToken).ConfigureAwait(false))
+            {
+                copyOnly = true;
+            }
+
+            var onInfo = PercentHandler(percent);
+            connection.InfoMessage += onInfo;
+            try
+            {
+                LogBackupStarting(server.DisplayName, database, sqlServerPath);
+                try
+                {
+                    await ExecuteAsync(connection, statement(compressed), database, sqlServerPath, settings.CommandTimeoutSeconds, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+                catch (SqlException ex) when (compressed && SqlErrors.Contains(ex, SqlErrors.CompressionNotSupported))
+                {
+                    LogCompressionUnsupported(server.DisplayName, database);
+                    compressed = false;
+                    await ExecuteAsync(connection, statement(false), database, sqlServerPath, settings.CommandTimeoutSeconds, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+            }
+            catch (Exception ex) when (cancellationToken.IsCancellationRequested && ex is not OperationCanceledException)
+            {
+                TryDeleteFile(agentPath);
+                throw new OperationCanceledException("The backup was cancelled.", ex, cancellationToken);
+            }
+            catch
+            {
+                TryDeleteFile(agentPath);
+                throw;
+            }
+            finally
+            {
+                connection.InfoMessage -= onInfo;
+            }
+
+            metadata = await ReadBackupSetAsync(connection, database, sqlServerPath, settings.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
+            metadata = await WithFilesAsync(connection, database, metadata, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (!File.Exists(agentPath))
+        {
+            throw new EngineOperationException(
+                EngineErrorCodes.StagingFileNotVisible,
+                $"SQL Server wrote the backup to '{sqlServerPath}', but the agent cannot see it at '{agentPath}'. "
+                + "The staging directory and its server-side path must point to the same folder.");
+        }
+
+        if (kind != BackupKind.Full && !metadata.ContainsKey(SqlServerChainMetadata.LastLsn))
+        {
+            TryDeleteFile(agentPath);
+            throw new EngineOperationException(
+                SqlServerChainCodes.MetadataUnavailable,
+                $"SQL Server took the {kind} backup of '{database}', but its log sequence numbers could not be read from msdb or the backup header.");
+        }
+
+        return new BackupArtifact(agentPath)
+        {
+            Metadata = metadata,
+            CopyOnly = metadata.TryGetValue(SqlServerChainMetadata.CopyOnly, out var flag) ? flag == "true" : copyOnly,
+            Compressed = compressed,
+        };
+    }
+
+    private async Task<IReadOnlyDictionary<string, string>> ReadBackupSetAsync(
+        SqlConnection connection,
+        string database,
+        string sqlServerPath,
+        int timeoutSeconds,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var command = new SqlCommand(SqlStatements.BackupSetByPath, connection) { CommandTimeout = timeoutSeconds };
+            await using (command.ConfigureAwait(false))
+            {
+                command.Parameters.Add(DatabaseParameter(database));
+                command.Parameters.Add(PathParameter(sqlServerPath));
+                var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+                await using (reader.ConfigureAwait(false))
+                {
+                    if (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+                    {
+                        return SqlServerChain.Metadata(
+                            Text(reader, 0),
+                            Text(reader, 1),
+                            Text(reader, 2),
+                            Text(reader, 3),
+                            Text(reader, 4),
+                            Text(reader, 5),
+                            Text(reader, 6),
+                            Text(reader, 7),
+                            !reader.IsDBNull(8) && reader.GetInt32(8) == 1,
+                            Text(reader, 9));
+                    }
+                }
+            }
+        }
+        catch (SqlException ex)
+        {
+            LogBackupSetUnreadable(database, ex.Number);
+        }
+
+        try
+        {
+            var command = new SqlCommand(SqlStatements.HeaderOnly, connection) { CommandTimeout = timeoutSeconds };
+            await using (command.ConfigureAwait(false))
+            {
+                command.Parameters.Add(PathParameter(sqlServerPath));
+                var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+                await using (reader.ConfigureAwait(false))
+                {
+                    if (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+                    {
+                        return SqlServerChain.Metadata(
+                            Column(reader, "FirstLSN"),
+                            Column(reader, "LastLSN"),
+                            Column(reader, "CheckpointLSN"),
+                            Column(reader, "DatabaseBackupLSN"),
+                            Column(reader, "DifferentialBaseLSN"),
+                            Column(reader, "DifferentialBaseGUID"),
+                            Column(reader, "BackupSetGUID"),
+                            Column(reader, "RecoveryModel"),
+                            Column(reader, "IsCopyOnly") is "1" or "True",
+                            HeaderType(Column(reader, "BackupType")));
+                    }
+                }
+            }
+        }
+        catch (SqlException ex)
+        {
+            LogBackupSetUnreadable(database, ex.Number);
+        }
+
+        return new Dictionary<string, string>(StringComparer.Ordinal);
+    }
+
+    private async Task<IReadOnlyDictionary<string, string>> WithFilesAsync(
+        SqlConnection connection,
+        string database,
+        IReadOnlyDictionary<string, string> metadata,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var files = await SqlServerRestore.ReadFilesAsync(connection, database, cancellationToken).ConfigureAwait(false);
+            if (files.Count == 0)
+            {
+                return metadata;
+            }
+
+            var result = new Dictionary<string, string>(metadata, StringComparer.Ordinal)
+            {
+                [SqlServerChainMetadata.Files] = SqlServerRestore.FilesToJson(files),
+            };
+            return result;
+        }
+        catch (SqlException ex)
+        {
+            LogBackupSetUnreadable(database, ex.Number);
+            return metadata;
+        }
+    }
+
+    private static string? Text(SqlDataReader reader, int ordinal)
+        => reader.IsDBNull(ordinal) ? null : Convert.ToString(reader.GetValue(ordinal), System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string? Column(SqlDataReader reader, string name)
+    {
+        for (var i = 0; i < reader.FieldCount; i++)
+        {
+            if (string.Equals(reader.GetName(i), name, StringComparison.OrdinalIgnoreCase))
+            {
+                return Text(reader, i);
+            }
+        }
+
+        return null;
+    }
+
+    private static string? HeaderType(string? backupType) => backupType switch
+    {
+        "1" => "D",
+        "2" => "L",
+        "5" => "I",
+        _ => backupType,
+    };
+
+    public async Task<bool> ProbeBackupAsync(
+        ServerProfile server,
+        StagingPathMap staging,
+        string database,
+        string agentPath,
+        bool compression,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+        ArgumentNullException.ThrowIfNull(staging);
+        SqlStatements.ValidateIdentifier(database, nameof(database));
+
+        var sqlServerPath = staging.ToServerPath(agentPath);
+        TryCreateDirectory(Path.GetDirectoryName(Path.GetFullPath(agentPath)));
+
+        var connection = await _connections.OpenAsync(server, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await using (connection.ConfigureAwait(false))
+        {
+            try
+            {
+                await ExecuteAsync(
+                    connection, SqlStatements.ProbeBackup(compression), database, sqlServerPath, ProbeTimeoutSeconds, cancellationToken)
+                    .ConfigureAwait(false);
+                return compression;
+            }
+            catch (SqlException ex) when (compression && SqlErrors.Contains(ex, SqlErrors.CompressionNotSupported))
+            {
+                await ExecuteAsync(
+                    connection, SqlStatements.ProbeBackup(compression: false), database, sqlServerPath, ProbeTimeoutSeconds, cancellationToken)
+                    .ConfigureAwait(false);
+                return false;
+            }
+        }
+    }
+
+    public static string S3Url(ObjectStoreLocation location, string key)
+    {
+        ArgumentNullException.ThrowIfNull(location);
+        var path = location.ObjectPath(key);
+        return "s3:" + new string('/', 2) + location.Endpoint.Host + ":" + location.Endpoint.Port.ToString(CultureInfo.InvariantCulture)
+               + "/" + location.Bucket + "/" + string.Join('/', path.Split('/').Select(Uri.EscapeDataString));
+    }
+
+    public static string CredentialNameFor(ObjectStoreLocation location, string url)
+    {
+        ArgumentNullException.ThrowIfNull(location);
+        ArgumentException.ThrowIfNullOrWhiteSpace(url);
+        var folder = url[..url.LastIndexOf('/')];
+        if (folder.Length <= SqlStatements.CredentialNameMaxLength)
+        {
+            return folder;
+        }
+
+        var bucket = "s3:" + new string('/', 2) + location.Endpoint.Host + ":" + location.Endpoint.Port.ToString(CultureInfo.InvariantCulture) + "/" + location.Bucket;
+        return bucket.Length <= SqlStatements.CredentialNameMaxLength
+            ? bucket
+            : throw new EngineOperationException(SqlServerDirectWriteCodes.UrlTooLong, $"The storage endpoint and bucket name are longer than the {SqlStatements.CredentialNameMaxLength} characters SQL Server accepts for a credential name.");
+    }
+
+    public static long MaxUrlBackupBytes(bool compression)
+        => (long)SqlStatements.UrlMaxParts * (compression ? SqlStatements.UrlMaxTransferSize : SqlStatements.UrlDefaultTransferSize);
+
+    private async Task<BackupArtifact> BackupToUrlAsync(
+        BackupRequest request,
+        DirectWriteTarget direct,
+        SqlServerSettings settings,
+        bool copyOnly,
+        CancellationToken cancellationToken)
+    {
+        var server = request.Server;
+        var database = request.Database;
+        var kind = request.Method.Kind;
+        var url = S3Url(direct.Location, direct.Key);
+        if (url.Length > SqlStatements.UrlMaxLength)
+        {
+            throw new EngineOperationException(
+                SqlServerDirectWriteCodes.UrlTooLong,
+                $"The backup URL is {url.Length} characters long; SQL Server accepts at most {SqlStatements.UrlMaxLength}. Use a shorter storage prefix or source id.");
+        }
+
+        var credential = CredentialNameFor(direct.Location, url);
+        var connection = await _connections.OpenAsync(server, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await using (connection.ConfigureAwait(false))
+        {
+            var major = await ScalarIntAsync(connection, SqlStatements.ProductMajorVersion, cancellationToken).ConfigureAwait(false);
+            if (major is < 16)
+            {
+                throw new EngineOperationException(
+                    SqlServerDirectWriteCodes.NeedsSqlServer2022,
+                    $"Writing backups directly to S3 needs SQL Server 2022 or later; this server is version {major}.");
+            }
+
+            if (kind == BackupKind.Full && !copyOnly && !await IsPrimaryReplicaAsync(connection, database, cancellationToken).ConfigureAwait(false))
+            {
+                copyOnly = true;
+            }
+
+            var compressed = request.Compression;
+            await CreateCredentialAsync(connection, direct.Location, credential, cancellationToken).ConfigureAwait(false);
+
+            IReadOnlyDictionary<string, string> metadata;
+            try
+            {
+                LogBackupStarting(server.DisplayName, database, credential);
+                try
+                {
+                    await ExecuteAsync(connection, SqlStatements.BackupToUrl(kind, copyOnly, settings.Checksum, compressed, direct.NativeEncryptionCertificate), database, url, settings.CommandTimeoutSeconds, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+                catch (SqlException ex) when (compressed && SqlErrors.Contains(ex, SqlErrors.CompressionNotSupported))
+                {
+                    LogCompressionUnsupported(server.DisplayName, database);
+                    compressed = false;
+                    await ExecuteAsync(connection, SqlStatements.BackupToUrl(kind, copyOnly, settings.Checksum, false, direct.NativeEncryptionCertificate), database, url, settings.CommandTimeoutSeconds, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+
+                if (direct.Verify)
+                {
+                    try
+                    {
+                        await ExecuteAsync(connection, SqlStatements.VerifyUrlWithChecksum, null, url, settings.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
+                    }
+                    catch (SqlException ex) when (SqlErrors.Contains(ex, SqlErrors.BackupHasNoChecksum))
+                    {
+                        await ExecuteAsync(connection, SqlStatements.VerifyUrlWithoutChecksum, null, url, settings.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
+                    }
+                }
+
+                metadata = await ReadBackupSetAsync(connection, database, url, settings.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
+                metadata = await WithFilesAsync(connection, database, metadata, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                await DropCredentialAsync(connection, credential, CancellationToken.None).ConfigureAwait(false);
+            }
+
+            if (kind != BackupKind.Full && !metadata.ContainsKey(SqlServerChainMetadata.LastLsn))
+            {
+                throw new EngineOperationException(
+                    SqlServerChainCodes.MetadataUnavailable,
+                    $"SQL Server took the {kind} backup of '{database}', but its log sequence numbers could not be read from msdb or the backup header.");
+            }
+
+            return new BackupArtifact("")
+            {
+                Metadata = metadata,
+                CopyOnly = metadata.TryGetValue(SqlServerChainMetadata.CopyOnly, out var flag) ? flag == "true" : copyOnly,
+                Compressed = compressed,
+                StoredKey = direct.Key,
+            };
+        }
+    }
+
+    internal static async Task CreateCredentialAsync(SqlConnection connection, ObjectStoreLocation location, string name, CancellationToken cancellationToken)
+    {
+        await DropCredentialAsync(connection, name, cancellationToken).ConfigureAwait(false);
+        var create = new SqlCommand(SqlStatements.CreateCredential(name, "S3 Access Key", location.AccessKeyId + ":" + location.SecretAccessKey), connection);
+        await using (create.ConfigureAwait(false))
+        {
+            await create.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    internal static async Task DropCredentialAsync(SqlConnection connection, string name, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var command = new SqlCommand(SqlStatements.DropCredentialIfExists, connection);
+            await using (command.ConfigureAwait(false))
+            {
+                command.Parameters.Add(new SqlParameter(SqlStatements.CredentialNameParameter, System.Data.SqlDbType.NVarChar, 128) { Value = name });
+                await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch (SqlException) when (cancellationToken == CancellationToken.None)
+        {
+        }
+    }
+
+    private static async Task<int?> ScalarIntAsync(SqlConnection connection, string sql, CancellationToken cancellationToken)
+    {
+        var command = new SqlCommand(sql, connection);
+        await using (command.ConfigureAwait(false))
+        {
+            return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is int value ? value : null;
+        }
+    }
+
+    public async Task<bool> CertificateExistsAsync(ServerProfile server, string certificate, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+        var connection = await _connections.OpenAsync(server, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await using (connection.ConfigureAwait(false))
+        {
+            var command = new SqlCommand(SqlStatements.CertificateExists, connection);
+            await using (command.ConfigureAwait(false))
+            {
+                command.Parameters.Add(new SqlParameter("@certificate", SqlDbType.NVarChar, 128) { Value = certificate });
+                return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is int count && count > 0;
+            }
+        }
+    }
+
+    public static async Task<bool> IsPrimaryReplicaAsync(SqlConnection connection, string database, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        try
+        {
+            var command = new SqlCommand(SqlStatements.IsPrimaryReplica, connection);
+            await using (command.ConfigureAwait(false))
+            {
+                command.Parameters.Add(new SqlParameter("@database", System.Data.SqlDbType.NVarChar, 128) { Value = database });
+                return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is not int value || value == 1;
+            }
+        }
+        catch (SqlException)
+        {
+            return true;
+        }
+    }
+
+    public async Task VerifyAsync(StagedArtifact artifact, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(artifact);
+        var server = artifact.Server;
+        var sqlServerPath = artifact.Staging.ToServerPath(artifact.Path);
+        var timeout = SqlServerSettings.From(server).CommandTimeoutSeconds;
+
+        var connection = await _connections.OpenAsync(server, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await using (connection.ConfigureAwait(false))
+        {
+            try
+            {
+                await ExecuteAsync(
+                    connection, SqlStatements.VerifyWithChecksum, null, sqlServerPath, timeout, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (SqlException ex) when (SqlErrors.Contains(ex, SqlErrors.BackupHasNoChecksum))
+            {
+                await ExecuteAsync(
+                    connection, SqlStatements.VerifyWithoutChecksum, null, sqlServerPath, timeout, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+        }
+    }
+
+    public async Task RestoreAsNewDatabaseAsync(
+        StagedArtifact artifact,
+        string newDatabaseName,
+        IProgress<int>? percent = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(artifact);
+        SqlStatements.ValidateIdentifier(newDatabaseName, nameof(newDatabaseName));
+        var server = artifact.Server;
+        var sqlServerPath = artifact.Staging.ToServerPath(artifact.Path);
+        var timeout = SqlServerSettings.From(server).CommandTimeoutSeconds;
+
+        var connection = await _connections.OpenAsync(server, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await using (connection.ConfigureAwait(false))
+        {
+            if (await DatabaseExistsAsync(connection, newDatabaseName, cancellationToken).ConfigureAwait(false))
+            {
+                throw new RestoreException(
+                    RestoreFailures.TargetDatabaseExists,
+                    $"Database '{newDatabaseName}' already exists; restores only create new databases.");
+            }
+
+            var (dataDirectory, logDirectory) = await ReadDefaultDirectoriesAsync(connection, cancellationToken).ConfigureAwait(false);
+            var files = await ReadFileListAsync(connection, sqlServerPath, timeout, cancellationToken)
+                .ConfigureAwait(false);
+            var relocations = RestoreFilePlanner.Plan(newDatabaseName, files, dataDirectory, logDirectory);
+
+            var command = new SqlCommand(SqlStatements.RestoreDatabase(relocations.Count), connection)
+            {
+                CommandTimeout = UnlimitedTimeout,
+            };
+            await using (command.ConfigureAwait(false))
+            {
+                command.Parameters.Add(DatabaseParameter(newDatabaseName));
+                command.Parameters.Add(PathParameter(sqlServerPath));
+                for (var i = 0; i < relocations.Count; i++)
+                {
+                    command.Parameters.Add(new SqlParameter(SqlStatements.LogicalNameParameter(i), SqlDbType.NVarChar, SqlStatements.MaxIdentifierLength)
+                    {
+                        Value = relocations[i].LogicalName,
+                    });
+                    command.Parameters.Add(new SqlParameter(SqlStatements.PhysicalPathParameter(i), SqlDbType.NVarChar, PathParameterLength)
+                    {
+                        Value = relocations[i].PhysicalPath,
+                    });
+                }
+
+                var onInfo = PercentHandler(percent);
+                connection.InfoMessage += onInfo;
+                try
+                {
+                    LogRestoreStarting(server.DisplayName, newDatabaseName, sqlServerPath);
+                    await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (cancellationToken.IsCancellationRequested && ex is not OperationCanceledException)
+                {
+                    throw new OperationCanceledException("The restore was cancelled.", ex, cancellationToken);
+                }
+                finally
+                {
+                    connection.InfoMessage -= onInfo;
+                }
+            }
+        }
+    }
+
+    internal static async Task ExecuteAsync(
+        SqlConnection connection,
+        string sql,
+        string? database,
+        string sqlServerPath,
+        int timeoutSeconds,
+        CancellationToken cancellationToken)
+    {
+        var command = new SqlCommand(sql, connection) { CommandTimeout = timeoutSeconds };
+        await using (command.ConfigureAwait(false))
+        {
+            if (database is not null)
+            {
+                command.Parameters.Add(DatabaseParameter(database));
+            }
+
+            command.Parameters.Add(PathParameter(sqlServerPath));
+            await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    internal static async Task<bool> DatabaseExistsAsync(SqlConnection connection, string database, CancellationToken cancellationToken)
+    {
+        var command = new SqlCommand(SqlStatements.DatabaseExists, connection);
+        await using (command.ConfigureAwait(false))
+        {
+            command.Parameters.Add(DatabaseParameter(database));
+            return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is not (null or DBNull);
+        }
+    }
+
+    internal static async Task<(string DataDirectory, string LogDirectory)> ReadDefaultDirectoriesAsync(
+        SqlConnection connection,
+        CancellationToken cancellationToken)
+    {
+        var command = new SqlCommand(SqlStatements.DefaultFileDirectories, connection);
+        await using (command.ConfigureAwait(false))
+        {
+            var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            await using (reader.ConfigureAwait(false))
+            {
+                await reader.ReadAsync(cancellationToken).ConfigureAwait(false);
+                var (data, log) = RestoreFilePlanner.ResolveDirectories(
+                    reader.IsDBNull(0) ? null : reader.GetString(0),
+                    reader.IsDBNull(1) ? null : reader.GetString(1),
+                    reader.IsDBNull(2) ? null : reader.GetString(2));
+                if (string.IsNullOrWhiteSpace(data))
+                {
+                    throw new InvalidOperationException("The SQL Server default data directory could not be determined.");
+                }
+
+                return (data, log);
+            }
+        }
+    }
+
+    internal static async Task<IReadOnlyList<BackupFileEntry>> ReadFileListAsync(
+        SqlConnection connection,
+        string sqlServerPath,
+        int timeoutSeconds,
+        CancellationToken cancellationToken,
+        bool fromUrl = false)
+    {
+        var files = new List<BackupFileEntry>();
+        var command = new SqlCommand(fromUrl ? SqlStatements.FromUrl(SqlStatements.FileListOnly) : SqlStatements.FileListOnly, connection) { CommandTimeout = timeoutSeconds };
+        await using (command.ConfigureAwait(false))
+        {
+            command.Parameters.Add(PathParameter(sqlServerPath));
+            var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            await using (reader.ConfigureAwait(false))
+            {
+                var logicalName = reader.GetOrdinal("LogicalName");
+                var type = reader.GetOrdinal("Type");
+                while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+                {
+                    files.Add(new BackupFileEntry(reader.GetString(logicalName), reader.GetString(type)));
+                }
+            }
+        }
+
+        if (files.Count == 0)
+        {
+            throw new InvalidDataException("The backup does not list any database files.");
+        }
+
+        return files;
+    }
+
+    internal static SqlParameter DatabaseParameter(string database)
+        => new(SqlStatements.DatabaseParameter, SqlDbType.NVarChar, SqlStatements.MaxIdentifierLength) { Value = database };
+
+    internal static SqlParameter PathParameter(string path)
+        => new(SqlStatements.PathParameter, SqlDbType.NVarChar, PathParameterLength) { Value = path };
+
+    internal static SqlInfoMessageEventHandler PercentHandler(IProgress<int>? percent) => (_, e) =>
+    {
+        if (percent is null)
+        {
+            return;
+        }
+
+        foreach (SqlError error in e.Errors)
+        {
+            if (SqlErrors.TryParsePercent(error.Number, error.Message, out var value))
+            {
+                percent.Report(value);
+            }
+        }
+    };
+
+    private static void TryCreateDirectory(string? directory)
+    {
+        if (string.IsNullOrEmpty(directory))
+        {
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(directory);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+
+    internal static void TryDeleteFile(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Backing up database {Database} on {Server} to {SqlServerPath}.")]
+    private partial void LogBackupStarting(string server, string database, string sqlServerPath);
+
+    [LoggerMessage(Level = LogLevel.Warning,
+        Message = "{Server} does not support backup compression; backing up {Database} without compression.")]
+    private partial void LogCompressionUnsupported(string server, string database);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The backup set of {Database} could not be read (SQL error {Number}); trying the next source of its log sequence numbers.")]
+    private partial void LogBackupSetUnreadable(string database, int number);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Restoring {SqlServerPath} on {Server} as new database {Database}.")]
+    private partial void LogRestoreStarting(string server, string database, string sqlServerPath);
+}
