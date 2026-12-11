@@ -155,12 +155,12 @@ public sealed class KeysPaneTests
 
         factory.Time.Advance(TimeSpan.FromDays(32));
         using var later = await factory.SignInAsync("admin", TestPasswords.Admin);
-        await LaganorFactory.WaitForAsync(async () => (await later.JsonAsync("/api/v1/keys")).GetArrayLength() == 2);
+        var audit = await factory.AuditWithAsync("key.rotated");
 
         var keys = await later.JsonAsync("/api/v1/keys");
+        Assert.Equal(2, keys.GetArrayLength());
         var active = keys.EnumerateArray().Single(k => k.GetProperty("state").GetString() == "active").GetProperty("id").GetString()!;
         Assert.NotEqual(first, active);
-        var audit = await factory.AuditAsync();
         var rotation = Assert.Single(audit, a => a.Action == "key.rotated" && a.Actor.Name == AuditActor.SystemName);
         Assert.Equal(active, rotation.TargetId);
         Assert.Contains("\"scheduled\":true", rotation.Detail!, StringComparison.Ordinal);
