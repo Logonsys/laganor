@@ -1,0 +1,2835 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="api.method-not-allowed" xml:space="preserve">
+    <value>This method is not allowed on this resource.</value>
+  </data>
+  <data name="api.not-found" xml:space="preserve">
+    <value>The resource does not exist.</value>
+  </data>
+  <data name="api.paging-invalid" xml:space="preserve">
+    <value>offset must be 0 or more and limit must be between 1 and 500.</value>
+  </data>
+  <data name="api.precondition-failed" xml:space="preserve">
+    <value>The resource was changed by someone else; read it again and retry.</value>
+  </data>
+  <data name="api.precondition-required" xml:space="preserve">
+    <value>This change needs an If-Match header with the version you read.</value>
+  </data>
+  <data name="api.rate-limited" xml:space="preserve">
+    <value>Too many requests; try again later.</value>
+  </data>
+  <data name="api.request-body-invalid" xml:space="preserve">
+    <value>The request body is not valid JSON of the expected shape.</value>
+  </data>
+  <data name="api.request-invalid" xml:space="preserve">
+    <value>The request is not valid.</value>
+  </data>
+  <data name="api.request-too-large" xml:space="preserve">
+    <value>The request is too large.</value>
+  </data>
+  <data name="api.unsupported-media-type" xml:space="preserve">
+    <value>The request body must be JSON (application/json).</value>
+  </data>
+  <data name="api.validation-failed" xml:space="preserve">
+    <value>One or more values are not valid.</value>
+  </data>
+  <data name="auth.authentication-required" xml:space="preserve">
+    <value>Sign in or send an API token to use this endpoint.</value>
+  </data>
+  <data name="auth.cross-site-request" xml:space="preserve">
+    <value>Requests from other sites are not accepted.</value>
+  </data>
+  <data name="auth.csrf-token-invalid" xml:space="preserve">
+    <value>The request is missing a valid CSRF token.</value>
+  </data>
+  <data name="auth.current-password-invalid" xml:space="preserve">
+    <value>The current password is wrong.</value>
+  </data>
+  <data name="auth.forbidden" xml:space="preserve">
+    <value>You are not allowed to do this.</value>
+  </data>
+  <data name="auth.invalid-credentials" xml:space="preserve">
+    <value>The user name or password is wrong, or the account cannot sign in right now.</value>
+  </data>
+  <data name="check.sqlserver.availability-group" xml:space="preserve">
+    <value>Availability group</value>
+  </data>
+  <data name="check.sqlserver.direct-write" xml:space="preserve">
+    <value>Direct write to storage</value>
+  </data>
+  <data name="check.storage.existing-copies" xml:space="preserve">
+    <value>Existing backups</value>
+  </data>
+  <data name="core.copy-already-there" xml:space="preserve">
+    <value>That target already holds this backup.</value>
+  </data>
+  <data name="core.copy-in-progress" xml:space="preserve">
+    <value>This backup is already being written to that target.</value>
+  </data>
+  <data name="core.copy-key-unusable" xml:space="preserve">
+    <value>The backup does not name a usable encryption key, so it cannot be written to another target.</value>
+  </data>
+  <data name="core.copy-same-target" xml:space="preserve">
+    <value>A backup cannot be copied to the target it is read from.</value>
+  </data>
+  <data name="core.direct-write-unavailable" xml:space="preserve">
+    <value>The source writes backups directly to a storage target that cannot take them now; nothing was backed up.</value>
+  </data>
+  <data name="core.direct-write-unavailable.fix" xml:space="preserve">
+    <value>Check that the storage target is still on the source, reached over HTTPS with an access key and has no object lock, or turn direct writing off.</value>
+  </data>
+  <data name="core.drill-already-running" xml:space="preserve">
+    <value>A restore drill of this source is already running.</value>
+  </data>
+  <data name="core.drill-already-running.fix" xml:space="preserve">
+    <value>Wait until it ends; the Tasks tab follows it.</value>
+  </data>
+  <data name="core.drill-blocked" xml:space="preserve">
+    <value>The restore of the drill could not start because a blocking check failed.</value>
+  </data>
+  <data name="core.drill-blocked.fix" xml:space="preserve">
+    <value>Open the restore page of the source and evaluate the same restore to see the failing check.</value>
+  </data>
+  <data name="core.drill-database-not-restorable" xml:space="preserve">
+    <value>This database has no stored backup to restore.</value>
+  </data>
+  <data name="core.drill-database-not-restorable.fix" xml:space="preserve">
+    <value>Back the database up, or remove it from the databases of the drill plan.</value>
+  </data>
+  <data name="core.drill-name-taken" xml:space="preserve">
+    <value>A database with the name of the drill copy already exists and was not left by an earlier drill, so it was not touched.</value>
+  </data>
+  <data name="core.drill-name-taken.fix" xml:space="preserve">
+    <value>Rename or remove that database on the target server, or choose another target for the drill.</value>
+  </data>
+  <data name="core.drill-nothing-to-drill" xml:space="preserve">
+    <value>There is no backup of this source to drill yet.</value>
+  </data>
+  <data name="core.drill-nothing-to-drill.fix" xml:space="preserve">
+    <value>Run a backup first; the drill uses the newest restore point.</value>
+  </data>
+  <data name="core.drill-target-missing" xml:space="preserve">
+    <value>The source the drill restores to does not exist any more.</value>
+  </data>
+  <data name="core.drill-target-missing.fix" xml:space="preserve">
+    <value>Choose another target in the drill plan.</value>
+  </data>
+  <data name="core.drill-timed-out" xml:space="preserve">
+    <value>The drill ran longer than its time limit and was stopped; the drill copy was removed.</value>
+  </data>
+  <data name="core.drill-timed-out.fix" xml:space="preserve">
+    <value>Raise the time limit of the drill plan, or drill fewer databases at a time.</value>
+  </data>
+  <data name="core.secret-unavailable" xml:space="preserve">
+    <value>The password or key of the source could not be read from its secret source, so nothing was backed up.</value>
+  </data>
+  <data name="core.secret-unavailable.fix" xml:space="preserve">
+    <value>Open Administration, Secret sources: check that the source can be reached and that Laganor may still read the secret, then read it again.</value>
+  </data>
+  <data name="core.direct-write-confirmation-mismatch" xml:space="preserve">
+    <value>Type the name of the source exactly as shown to confirm.</value>
+  </data>
+  <data name="core.direct-write-engine-unsupported" xml:space="preserve">
+    <value>This database engine cannot write backups directly to storage.</value>
+  </data>
+  <data name="core.direct-write-target-not-on-source" xml:space="preserve">
+    <value>The storage target must be one of the source's storage targets.</value>
+  </data>
+  <data name="core.direct-write-target-unsupported" xml:space="preserve">
+    <value>The database server cannot write to this storage target directly. It must be S3-compatible, reached over HTTPS, signed in with an access key whose key and secret contain no colon, and have no object lock.</value>
+  </data>
+  <data name="google-drive.access-denied" xml:space="preserve">
+    <value>The account may not use this Google Drive location.</value>
+  </data>
+  <data name="google-drive.access-denied.fix" xml:space="preserve">
+    <value>Check that the Google Drive API is enabled in the Google Cloud project and that the account may write to the folder.</value>
+  </data>
+  <data name="google-drive.authorization-expired" xml:space="preserve">
+    <value>Google no longer accepts the connection to the Google account.</value>
+  </data>
+  <data name="google-drive.authorization-expired.fix" xml:space="preserve">
+    <value>Edit the target and connect the Google account again. If the OAuth app is in Testing status, Google ends the connection after 7 days; publish the app (In production) to keep it.</value>
+  </data>
+  <data name="google-drive.cannot-delete" xml:space="preserve">
+    <value>The account may not delete files here.</value>
+  </data>
+  <data name="google-drive.cannot-delete.fix" xml:space="preserve">
+    <value>In a shared drive only a Manager may delete permanently: make the service account a Manager, or choose Move to the trash.</value>
+  </data>
+  <data name="google-drive.client-id-required" xml:space="preserve">
+    <value>Enter the client ID of the OAuth client.</value>
+  </data>
+  <data name="google-drive.client-invalid" xml:space="preserve">
+    <value>Google does not accept the client ID or the client secret.</value>
+  </data>
+  <data name="google-drive.client-invalid.fix" xml:space="preserve">
+    <value>Copy the client ID and the client secret again from Google Auth Platform, Clients.</value>
+  </data>
+  <data name="google-drive.client-secret-required" xml:space="preserve">
+    <value>Enter the client secret of the OAuth client before connecting the Google account.</value>
+  </data>
+  <data name="google-drive.daily-upload-limit" xml:space="preserve">
+    <value>The daily Google Drive upload limit (750 GB per account) is reached.</value>
+  </data>
+  <data name="google-drive.daily-upload-limit.fix" xml:space="preserve">
+    <value>Laganor tries again later; spread large backups over several days or use another target for them.</value>
+  </data>
+  <data name="google-drive.folder-invalid" xml:space="preserve">
+    <value>The folder must be a path of folder names such as Laganor/backups.</value>
+  </data>
+  <data name="google-drive.folder-shared" xml:space="preserve">
+    <value>The backup folder is shared beyond the account.</value>
+  </data>
+  <data name="google-drive.folder-shared.detail" xml:space="preserve">
+    <value>The folder can be opened by {reasonText}.</value>
+  </data>
+  <data name="google-drive.folder-shared.fix" xml:space="preserve">
+    <value>Remove the link sharing of the folder in Google Drive (Share, General access, Restricted).</value>
+  </data>
+  <data name="google-drive.not-authorized" xml:space="preserve">
+    <value>The Google account is not connected.</value>
+  </data>
+  <data name="google-drive.not-authorized.fix" xml:space="preserve">
+    <value>Use Connect the Google account and allow Laganor access in Google.</value>
+  </data>
+  <data name="google-drive.policy-my-drive" xml:space="preserve">
+    <value>Laganor asks Google only for access to the files it creates itself (drive.file); it cannot see the other files in the Drive.</value>
+  </data>
+  <data name="google-drive.policy-shared-drive" xml:space="preserve">
+    <value>Add the service account to the shared drive with the role shown; Manager is needed to delete backups permanently.</value>
+  </data>
+  <data name="google-drive.quota-exceeded" xml:space="preserve">
+    <value>The Google Drive storage is full.</value>
+  </data>
+  <data name="google-drive.quota-exceeded.fix" xml:space="preserve">
+    <value>Free space in the Google account or buy more storage; files in the trash count too.</value>
+  </data>
+  <data name="google-drive.rate-limited" xml:space="preserve">
+    <value>Google Drive asked to slow down.</value>
+  </data>
+  <data name="google-drive.reason-anyone" xml:space="preserve">
+    <value>anyone with the link</value>
+  </data>
+  <data name="google-drive.reason-domain" xml:space="preserve">
+    <value>everyone in the organisation</value>
+  </data>
+  <data name="google-drive.request-failed" xml:space="preserve">
+    <value>Google Drive refused the request.</value>
+  </data>
+  <data name="google-drive.service-account-key-invalid" xml:space="preserve">
+    <value>The service account key is missing or is not a Google service account key.</value>
+  </data>
+  <data name="google-drive.service-account-key-invalid.fix" xml:space="preserve">
+    <value>Create a new JSON key under IAM and Admin, Service accounts, Keys and paste it.</value>
+  </data>
+  <data name="google-drive.service-account-no-quota" xml:space="preserve">
+    <value>A service account has no storage of its own.</value>
+  </data>
+  <data name="google-drive.service-account-no-quota.fix" xml:space="preserve">
+    <value>Use a shared drive in Google Workspace and add the service account to it.</value>
+  </data>
+  <data name="google-drive.service-account-refused" xml:space="preserve">
+    <value>Google does not accept the service account key.</value>
+  </data>
+  <data name="google-drive.service-account-refused.fix" xml:space="preserve">
+    <value>The key may have been deleted or the service account disabled; create a new key.</value>
+  </data>
+  <data name="google-drive.setting-invalid" xml:space="preserve">
+    <value>The value is not valid.</value>
+  </data>
+  <data name="google-drive.shared-drive-not-found" xml:space="preserve">
+    <value>The shared drive does not exist or the service account is not a member of it.</value>
+  </data>
+  <data name="google-drive.shared-drive-not-found.fix" xml:space="preserve">
+    <value>Check the ID and add the service account to the shared drive as Manager.</value>
+  </data>
+  <data name="google-drive.shared-drive-required" xml:space="preserve">
+    <value>Enter the ID of the shared drive.</value>
+  </data>
+  <data name="google-drive.unknown-setting" xml:space="preserve">
+    <value>The setting is not known for Google Drive targets.</value>
+  </data>
+  <data name="google-drive.unreachable" xml:space="preserve">
+    <value>Google Drive cannot be reached.</value>
+  </data>
+  <data name="google-drive.unreachable.fix" xml:space="preserve">
+    <value>Check that this machine can reach googleapis.com over HTTPS, also through the proxy.</value>
+  </data>
+  <data name="google-drive.unsupported-key" xml:space="preserve">
+    <value>The storage key cannot be stored in Google Drive.</value>
+  </data>
+  <data name="identity.display-name-invalid" xml:space="preserve">
+    <value>A display name has at most 128 characters and no control characters.</value>
+  </data>
+  <data name="identity.last-administrator" xml:space="preserve">
+    <value>The last enabled administrator cannot be deleted, disabled or given another role.</value>
+  </data>
+  <data name="identity.password-invalid-characters" xml:space="preserve">
+    <value>The password contains characters that are not allowed.</value>
+  </data>
+  <data name="identity.password-matches-user-name" xml:space="preserve">
+    <value>The password must not be the user name.</value>
+  </data>
+  <data name="identity.password-required" xml:space="preserve">
+    <value>A password is required.</value>
+  </data>
+  <data name="identity.password-too-long" xml:space="preserve">
+    <value>The password must have at most 256 characters.</value>
+  </data>
+  <data name="identity.password-too-short" xml:space="preserve">
+    <value>The password must have at least 12 characters.</value>
+  </data>
+  <data name="identity.setup-already-completed" xml:space="preserve">
+    <value>Setup has already been completed.</value>
+  </data>
+  <data name="identity.too-many-tokens" xml:space="preserve">
+    <value>This user already has the maximum number of active API tokens.</value>
+  </data>
+  <data name="identity.user-name-invalid" xml:space="preserve">
+    <value>A user name has 1 to 64 letters, digits or the characters . _ - @, and no spaces.</value>
+  </data>
+  <data name="identity.user-name-taken" xml:space="preserve">
+    <value>Another user already has this user name.</value>
+  </data>
+  <data name="identity.user-signs-in-with-sso" xml:space="preserve">
+    <value>This user signs in with single sign-on and has no Laganor password or authenticator app; the identity provider manages them.</value>
+  </data>
+  <data name="job.previous-run-running" xml:space="preserve">
+    <value>The previous run of the job was still running at the scheduled start.</value>
+  </data>
+  <data name="job.previous-run-running.fix" xml:space="preserve">
+    <value>Give the job a longer interval, or find out why its runs take this long.</value>
+  </data>
+  <data name="job.start-too-late" xml:space="preserve">
+    <value>The scheduler saw the start too late, because the service was stopped or the machine was asleep, and the job does not run missed starts.</value>
+  </data>
+  <data name="job.start-too-late.fix" xml:space="preserve">
+    <value>Run the job now, or switch on "Run a missed start" for the job.</value>
+  </data>
+  <data name="job.unit-unsupported" xml:space="preserve">
+    <value>This engine cannot take this kind of backup with this scope; choose the other scope (each database, or the whole server).</value>
+  </data>
+  <data name="notify.authentication-failed" xml:space="preserve">
+    <value>The receiver refused the sign-in.</value>
+  </data>
+  <data name="notify.authentication-failed.fix" xml:space="preserve">
+    <value>Check the user name, the password or the token of the channel.</value>
+  </data>
+  <data name="notify.event-unknown" xml:space="preserve">
+    <value>An event in the list is not known or is listed twice.</value>
+  </data>
+  <data name="notify.failed" xml:space="preserve">
+    <value>The message could not be sent.</value>
+  </data>
+  <data name="notify.insecure-address" xml:space="preserve">
+    <value>This would send data without encryption.</value>
+  </data>
+  <data name="notify.insecure-address.fix" xml:space="preserve">
+    <value>Use an https address, or connection security with a mail account.</value>
+  </data>
+  <data name="notify.language-unknown" xml:space="preserve">
+    <value>The language is not offered.</value>
+  </data>
+  <data name="notify.recipient-rejected" xml:space="preserve">
+    <value>The mail server refused a recipient address.</value>
+  </data>
+  <data name="notify.rejected" xml:space="preserve">
+    <value>The receiver refused the message.</value>
+  </data>
+  <data name="notify.secret-missing" xml:space="preserve">
+    <value>A stored secret of the channel is missing.</value>
+  </data>
+  <data name="notify.secret-missing.fix" xml:space="preserve">
+    <value>Enter the value again in the channel.</value>
+  </data>
+  <data name="notify.secret-value-not-allowed" xml:space="preserve">
+    <value>A secret value must be sent as a secret, not as a setting.</value>
+  </data>
+  <data name="notify.setting-invalid" xml:space="preserve">
+    <value>This value is not valid.</value>
+  </data>
+  <data name="notify.setting-required" xml:space="preserve">
+    <value>This value is required.</value>
+  </data>
+  <data name="notify.source-unknown" xml:space="preserve">
+    <value>A chosen source does not exist.</value>
+  </data>
+  <data name="notify.timed-out" xml:space="preserve">
+    <value>The receiver did not answer in time.</value>
+  </data>
+  <data name="notify.tls-failed" xml:space="preserve">
+    <value>A secure connection to the receiver could not be set up.</value>
+  </data>
+  <data name="notify.tls-failed.fix" xml:space="preserve">
+    <value>Check the connection security setting and the certificate of the receiver.</value>
+  </data>
+  <data name="notify.unknown-kind" xml:space="preserve">
+    <value>The kind of the channel is not known.</value>
+  </data>
+  <data name="notify.unreachable" xml:space="preserve">
+    <value>The receiver could not be reached.</value>
+  </data>
+  <data name="notify.unreachable.fix" xml:space="preserve">
+    <value>Check the address and port, and that this server may connect to it.</value>
+  </data>
+  <data name="overview.heartbeat-failed" xml:space="preserve">
+    <value>The last heartbeat request to the outside monitor failed.</value>
+  </data>
+  <data name="overview.job-start-missed" xml:space="preserve">
+    <value>A scheduled start of a job was missed and no backup of the job has succeeded since.</value>
+  </data>
+  <data name="overview.source-direct-write" xml:space="preserve">
+    <value>The database server writes the backups of this source straight to storage; Laganor does not encrypt them.</value>
+  </data>
+  <data name="persistence.secret-value-not-allowed" xml:space="preserve">
+    <value>Secret values cannot be stored here; store the secret in the vault and reference its name.</value>
+  </data>
+  <data name="persistence.too-many-values" xml:space="preserve">
+    <value>There are too many values.</value>
+  </data>
+  <data name="persistence.value-duplicate" xml:space="preserve">
+    <value>The value is a duplicate.</value>
+  </data>
+  <data name="persistence.value-invalid-format" xml:space="preserve">
+    <value>The value has an invalid format.</value>
+  </data>
+  <data name="persistence.value-out-of-range" xml:space="preserve">
+    <value>The value is out of range.</value>
+  </data>
+  <data name="persistence.value-required" xml:space="preserve">
+    <value>A value is required.</value>
+  </data>
+  <data name="persistence.value-too-long" xml:space="preserve">
+    <value>The value is too long.</value>
+  </data>
+  <data name="secrets.access-denied" xml:space="preserve">
+    <value>The secret source refused access.</value>
+  </data>
+  <data name="secrets.access-denied.fix" xml:space="preserve">
+    <value>Check the credentials of the source and that its identity may read this secret.</value>
+  </data>
+  <data name="secrets.failed" xml:space="preserve">
+    <value>Reading the secret failed.</value>
+  </data>
+  <data name="secrets.field-not-found" xml:space="preserve">
+    <value>The secret has no field with this name.</value>
+  </data>
+  <data name="secrets.field-not-found.fix" xml:space="preserve">
+    <value>Enter the name of a field that the secret holds, or leave the field empty if the secret is a single value.</value>
+  </data>
+  <data name="secrets.field-required" xml:space="preserve">
+    <value>This source keeps several values per secret; name the field to use.</value>
+  </data>
+  <data name="secrets.insecure-address" xml:space="preserve">
+    <value>This address would carry secrets without encryption.</value>
+  </data>
+  <data name="secrets.insecure-address.fix" xml:space="preserve">
+    <value>Use an https address; plain http is accepted only for an address on this machine.</value>
+  </data>
+  <data name="secrets.invalid-response" xml:space="preserve">
+    <value>The secret source answered in a way Laganor does not understand.</value>
+  </data>
+  <data name="secrets.path-invalid" xml:space="preserve">
+    <value>This path is not valid for the source.</value>
+  </data>
+  <data name="secrets.reference-read-only" xml:space="preserve">
+    <value>This secret comes from an external source and cannot be changed in Laganor.</value>
+  </data>
+  <data name="secrets.secret-not-found" xml:space="preserve">
+    <value>The secret source has no such secret, or it is disabled or empty.</value>
+  </data>
+  <data name="secrets.secret-not-found.fix" xml:space="preserve">
+    <value>Check the path and the version of the secret in the source.</value>
+  </data>
+  <data name="secrets.secret-value-not-allowed" xml:space="preserve">
+    <value>Credentials go into the secret fields, never into the settings.</value>
+  </data>
+  <data name="secrets.setting-invalid" xml:space="preserve">
+    <value>This value is not valid.</value>
+  </data>
+  <data name="secrets.setting-required" xml:space="preserve">
+    <value>This value is required.</value>
+  </data>
+  <data name="secrets.source-disabled" xml:space="preserve">
+    <value>The secret source is switched off.</value>
+  </data>
+  <data name="secrets.source-disabled.fix" xml:space="preserve">
+    <value>Switch the source on, or point the secret at another source.</value>
+  </data>
+  <data name="secrets.source-in-use" xml:space="preserve">
+    <value>Secrets still come from this source.</value>
+  </data>
+  <data name="secrets.source-in-use.fix" xml:space="preserve">
+    <value>Point those secrets at another source or enter their values in Laganor first.</value>
+  </data>
+  <data name="secrets.source-unknown" xml:space="preserve">
+    <value>There is no secret source with this id.</value>
+  </data>
+  <data name="secrets.source-unreachable" xml:space="preserve">
+    <value>The secret source cannot be reached.</value>
+  </data>
+  <data name="secrets.source-unreachable.fix" xml:space="preserve">
+    <value>Check the address, the network path and that the service is running. Laganor keeps using the last value for as long as the source allows.</value>
+  </data>
+  <data name="secrets.unknown-kind" xml:space="preserve">
+    <value>This kind of secret source is not available.</value>
+  </data>
+  <data name="secrets.value-not-text" xml:space="preserve">
+    <value>The selected field of the secret is not a text value.</value>
+  </data>
+  <data name="secrets.value-too-large" xml:space="preserve">
+    <value>The secret is larger than Laganor accepts (64 KiB).</value>
+  </data>
+  <data name="secrets.value-unavailable" xml:space="preserve">
+    <value>The secret from the external source is not available.</value>
+  </data>
+  <data name="secrets.value-unavailable.fix" xml:space="preserve">
+    <value>Open System, External secret sources, and check the state of this secret.</value>
+  </data>
+  <data name="server.internal-error" xml:space="preserve">
+    <value>An unexpected error occurred.</value>
+  </data>
+  <data name="server.setup-required" xml:space="preserve">
+    <value>Laganor has not been set up yet; complete the setup first.</value>
+  </data>
+  <data name="server.unavailable" xml:space="preserve">
+    <value>The server is busy; try again shortly.</value>
+  </data>
+  <data name="setup.token-invalid" xml:space="preserve">
+    <value>The setup token is wrong or no longer valid.</value>
+  </data>
+  <data name="api.confirmation-required" xml:space="preserve">
+    <value>Repeat the requested value to confirm this action.</value>
+  </data>
+  <data name="api.secret-unknown" xml:space="preserve">
+    <value>This secret is not used by this kind of resource.</value>
+  </data>
+  <data name="api.value-not-allowed" xml:space="preserve">
+    <value>This value is not allowed here.</value>
+  </data>
+  <data name="catalog.copy-delete-failed" xml:space="preserve">
+    <value>The copy could not be deleted from the storage target.</value>
+  </data>
+  <data name="catalog.copy-immutable" xml:space="preserve">
+    <value>The copy is immutable until its retention date has passed.</value>
+  </data>
+  <data name="catalog.artifact-held" xml:space="preserve">
+    <value>This backup is held (legal hold) and cannot be deleted until an administrator releases it.</value>
+  </data>
+  <data name="catalog.newest-artifact-protected" xml:space="preserve">
+    <value>This is the newest successful backup of its unit and cannot be deleted.</value>
+  </data>
+  <data name="core.artifact-not-found" xml:space="preserve">
+    <value>The backup is not in the catalog.</value>
+  </data>
+  <data name="core.artifact-not-supported" xml:space="preserve">
+    <value>This backup cannot be restored this way.</value>
+  </data>
+  <data name="core.backup-corrupted" xml:space="preserve">
+    <value>The backup is corrupted.</value>
+  </data>
+  <data name="core.backup-format-unsupported" xml:space="preserve">
+    <value>The backup format is not supported by this version.</value>
+  </data>
+  <data name="core.backup-permission-denied" xml:space="preserve">
+    <value>The backup login may not back up some selected databases.</value>
+  </data>
+  <data name="core.backup-permission-denied.fix" xml:space="preserve">
+    <value>Grant the backup permission or use the provisioning action.</value>
+  </data>
+  <data name="core.backup-permission-granted" xml:space="preserve">
+    <value>The backup login may back up the selected databases.</value>
+  </data>
+  <data name="core.backup-permission-query-failed" xml:space="preserve">
+    <value>The backup permission could not be checked.</value>
+  </data>
+  <data name="core.backup-permission-query-failed.fix" xml:space="preserve">
+    <value>Grant the backup login permission to read its own permissions.</value>
+  </data>
+  <data name="core.backup-permission-skipped-no-online-databases" xml:space="preserve">
+    <value>The backup permission was not checked because no selected database is online.</value>
+  </data>
+  <data name="core.backup-truncated" xml:space="preserve">
+    <value>The backup is incomplete.</value>
+  </data>
+  <data name="core.cancelled" xml:space="preserve">
+    <value>The operation was cancelled.</value>
+  </data>
+  <data name="core.capability-not-supported" xml:space="preserve">
+    <value>This database engine does not support the requested action.</value>
+  </data>
+  <data name="core.connected" xml:space="preserve">
+    <value>Laganor connected to the database server.</value>
+  </data>
+  <data name="core.connection-failed" xml:space="preserve">
+    <value>Laganor could not connect to the database server.</value>
+  </data>
+  <data name="core.connection-failed.fix" xml:space="preserve">
+    <value>Check the host, port, user name, password and network access.</value>
+  </data>
+  <data name="core.copy-failed" xml:space="preserve">
+    <value>A backup copy could not be stored.</value>
+  </data>
+  <data name="core.database-list-failed" xml:space="preserve">
+    <value>The list of databases could not be read.</value>
+  </data>
+  <data name="core.database-list-failed.fix" xml:space="preserve">
+    <value>Grant the backup login permission to list databases.</value>
+  </data>
+  <data name="core.decryption-failed" xml:space="preserve">
+    <value>The backup could not be decrypted.</value>
+  </data>
+  <data name="core.decryption-unknown-key" xml:space="preserve">
+    <value>The key that encrypted this backup is not in the keyring.</value>
+  </data>
+  <data name="core.decryption-unknown-key.fix" xml:space="preserve">
+    <value>Import the escrow copy of the key.</value>
+  </data>
+  <data name="core.decryption-wrong-key" xml:space="preserve">
+    <value>The backup was encrypted with a different key.</value>
+  </data>
+  <data name="core.disk-space-insufficient" xml:space="preserve">
+    <value>There is not enough free space for the backups.</value>
+  </data>
+  <data name="core.disk-space-insufficient.fix" xml:space="preserve">
+    <value>Free disk space or choose another staging directory.</value>
+  </data>
+  <data name="core.disk-space-low-for-retention" xml:space="preserve">
+    <value>There is enough space for one backup, but not for the retention period.</value>
+  </data>
+  <data name="core.disk-space-low-for-retention.fix" xml:space="preserve">
+    <value>Free disk space or shorten the local retention.</value>
+  </data>
+  <data name="core.disk-space-ok" xml:space="preserve">
+    <value>There is enough free space for the backups.</value>
+  </data>
+  <data name="core.disk-space-skipped-free-space-unknown" xml:space="preserve">
+    <value>The disk space check was skipped because the free space is unknown.</value>
+  </data>
+  <data name="core.disk-space-skipped-sizes-unknown" xml:space="preserve">
+    <value>The disk space check was skipped because the database sizes are unknown.</value>
+  </data>
+  <data name="core.download-failed" xml:space="preserve">
+    <value>The backup could not be downloaded from any storage target.</value>
+  </data>
+  <data name="core.encryption-corrupted" xml:space="preserve">
+    <value>The encrypted data is corrupted.</value>
+  </data>
+  <data name="core.encryption-failed" xml:space="preserve">
+    <value>Encryption failed.</value>
+  </data>
+  <data name="core.encryption-key-missing" xml:space="preserve">
+    <value>Encryption is on but there is no active encryption key.</value>
+  </data>
+  <data name="core.encryption-key-missing.fix" xml:space="preserve">
+    <value>Create a key under encryption keys.</value>
+  </data>
+  <data name="core.encryption-no-active-key" xml:space="preserve">
+    <value>There is no active encryption key.</value>
+  </data>
+  <data name="core.encryption-no-active-key.fix" xml:space="preserve">
+    <value>Create a key under encryption keys.</value>
+  </data>
+  <data name="core.encryption-plaintext-too-large" xml:space="preserve">
+    <value>The data is too large to encrypt.</value>
+  </data>
+  <data name="core.encryption-truncated" xml:space="preserve">
+    <value>The encrypted data is incomplete.</value>
+  </data>
+  <data name="core.encryption-unknown-key" xml:space="preserve">
+    <value>The encryption key is not in the keyring.</value>
+  </data>
+  <data name="core.encryption-unsupported-format" xml:space="preserve">
+    <value>The encrypted format is not supported.</value>
+  </data>
+  <data name="core.encryption-wrong-key" xml:space="preserve">
+    <value>The data was encrypted with a different key.</value>
+  </data>
+  <data name="core.environment-unreadable" xml:space="preserve">
+    <value>The server environment could not be read.</value>
+  </data>
+  <data name="core.environment-unreadable.fix" xml:space="preserve">
+    <value>Grant the backup login permission to read server properties.</value>
+  </data>
+  <data name="core.hash-mismatch" xml:space="preserve">
+    <value>The downloaded backup does not match its recorded checksum.</value>
+  </data>
+  <data name="core.invalid-engine-setting" xml:space="preserve">
+    <value>An engine setting has an invalid value.</value>
+  </data>
+  <data name="core.invalid-engine-setting.fix" xml:space="preserve">
+    <value>Correct the engine settings of the source.</value>
+  </data>
+  <data name="core.key-escrow-key-id-mismatch" xml:space="preserve">
+    <value>The escrow copy holds a different key.</value>
+  </data>
+  <data name="core.key-escrow-malformed" xml:space="preserve">
+    <value>The escrow copy is damaged or not an escrow copy.</value>
+  </data>
+  <data name="core.key-escrow-passphrase-too-short" xml:space="preserve">
+    <value>The escrow passphrase must have at least 12 characters.</value>
+  </data>
+  <data name="core.key-escrow-unsupported-version" xml:space="preserve">
+    <value>This escrow copy version is not supported.</value>
+  </data>
+  <data name="core.key-escrow-wrong-passphrase" xml:space="preserve">
+    <value>The escrow copy cannot be opened with this passphrase.</value>
+  </data>
+  <data name="core.keyring-active-key-not-removable" xml:space="preserve">
+    <value>The active key cannot be removed.</value>
+  </data>
+  <data name="core.keyring-already-initialized" xml:space="preserve">
+    <value>The keyring already has keys.</value>
+  </data>
+  <data name="core.keyring-failed" xml:space="preserve">
+    <value>The keyring operation failed.</value>
+  </data>
+  <data name="core.keyring-key-exists" xml:space="preserve">
+    <value>The key is already in the keyring.</value>
+  </data>
+  <data name="core.keyring-key-not-found" xml:space="preserve">
+    <value>The key is not in the keyring.</value>
+  </data>
+  <data name="core.keyring-malformed" xml:space="preserve">
+    <value>The keyring is damaged.</value>
+  </data>
+  <data name="core.keyring-not-initialized" xml:space="preserve">
+    <value>The keyring has no active key yet.</value>
+  </data>
+  <data name="core.keyring-removal-not-confirmed" xml:space="preserve">
+    <value>Removing a key must be confirmed with its key id.</value>
+  </data>
+  <data name="core.keyring-unsupported-version" xml:space="preserve">
+    <value>The keyring version is not supported.</value>
+  </data>
+  <data name="core.no-copy-available" xml:space="preserve">
+    <value>No usable copy of the backup is available.</value>
+  </data>
+  <data name="core.no-storage-target" xml:space="preserve">
+    <value>No usable storage target is configured for this source.</value>
+  </data>
+  <data name="core.password-unavailable" xml:space="preserve">
+    <value>The password of the source is not in the secret vault.</value>
+  </data>
+  <data name="core.password-unavailable.fix" xml:space="preserve">
+    <value>Enter the password of the source again.</value>
+  </data>
+  <data name="core.provisioning-password-required" xml:space="preserve">
+    <value>A password is required to create the backup login.</value>
+  </data>
+  <data name="core.restore-failed" xml:space="preserve">
+    <value>The restore failed.</value>
+  </data>
+  <data name="core.schedule-overlaps-other-servers" xml:space="preserve">
+    <value>Other sources are scheduled at the same time.</value>
+  </data>
+  <data name="core.schedule-overlaps-other-servers.fix" xml:space="preserve">
+    <value>Spread the schedules of the sources.</value>
+  </data>
+  <data name="core.scope-empty" xml:space="preserve">
+    <value>No database matches the selection of this source.</value>
+  </data>
+  <data name="core.scope-empty.fix" xml:space="preserve">
+    <value>Change the database selection of the source.</value>
+  </data>
+  <data name="core.scope-has-offline-databases" xml:space="preserve">
+    <value>Some selected databases are offline and will be skipped.</value>
+  </data>
+  <data name="core.scope-has-offline-databases.fix" xml:space="preserve">
+    <value>Bring the databases online or exclude them.</value>
+  </data>
+  <data name="core.scope-ok" xml:space="preserve">
+    <value>The databases to back up were found.</value>
+  </data>
+  <data name="core.scope-ok-size-unknown" xml:space="preserve">
+    <value>The databases to back up were found, but their size is unknown.</value>
+  </data>
+  <data name="core.server-is-local" xml:space="preserve">
+    <value>The database server runs on this machine.</value>
+  </data>
+  <data name="core.server-is-remote" xml:space="preserve">
+    <value>The database server runs on another machine.</value>
+  </data>
+  <data name="core.server-location-unknown" xml:space="preserve">
+    <value>It is not known where the database server runs.</value>
+  </data>
+  <data name="core.server-location-unknown.fix" xml:space="preserve">
+    <value>Set the server staging directory explicitly if the server writes the backup files.</value>
+  </data>
+  <data name="core.server-write-access-denied" xml:space="preserve">
+    <value>The database server was denied access to the staging directory.</value>
+  </data>
+  <data name="core.server-write-access-denied.fix" xml:space="preserve">
+    <value>Give the database service account write access to the server staging directory.</value>
+  </data>
+  <data name="core.server-write-disk-full" xml:space="preserve">
+    <value>The staging directory is full.</value>
+  </data>
+  <data name="core.server-write-disk-full.fix" xml:space="preserve">
+    <value>Free disk space or choose another staging directory.</value>
+  </data>
+  <data name="core.server-write-failed" xml:space="preserve">
+    <value>The server write test failed.</value>
+  </data>
+  <data name="core.server-write-failed.fix" xml:space="preserve">
+    <value>Check the server staging directory.</value>
+  </data>
+  <data name="core.server-write-file-not-readable" xml:space="preserve">
+    <value>A file written by the database server cannot be read by Laganor.</value>
+  </data>
+  <data name="core.server-write-file-not-readable.fix" xml:space="preserve">
+    <value>Give the Laganor service account read access to the staging directory.</value>
+  </data>
+  <data name="core.server-write-file-not-visible" xml:space="preserve">
+    <value>A file written by the database server is not visible to Laganor.</value>
+  </data>
+  <data name="core.server-write-file-not-visible.fix" xml:space="preserve">
+    <value>Make sure both staging directories point to the same storage.</value>
+  </data>
+  <data name="core.server-write-local-path-on-remote-server" xml:space="preserve">
+    <value>A local staging path is used although the database server runs on another machine.</value>
+  </data>
+  <data name="core.server-write-local-path-on-remote-server.fix" xml:space="preserve">
+    <value>Use a network share for the server staging directory.</value>
+  </data>
+  <data name="core.server-write-network-path-unreachable" xml:space="preserve">
+    <value>The database server cannot reach the network path of the staging directory.</value>
+  </data>
+  <data name="core.server-write-network-path-unreachable.fix" xml:space="preserve">
+    <value>Check the share and the network between the database server and the share.</value>
+  </data>
+  <data name="core.server-write-ok" xml:space="preserve">
+    <value>The database server can write to the staging directory.</value>
+  </data>
+  <data name="core.server-write-path-not-found" xml:space="preserve">
+    <value>The database server cannot find the staging directory.</value>
+  </data>
+  <data name="core.server-write-path-not-found.fix" xml:space="preserve">
+    <value>Set the server staging directory to a path that exists on the database server.</value>
+  </data>
+  <data name="core.server-write-share-authentication-failed" xml:space="preserve">
+    <value>The database server could not authenticate to the staging share.</value>
+  </data>
+  <data name="core.server-write-share-authentication-failed.fix" xml:space="preserve">
+    <value>Give the database service account access to the share.</value>
+  </data>
+  <data name="core.server-write-skipped-no-probe-database" xml:space="preserve">
+    <value>The server write test was skipped because no database is available for it.</value>
+  </data>
+  <data name="core.server-write-skipped-staging-not-writable" xml:space="preserve">
+    <value>The server write test was skipped because the staging directory is not writable.</value>
+  </data>
+  <data name="core.staging-file-not-visible" xml:space="preserve">
+    <value>The database server wrote the backup file, but Laganor cannot see it in the staging directory.</value>
+  </data>
+  <data name="core.staging-file-not-visible.fix" xml:space="preserve">
+    <value>Make sure the server staging directory and the local staging directory point to the same storage.</value>
+  </data>
+  <data name="core.staging-not-writable" xml:space="preserve">
+    <value>The staging directory is not writable.</value>
+  </data>
+  <data name="core.staging-not-writable.fix" xml:space="preserve">
+    <value>Give the Laganor service account write access to the staging directory.</value>
+  </data>
+  <data name="core.staging-writable" xml:space="preserve">
+    <value>The staging directory is writable.</value>
+  </data>
+  <data name="core.storage-not-configured" xml:space="preserve">
+    <value>No storage target is configured for this source.</value>
+  </data>
+  <data name="core.storage-not-configured.fix" xml:space="preserve">
+    <value>Create a storage target.</value>
+  </data>
+  <data name="core.target-database-exists" xml:space="preserve">
+    <value>A database with this name already exists on the source.</value>
+  </data>
+  <data name="core.target-database-exists.fix" xml:space="preserve">
+    <value>Choose a new database name.</value>
+  </data>
+  <data name="core.unknown-engine" xml:space="preserve">
+    <value>This database engine is not available.</value>
+  </data>
+  <data name="core.unknown-engine.fix" xml:space="preserve">
+    <value>Choose one of the registered engines.</value>
+  </data>
+  <data name="core.unspecified" xml:space="preserve">
+    <value>The database engine reported an error.</value>
+  </data>
+  <data name="core.verification-failed" xml:space="preserve">
+    <value>The backup did not pass verification.</value>
+  </data>
+  <data name="diagnostic.unknown" xml:space="preserve">
+    <value>The check reported a condition that has no description in this version.</value>
+  </data>
+  <data name="operation.already-finished" xml:space="preserve">
+    <value>The operation has already finished.</value>
+  </data>
+  <data name="operation.conflict" xml:space="preserve">
+    <value>The same operation is already running for this resource.</value>
+  </data>
+  <data name="overview.copies-failed" xml:space="preserve">
+    <value>Some backup copies on this storage target failed.</value>
+  </data>
+  <data name="overview.copies-missing" xml:space="preserve">
+    <value>Some backup copies are missing from this storage target.</value>
+  </data>
+  <data name="overview.escrow-unconfirmed" xml:space="preserve">
+    <value>No escrow copy of this encryption key has been confirmed yet.</value>
+  </data>
+  <data name="overview.keyring-unavailable" xml:space="preserve">
+    <value>The secret vault cannot be opened, so the encryption keys are unavailable.</value>
+  </data>
+  <data name="overview.last-run-failed" xml:space="preserve">
+    <value>The latest backup run of this source failed.</value>
+  </data>
+  <data name="overview.never-succeeded" xml:space="preserve">
+    <value>There is no successful backup to measure from.</value>
+  </data>
+  <data name="overview.no-active-key" xml:space="preserve">
+    <value>Encryption is on but there is no active encryption key.</value>
+  </data>
+  <data name="overview.no-storage-target" xml:space="preserve">
+    <value>No storage target is enabled.</value>
+  </data>
+  <data name="overview.not-scheduled" xml:space="preserve">
+    <value>The source has no scheduled run.</value>
+  </data>
+  <data name="overview.not-supported-by-engine" xml:space="preserve">
+    <value>No registered engine produces this kind of backup yet.</value>
+  </data>
+  <data name="overview.not-tracked" xml:space="preserve">
+    <value>This value is not tracked yet.</value>
+  </data>
+  <data name="overview.schedule-disabled" xml:space="preserve">
+    <value>Scheduled backups are turned off.</value>
+  </data>
+  <data name="overview.source-never-succeeded" xml:space="preserve">
+    <value>This source has never been backed up successfully.</value>
+  </data>
+  <data name="overview.too-expensive" xml:space="preserve">
+    <value>This value is too costly to compute for the overview.</value>
+  </data>
+  <data name="persistence.already-exists" xml:space="preserve">
+    <value>A resource with this id already exists.</value>
+  </data>
+  <data name="persistence.duplicate-name" xml:space="preserve">
+    <value>Another resource already uses this display name.</value>
+  </data>
+  <data name="persistence.import-document-invalid" xml:space="preserve">
+    <value>The configuration document is not valid.</value>
+  </data>
+  <data name="persistence.import-target-not-empty" xml:space="preserve">
+    <value>A configuration can only be imported into an installation without sources, storage targets and notification channels.</value>
+  </data>
+  <data name="persistence.import-version-unsupported" xml:space="preserve">
+    <value>This version of the configuration document is not supported.</value>
+  </data>
+  <data name="persistence.value-immutable" xml:space="preserve">
+    <value>This value cannot be changed.</value>
+  </data>
+  <data name="restore.artifact-not-restorable" xml:space="preserve">
+    <value>This backup cannot be restored this way on the chosen source.</value>
+  </data>
+  <data name="restore.globals-unsupported" xml:space="preserve">
+    <value>This database engine cannot restore server-wide objects.</value>
+  </data>
+  <data name="run.already-running" xml:space="preserve">
+    <value>A backup of this source is already running.</value>
+  </data>
+  <data name="server.stopping" xml:space="preserve">
+    <value>Laganor is shutting down; try again after it has restarted.</value>
+  </data>
+  <data name="sqlserver.ag-backed-up-here" xml:space="preserve">
+    <value>Every database of this source that is in an availability group is backed up on this server, as the group prefers.</value>
+  </data>
+  <data name="sqlserver.ag-backed-up-here.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="sqlserver.ag-not-preferred-replica" xml:space="preserve">
+    <value>The availability group prefers another server for backups of this database, so it is not backed up here.</value>
+  </data>
+  <data name="sqlserver.ag-not-preferred-replica.fix" xml:space="preserve">
+    <value>Back it up through a source for the preferred server, or turn off FollowBackupPreference on this source.</value>
+  </data>
+  <data name="sqlserver.ag-preference-ignored" xml:space="preserve">
+    <value>This source backs up every database even where the availability group prefers another server, so the same database may be backed up twice.</value>
+  </data>
+  <data name="sqlserver.ag-preference-ignored.fix" xml:space="preserve">
+    <value>Turn the source setting FollowBackupPreference back on, unless backing up on every server is intended.</value>
+  </data>
+  <data name="sqlserver.ag-secondary-no-differential" xml:space="preserve">
+    <value>SQL Server takes no differential backups on a secondary replica of an availability group.</value>
+  </data>
+  <data name="sqlserver.ag-secondary-no-differential.fix" xml:space="preserve">
+    <value>Run differential jobs against the primary replica, or use log backups on the secondary.</value>
+  </data>
+  <data name="sqlserver.ag-some-elsewhere" xml:space="preserve">
+    <value>The availability group prefers another server for the databases named in the detail, so their backups are skipped here and taken there.</value>
+  </data>
+  <data name="sqlserver.ag-some-elsewhere.fix" xml:space="preserve">
+    <value>Add the preferred server as a source in Laganor too, so these databases are backed up there.</value>
+  </data>
+  <data name="sqlserver.direct-write-express" xml:space="preserve">
+    <value>SQL Server Express cannot write backups to S3-compatible storage.</value>
+  </data>
+  <data name="sqlserver.direct-write-express.fix" xml:space="preserve">
+    <value>Turn direct writing off; Laganor then takes the backups through its staging folder as usual.</value>
+  </data>
+  <data name="sqlserver.direct-write-native-encryption" xml:space="preserve">
+    <value>SQL Server writes the backups straight to storage and encrypts them with the certificate named in the detail. Laganor does not encrypt them and does not keep a second copy. Without a backup of that certificate and its private key, the backups cannot be restored.</value>
+  </data>
+  <data name="sqlserver.direct-write-native-encryption.fix" xml:space="preserve">
+    <value>Back up the certificate and its private key with BACKUP CERTIFICATE, keep that file and its password apart from the backups, and test a restore on another server.</value>
+  </data>
+  <data name="sqlserver.direct-write-needs-2022" xml:space="preserve">
+    <value>Writing backups directly to S3 needs SQL Server 2022 or later.</value>
+  </data>
+  <data name="sqlserver.direct-write-needs-2022.fix" xml:space="preserve">
+    <value>Turn direct writing off; Laganor then takes the backups through its staging folder as usual.</value>
+  </data>
+  <data name="sqlserver.direct-write-too-large" xml:space="preserve">
+    <value>The databases named in the detail may be larger than SQL Server can write to one S3 object (about 195 GiB with compression, about 97 GiB without).</value>
+  </data>
+  <data name="sqlserver.direct-write-too-large.fix" xml:space="preserve">
+    <value>Back these databases up through the staging folder by turning direct writing off.</value>
+  </data>
+  <data name="sqlserver.direct-write-unencrypted" xml:space="preserve">
+    <value>SQL Server writes the backups straight to storage. Laganor does not encrypt them, does not keep a second copy and cannot check them before they are stored. Anyone who can read the bucket can read the databases.</value>
+  </data>
+  <data name="sqlserver.direct-write-unencrypted.fix" xml:space="preserve">
+    <value>Name a SQL Server certificate for native backup encryption, or turn direct writing off to have Laganor encrypt the backups again.</value>
+  </data>
+  <data name="sqlserver.direct-write-url-too-long" xml:space="preserve">
+    <value>The address of the backup in the bucket is longer than SQL Server accepts.</value>
+  </data>
+  <data name="sqlserver.direct-write-url-too-long.fix" xml:space="preserve">
+    <value>Use a shorter storage prefix or a shorter source id.</value>
+  </data>
+  <data name="sqlserver.native-encryption-certificate-missing" xml:space="preserve">
+    <value>The certificate named in the detail does not exist in the master database of the server.</value>
+  </data>
+  <data name="sqlserver.native-encryption-certificate-missing.fix" xml:space="preserve">
+    <value>Create the certificate in master, back it up with its private key, or correct its name in the direct write settings.</value>
+  </data>
+  <data name="sqlserver.native-encryption-unavailable" xml:space="preserve">
+    <value>This edition of SQL Server cannot encrypt backups; only Enterprise, Standard and Developer can.</value>
+  </data>
+  <data name="sqlserver.native-encryption-unavailable.fix" xml:space="preserve">
+    <value>Remove the certificate from the direct write settings, or turn direct writing off so that Laganor encrypts the backups.</value>
+  </data>
+  <data name="sso.discovery-invalid" xml:space="preserve">
+    <value>The identity provider does not publish a usable OpenID Connect description (endpoints over https and signing keys).</value>
+  </data>
+  <data name="sso.discovery-invalid.fix" xml:space="preserve">
+    <value>Check that the issuer address is the one the provider names for this application, for example https://login.example.com/realms/corp.</value>
+  </data>
+  <data name="sso.duplicate-group" xml:space="preserve">
+    <value>Each group can be mapped to one role only.</value>
+  </data>
+  <data name="sso.issuer-insecure" xml:space="preserve">
+    <value>The issuer must use https; plain http is accepted only for an address on this machine.</value>
+  </data>
+  <data name="sso.issuer-invalid" xml:space="preserve">
+    <value>Enter the issuer as an address without query or fragment, for example https://login.example.com/realms/corp.</value>
+  </data>
+  <data name="sso.issuer-mismatch" xml:space="preserve">
+    <value>The identity provider names a different issuer than the one configured.</value>
+  </data>
+  <data name="sso.issuer-mismatch.fix" xml:space="preserve">
+    <value>Copy the issuer exactly as the provider shows it, including or leaving out a trailing slash as it does.</value>
+  </data>
+  <data name="sso.no-role" xml:space="preserve">
+    <value>None of your groups at the identity provider grants a role in Laganor.</value>
+  </data>
+  <data name="sso.no-role.fix" xml:space="preserve">
+    <value>Ask the administrator to add you to a group that is mapped to a Laganor role.</value>
+  </data>
+  <data name="sso.not-enabled" xml:space="preserve">
+    <value>Single sign-on is switched off.</value>
+  </data>
+  <data name="sso.not-enabled.fix" xml:space="preserve">
+    <value>Sign in with your Laganor password, or ask an administrator to switch single sign-on on.</value>
+  </data>
+  <data name="sso.openid-scope-missing" xml:space="preserve">
+    <value>The scopes must include openid.</value>
+  </data>
+  <data name="sso.provider-error" xml:space="preserve">
+    <value>The identity provider did not sign you in.</value>
+  </data>
+  <data name="sso.provider-error.fix" xml:space="preserve">
+    <value>Try again; if it happens again, ask the administrator of the identity provider whether Laganor may use it for you.</value>
+  </data>
+  <data name="sso.provider-unreachable" xml:space="preserve">
+    <value>The identity provider cannot be reached.</value>
+  </data>
+  <data name="sso.provider-unreachable.fix" xml:space="preserve">
+    <value>Check the issuer address, the network path from this server and that the provider is running. Administrators can still sign in with a password.</value>
+  </data>
+  <data name="sso.role-change-refused" xml:space="preserve">
+    <value>The identity provider no longer grants you the administrator role, but you are the last administrator of Laganor.</value>
+  </data>
+  <data name="sso.role-change-refused.fix" xml:space="preserve">
+    <value>Make another user an administrator first, or restore your group at the identity provider.</value>
+  </data>
+  <data name="sso.role-mapping-required" xml:space="preserve">
+    <value>Map at least one group to a role, or let Laganor manage the roles.</value>
+  </data>
+  <data name="sso.state-invalid" xml:space="preserve">
+    <value>The sign-in was not started in this browser, was already used or took longer than 10 minutes.</value>
+  </data>
+  <data name="sso.state-invalid.fix" xml:space="preserve">
+    <value>Start the sign-in again from the Laganor sign-in page.</value>
+  </data>
+  <data name="sso.token-invalid" xml:space="preserve">
+    <value>The sign-in token from the identity provider failed validation.</value>
+  </data>
+  <data name="sso.token-invalid.fix" xml:space="preserve">
+    <value>Check that the clocks of this server and the provider are right and that the client ID is the one the provider issued.</value>
+  </data>
+  <data name="sso.token-rejected" xml:space="preserve">
+    <value>The identity provider refused to hand out the sign-in token.</value>
+  </data>
+  <data name="sso.token-rejected.fix" xml:space="preserve">
+    <value>Check the client ID, the client secret and that the redirect address shown on the Single sign-on page is registered with the provider.</value>
+  </data>
+  <data name="sso.user-disabled" xml:space="preserve">
+    <value>Your Laganor user is switched off.</value>
+  </data>
+  <data name="sso.user-disabled.fix" xml:space="preserve">
+    <value>Ask a Laganor administrator to switch it on again.</value>
+  </data>
+  <data name="sso.user-name-invalid" xml:space="preserve">
+    <value>The user name from the identity provider is not a valid Laganor user name.</value>
+  </data>
+  <data name="sso.user-name-invalid.fix" xml:space="preserve">
+    <value>Use a claim with a short user name, for example preferred_username, rather than a display name.</value>
+  </data>
+  <data name="sso.user-name-missing" xml:space="preserve">
+    <value>The identity provider did not send a user name.</value>
+  </data>
+  <data name="sso.user-name-missing.fix" xml:space="preserve">
+    <value>Set the user name claim on the Single sign-on page to a claim the provider sends, or make the provider include it.</value>
+  </data>
+  <data name="sso.user-name-taken" xml:space="preserve">
+    <value>A Laganor user with this user name already exists and signs in with a password; Laganor does not link them automatically.</value>
+  </data>
+  <data name="sso.user-name-taken.fix" xml:space="preserve">
+    <value>An administrator can rename or delete the local user so that the person is created through single sign-on.</value>
+  </data>
+  <data name="sso.user-not-provisioned" xml:space="preserve">
+    <value>You have no Laganor user yet and Laganor does not create users on first sign-in.</value>
+  </data>
+  <data name="sso.user-not-provisioned.fix" xml:space="preserve">
+    <value>Ask a Laganor administrator to let single sign-on create users.</value>
+  </data>
+  <data name="storage-choice.google-drive.account.my-drive" xml:space="preserve">
+    <value>My Drive</value>
+  </data>
+  <data name="storage-choice.google-drive.account.shared-drive" xml:space="preserve">
+    <value>Shared drive</value>
+  </data>
+  <data name="storage-choice.google-drive.deleteMode.delete" xml:space="preserve">
+    <value>Delete permanently</value>
+  </data>
+  <data name="storage-choice.google-drive.deleteMode.trash" xml:space="preserve">
+    <value>Move to the trash</value>
+  </data>
+  <data name="storage-field.google-drive.account" xml:space="preserve">
+    <value>Where to write</value>
+  </data>
+  <data name="storage-field.google-drive.authorizedAccount" xml:space="preserve">
+    <value>Google account</value>
+  </data>
+  <data name="storage-field.google-drive.authorizedAccount.hint" xml:space="preserve">
+    <value>In the Google Cloud console: Google Auth Platform, Clients, the client, Authorized redirect URIs.</value>
+  </data>
+  <data name="storage-field.google-drive.client-secret" xml:space="preserve">
+    <value>Client secret</value>
+  </data>
+  <data name="storage-field.google-drive.clientId" xml:space="preserve">
+    <value>Client ID</value>
+  </data>
+  <data name="storage-field.google-drive.clientId.hint" xml:space="preserve">
+    <value>The ID of the OAuth client (type Web application) in your Google Cloud project.</value>
+  </data>
+  <data name="storage-field.google-drive.deleteMode" xml:space="preserve">
+    <value>Deleted backups</value>
+  </data>
+  <data name="storage-field.google-drive.folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="storage-field.google-drive.folder.hint" xml:space="preserve">
+    <value>Created by Laganor if it does not exist, for example Laganor/YEKDEV.</value>
+  </data>
+  <data name="storage-field.google-drive.service-account-key" xml:space="preserve">
+    <value>Service account key</value>
+  </data>
+  <data name="storage-field.google-drive.service-account-key.hint" xml:space="preserve">
+    <value>Paste the JSON key of the service account, or choose the downloaded file.</value>
+  </data>
+  <data name="storage-field.google-drive.sharedDriveId" xml:space="preserve">
+    <value>Shared drive ID</value>
+  </data>
+  <data name="storage-field.google-drive.sharedDriveId.hint" xml:space="preserve">
+    <value>The part after drive/folders/ in the address of the shared drive.</value>
+  </data>
+  <data name="storage-kind.azure-blob.summary" xml:space="preserve">
+    <value>A container in an Azure storage account; can lock backups.</value>
+  </data>
+  <data name="storage-kind.filesystem.summary" xml:space="preserve">
+    <value>A folder on this machine or a network share (SMB, NFS).</value>
+  </data>
+  <data name="storage-kind.google-drive" xml:space="preserve">
+    <value>Google Drive</value>
+  </data>
+  <data name="storage-kind.google-drive.summary" xml:space="preserve">
+    <value>Your own Google Drive, or a shared drive in Google Workspace.</value>
+  </data>
+  <data name="storage-kind.s3.summary" xml:space="preserve">
+    <value>An S3 bucket at AWS, MinIO, Wasabi, Backblaze or another compatible service; can lock backups.</value>
+  </data>
+  <data name="storage-kind.sftp.summary" xml:space="preserve">
+    <value>A folder on a server that Laganor reaches over SSH.</value>
+  </data>
+  <data name="storage-lock.google-drive.alternative" xml:space="preserve">
+    <value>Keep a second copy of the backups on a target that can lock them (S3 Object Lock or Azure immutability), and use a Google account that is used for nothing else.</value>
+  </data>
+  <data name="storage-lock.google-drive.text" xml:space="preserve">
+    <value>Google Drive cannot lock files: the account Laganor uses can also delete or overwrite them.</value>
+  </data>
+  <data name="storage-target.has-copies" xml:space="preserve">
+    <value>The storage target still holds backup copies; delete them first or force the deletion.</value>
+  </data>
+  <data name="storage.access-denied" xml:space="preserve">
+    <value>The storage target denied access.</value>
+  </data>
+  <data name="storage.access-denied.fix" xml:space="preserve">
+    <value>Check the permissions of the configured account.</value>
+  </data>
+  <data name="storage.authentication-failed" xml:space="preserve">
+    <value>The storage target rejected the credentials.</value>
+  </data>
+  <data name="storage.authentication-failed.fix" xml:space="preserve">
+    <value>Enter the secrets of the storage target again.</value>
+  </data>
+  <data name="storage.authorization-failed" xml:space="preserve">
+    <value>The provider did not hand out a lasting connection.</value>
+  </data>
+  <data name="storage.authorization-failed.fix" xml:space="preserve">
+    <value>Connect again; Laganor asks for offline access, which the provider must allow.</value>
+  </data>
+  <data name="storage.authorization-not-supported" xml:space="preserve">
+    <value>This kind of storage target does not connect an account.</value>
+  </data>
+  <data name="storage.authorization-refused" xml:space="preserve">
+    <value>Access was not granted in the provider's window.</value>
+  </data>
+  <data name="storage.authorization-refused.fix" xml:space="preserve">
+    <value>Connect again and allow access; with an app in Testing status the account must be listed as a test user.</value>
+  </data>
+  <data name="storage.authorization-state-invalid" xml:space="preserve">
+    <value>The answer from the provider does not belong to a connection started here, or took longer than 10 minutes.</value>
+  </data>
+  <data name="storage.authorization-state-invalid.fix" xml:space="preserve">
+    <value>Open the target again and use Connect once more.</value>
+  </data>
+  <data name="storage.existing-copies-found" xml:space="preserve">
+    <value>The backups recorded for this target are found at this location.</value>
+  </data>
+  <data name="storage.existing-copies-found.detail" xml:space="preserve">
+    <value>{found} of {checked} checked backups found.</value>
+  </data>
+  <data name="storage.existing-copies-missing" xml:space="preserve">
+    <value>None of the backups recorded for this target is found at this location.</value>
+  </data>
+  <data name="storage.existing-copies-missing.detail" xml:space="preserve">
+    <value>{found} of {checked} checked backups found.</value>
+  </data>
+  <data name="storage.existing-copies-missing.fix" xml:space="preserve">
+    <value>Point the target back at the location its backups were written to. To use a new location, add it as a separate storage target.</value>
+  </data>
+  <data name="storage.existing-copies-partial" xml:space="preserve">
+    <value>Only some of the backups recorded for this target are found at this location.</value>
+  </data>
+  <data name="storage.existing-copies-partial.detail" xml:space="preserve">
+    <value>{found} of {checked} checked backups found.</value>
+  </data>
+  <data name="storage.existing-copies-partial.fix" xml:space="preserve">
+    <value>Check that this is the location the backups were written to. Backups that are not found are marked missing at the next comparison of catalog and storage.</value>
+  </data>
+  <data name="storage.failed" xml:space="preserve">
+    <value>The storage operation failed.</value>
+  </data>
+  <data name="storage.integrity-mismatch" xml:space="preserve">
+    <value>The stored object does not match its checksum.</value>
+  </data>
+  <data name="storage.invalid-key" xml:space="preserve">
+    <value>The object key is not valid.</value>
+  </data>
+  <data name="storage.invalid-settings" xml:space="preserve">
+    <value>The settings of the storage target are not valid.</value>
+  </data>
+  <data name="storage.not-found" xml:space="preserve">
+    <value>The object does not exist on the storage target.</value>
+  </data>
+  <data name="storage.object-immutable" xml:space="preserve">
+    <value>The object is immutable and cannot be changed yet.</value>
+  </data>
+  <data name="storage.object-too-large" xml:space="preserve">
+    <value>The object is too large for this storage target.</value>
+  </data>
+  <data name="storage.probe-failed" xml:space="preserve">
+    <value>The storage probe failed.</value>
+  </data>
+  <data name="storage.range-not-supported" xml:space="preserve">
+    <value>The storage target does not support partial reads.</value>
+  </data>
+  <data name="storage.secret-missing" xml:space="preserve">
+    <value>A required secret of the storage target is not set.</value>
+  </data>
+  <data name="storage.secret-missing.fix" xml:space="preserve">
+    <value>Enter the missing secret.</value>
+  </data>
+  <data name="storage.secret-value-not-allowed" xml:space="preserve">
+    <value>Secret values are not allowed in settings; use the secrets of the target.</value>
+  </data>
+  <data name="storage.setting-invalid" xml:space="preserve">
+    <value>A setting has an invalid value.</value>
+  </data>
+  <data name="storage.setting-required" xml:space="preserve">
+    <value>A required setting is missing.</value>
+  </data>
+  <data name="storage.target-deleted" xml:space="preserve">
+    <value>The storage target of this copy was deleted.</value>
+  </data>
+  <data name="storage.target-disabled" xml:space="preserve">
+    <value>The storage target is disabled.</value>
+  </data>
+  <data name="storage.target-not-found" xml:space="preserve">
+    <value>The storage target does not exist.</value>
+  </data>
+  <data name="storage.unavailable" xml:space="preserve">
+    <value>The storage target is not reachable.</value>
+  </data>
+  <data name="storage.unavailable.fix" xml:space="preserve">
+    <value>Check the network and the storage service.</value>
+  </data>
+  <data name="storage.unknown-provider" xml:space="preserve">
+    <value>This kind of storage is not available.</value>
+  </data>
+  <data name="s3.endpoint-not-encrypted" xml:space="preserve">
+    <value>The S3 endpoint is reached over plain HTTP.</value>
+  </data>
+  <data name="s3.endpoint-not-encrypted.fix" xml:space="preserve">
+    <value>Use an https endpoint.</value>
+  </data>
+  <data name="s3.tls-verification-disabled" xml:space="preserve">
+    <value>TLS certificate verification is turned off for this S3 endpoint.</value>
+  </data>
+  <data name="s3.tls-verification-disabled.fix" xml:space="preserve">
+    <value>Turn certificate verification on, or trust the endpoint certificate on this machine.</value>
+  </data>
+  <data name="identity.password-compromised" xml:space="preserve">
+    <value>The password is in the list of known leaked passwords. Choose another one.</value>
+  </data>
+  <data name="identity.second-factor-code-invalid" xml:space="preserve">
+    <value>The code is not valid. Enter the current code from the authenticator app or an unused recovery code.</value>
+  </data>
+  <data name="auth.second-factor-already-enabled" xml:space="preserve">
+    <value>The authenticator app is already set up for this user.</value>
+  </data>
+  <data name="auth.second-factor-not-enabled" xml:space="preserve">
+    <value>The authenticator app is not set up for this user.</value>
+  </data>
+  <data name="setup.already-finished" xml:space="preserve">
+    <value>Setup has already been finished.</value>
+  </data>
+  <data name="setup.steps-open" xml:space="preserve">
+    <value>Setup cannot be finished while required steps are still open.</value>
+  </data>
+  <data name="server.address-not-local" xml:space="preserve">
+    <value>The address does not belong to this machine.</value>
+  </data>
+  <data name="server.port-in-use" xml:space="preserve">
+    <value>Another program already uses this port.</value>
+  </data>
+  <data name="server.proxy-required" xml:space="preserve">
+    <value>Behind a reverse proxy, at least one trusted proxy address or network is needed.</value>
+  </data>
+  <data name="server.value-locked" xml:space="preserve">
+    <value>This value is set by the service's environment and cannot be changed here.</value>
+  </data>
+  <data name="server.listen-address-invalid" xml:space="preserve">
+    <value>The address is not valid. Use localhost, *, an IPv4 address or an IPv6 address.</value>
+  </data>
+  <data name="server.tls-none-not-allowed" xml:space="preserve">
+    <value>The console is never served without encryption on the network.</value>
+  </data>
+  <data name="server.tls-certificate-missing" xml:space="preserve">
+    <value>The certificate files are missing or cannot be read.</value>
+  </data>
+  <data name="server.tls-certificate-invalid" xml:space="preserve">
+    <value>The certificate or its key cannot be loaded, has no private key or has expired.</value>
+  </data>
+  <data name="server.proxy-address-invalid" xml:space="preserve">
+    <value>A proxy entry is not an IP address or a network such as 10.0.0.0/8.</value>
+  </data>
+  <data name="server.bootstrap-value-invalid" xml:space="preserve">
+    <value>A network setting is not valid.</value>
+  </data>
+  <data name="server.tls-mode-invalid" xml:space="preserve">
+    <value>The certificate choice is not valid.</value>
+  </data>
+  <data name="overview.clock-skewed" xml:space="preserve">
+    <value>The clock of this machine differs from the time server by more than a few seconds.</value>
+  </data>
+  <data name="filesystem.root-required" xml:space="preserve">
+    <value>The root folder of the storage target is required.</value>
+  </data>
+  <data name="filesystem.root-not-absolute" xml:space="preserve">
+    <value>The root folder must be an absolute path.</value>
+  </data>
+  <data name="filesystem.root-missing" xml:space="preserve">
+    <value>The root folder does not exist.</value>
+  </data>
+  <data name="filesystem.setting-invalid" xml:space="preserve">
+    <value>A setting of the storage target has an invalid value.</value>
+  </data>
+  <data name="filesystem.unknown-setting" xml:space="preserve">
+    <value>The storage target has a setting that the file system provider does not know.</value>
+  </data>
+  <data name="filesystem.unsupported-key" xml:space="preserve">
+    <value>The object name cannot be stored in this file system.</value>
+  </data>
+  <data name="filesystem.escapes-root" xml:space="preserve">
+    <value>The object name points outside the root folder.</value>
+  </data>
+  <data name="filesystem.link-refused" xml:space="preserve">
+    <value>A link inside the root folder was refused.</value>
+  </data>
+  <data name="filesystem.case-collision" xml:space="preserve">
+    <value>Two object names differ only in upper and lower case.</value>
+  </data>
+  <data name="filesystem.disk-full" xml:space="preserve">
+    <value>The disk of the storage target is full.</value>
+  </data>
+  <data name="filesystem.path-too-long" xml:space="preserve">
+    <value>The path is too long for this file system.</value>
+  </data>
+  <data name="source-draft.checks-not-run" xml:space="preserve">
+    <value>Run the checks before enabling the source.</value>
+  </data>
+  <data name="source-draft.checks-outdated" xml:space="preserve">
+    <value>The definition changed after the last check run. Run the checks again.</value>
+  </data>
+  <data name="source-draft.checks-failed" xml:space="preserve">
+    <value>A check failed. Fix it or save the source as disabled.</value>
+  </data>
+  <data name="source-draft.checks-unacknowledged" xml:space="preserve">
+    <value>Every warning has to be acknowledged before the source is enabled.</value>
+  </data>
+  <data name="source-draft.check-not-acknowledgeable" xml:space="preserve">
+    <value>Only warnings and checks that did not run in the current check run can be acknowledged.</value>
+  </data>
+  <data name="source-draft.staging-not-shared" xml:space="preserve">
+    <value>This engine does not need a shared staging folder.</value>
+  </data>
+  <data name="staging.invalid-name" xml:space="preserve">
+    <value>An account, share or folder name contains characters that cannot be used safely.</value>
+  </data>
+  <data name="staging.fix-privilege-required" xml:space="preserve">
+    <value>The Laganor service may not change shares or permissions on this machine. Download the script and let an administrator run it.</value>
+  </data>
+  <data name="staging.share-name-taken" xml:space="preserve">
+    <value>A share with this name already exists for another folder. Nothing was changed by that step.</value>
+  </data>
+  <data name="staging.account-not-found" xml:space="preserve">
+    <value>The account to be given access is not known on this machine.</value>
+  </data>
+  <data name="staging.tool-missing" xml:space="preserve">
+    <value>A program the change needs is not installed on this machine. Use the script instead.</value>
+  </data>
+  <data name="staging.command-failed" xml:space="preserve">
+    <value>A command of the change failed. The audit log lists what was done and how to undo it.</value>
+  </data>
+  <data name="staging.fix-not-applicable" xml:space="preserve">
+    <value>Laganor cannot apply this change on this machine. Use the script or the steps shown.</value>
+  </data>
+  <data name="staging.nothing-to-fix" xml:space="preserve">
+    <value>There is nothing to change on this machine.</value>
+  </data>
+  <data name="check.core.engine" xml:space="preserve">
+    <value>Engine</value>
+  </data>
+  <data name="check.core.connection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="check.core.version" xml:space="preserve">
+    <value>Version and edition</value>
+  </data>
+  <data name="check.core.server-location" xml:space="preserve">
+    <value>Where {engine} runs</value>
+  </data>
+  <data name="check.core.scope" xml:space="preserve">
+    <value>Databases to back up</value>
+  </data>
+  <data name="check.core.backup-permission" xml:space="preserve">
+    <value>Permission to back up</value>
+  </data>
+  <data name="check.core.staging" xml:space="preserve">
+    <value>Laganor can write to the staging folder</value>
+  </data>
+  <data name="check.core.server-write-access" xml:space="preserve">
+    <value>{engine} can write to the staging folder</value>
+  </data>
+  <data name="check.core.server-file-readable" xml:space="preserve">
+    <value>Laganor can read what {engine} wrote</value>
+  </data>
+  <data name="check.core.disk-space" xml:space="preserve">
+    <value>Free space for staging</value>
+  </data>
+  <data name="check.core.encryption-key" xml:space="preserve">
+    <value>Encryption key</value>
+  </data>
+  <data name="check.core.storage" xml:space="preserve">
+    <value>Storage targets</value>
+  </data>
+  <data name="check.core.schedule" xml:space="preserve">
+    <value>Schedule overlap</value>
+  </data>
+  <data name="check.sqlserver.compression" xml:space="preserve">
+    <value>Backup compression</value>
+  </data>
+  <data name="core.version-reported" xml:space="preserve">
+    <value>The server reported its version.</value>
+  </data>
+  <data name="core.version-reported.detail" xml:space="preserve">
+    <value>{productName} {productVersion}.</value>
+  </data>
+  <data name="core.server-file-readable-ok" xml:space="preserve">
+    <value>Laganor can read the files the database server writes.</value>
+  </data>
+  <data name="core.server-file-readable-ok.detail" xml:space="preserve">
+    <value>Laganor read the test backup at {agentPath}.</value>
+  </data>
+  <data name="core.server-file-read-skipped" xml:space="preserve">
+    <value>Depends on the previous check.</value>
+  </data>
+  <data name="sqlserver.version-compression-available" xml:space="preserve">
+    <value>Backup compression is available.</value>
+  </data>
+  <data name="sqlserver.version-compression-available.detail" xml:space="preserve">
+    <value>{productName} {productVersion}. Backup compression is available.</value>
+  </data>
+  <data name="sqlserver.version-compression-unavailable" xml:space="preserve">
+    <value>This edition does not compress backups.</value>
+  </data>
+  <data name="sqlserver.version-compression-unavailable.detail" xml:space="preserve">
+    <value>{productName} {productVersion}. This edition does not compress backups.</value>
+  </data>
+  <data name="sqlserver.compression-unsupported" xml:space="preserve">
+    <value>This edition of SQL Server cannot compress backups, so Laganor compresses them with zstd before they are encrypted.</value>
+  </data>
+  <data name="sqlserver.compression-unsupported.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="sqlserver.backup-permission-granted-sysadmin" xml:space="preserve">
+    <value>The login is a member of sysadmin and may back up every database.</value>
+  </data>
+  <data name="sqlserver.backup-permission-granted-sysadmin.detail" xml:space="preserve">
+    <value>{loginName} is a member of sysadmin and may back up every database.</value>
+  </data>
+  <data name="sqlserver.admin-not-sysadmin" xml:space="preserve">
+    <value>The administrative login is not a member of sysadmin.</value>
+  </data>
+  <data name="core.connected.detail" xml:space="preserve">
+    <value>Signed in as {loginName} on {machineName}.</value>
+  </data>
+  <data name="core.server-is-local.detail" xml:space="preserve">
+    <value>On this machine ({machineName}).</value>
+  </data>
+  <data name="core.server-is-remote.detail" xml:space="preserve">
+    <value>On another machine, {machineName}.</value>
+  </data>
+  <data name="core.scope-ok.detail" xml:space="preserve">
+    <value>{databaseCount} databases, {totalBytes} in total.</value>
+  </data>
+  <data name="core.scope-ok.detail.one" xml:space="preserve">
+    <value>{databaseCount} database, {totalBytes} in total.</value>
+  </data>
+  <data name="core.scope-ok-size-unknown.detail" xml:space="preserve">
+    <value>{databaseCount} databases; their size is not known.</value>
+  </data>
+  <data name="core.scope-ok-size-unknown.detail.one" xml:space="preserve">
+    <value>{databaseCount} database; its size is not known.</value>
+  </data>
+  <data name="core.scope-has-offline-databases.detail" xml:space="preserve">
+    <value>{databaseCount} databases; not online: {databases}.</value>
+  </data>
+  <data name="core.scope-has-offline-databases.detail.one" xml:space="preserve">
+    <value>{databaseCount} database; not online: {databases}.</value>
+  </data>
+  <data name="core.backup-permission-granted.detail" xml:space="preserve">
+    <value>{loginName} may back up all {databaseCount} databases.</value>
+  </data>
+  <data name="core.backup-permission-granted.detail.one" xml:space="preserve">
+    <value>{loginName} may back up the only database.</value>
+  </data>
+  <data name="core.backup-permission-denied.detail" xml:space="preserve">
+    <value>{loginName} may not back up {databases}.</value>
+  </data>
+  <data name="core.staging-writable.detail" xml:space="preserve">
+    <value>Laganor wrote and removed a test file in {agentPath}.</value>
+  </data>
+  <data name="core.staging-not-writable.detail" xml:space="preserve">
+    <value>Laganor cannot write to {agentPath}.</value>
+  </data>
+  <data name="core.server-write-ok.detail" xml:space="preserve">
+    <value>A test backup of {database} reached {serverPath}.</value>
+  </data>
+  <data name="core.server-write-access-denied.detail" xml:space="preserve">
+    <value>Access is denied for {networkAccount} on {serverPath}.</value>
+  </data>
+  <data name="core.server-write-path-not-found.detail" xml:space="preserve">
+    <value>{engine} does not find {serverPath}.</value>
+  </data>
+  <data name="core.server-write-network-path-unreachable.detail" xml:space="preserve">
+    <value>{engine} cannot reach the network path {serverPath}.</value>
+  </data>
+  <data name="core.server-write-share-authentication-failed.detail" xml:space="preserve">
+    <value>The share refused the sign-in of {networkAccount} for {serverPath}.</value>
+  </data>
+  <data name="core.server-write-local-path-on-remote-server.detail" xml:space="preserve">
+    <value>{engine} runs on another machine, so the local path {serverPath} points to a folder on that machine.</value>
+  </data>
+  <data name="core.server-write-file-not-visible.detail" xml:space="preserve">
+    <value>{engine} wrote {serverPath}, but Laganor does not see it at {agentPath}.</value>
+  </data>
+  <data name="core.server-write-file-not-readable.detail" xml:space="preserve">
+    <value>Laganor sees {agentPath} but may not read it.</value>
+  </data>
+  <data name="core.disk-space-ok.detail" xml:space="preserve">
+    <value>{freeBytes} free; about {requiredBytes} needed when backups are kept {retentionDays} days on this machine.</value>
+  </data>
+  <data name="core.disk-space-ok.detail.one" xml:space="preserve">
+    <value>{freeBytes} free; about {requiredBytes} needed when backups are kept {retentionDays} day on this machine.</value>
+  </data>
+  <data name="core.disk-space-low-for-retention.detail" xml:space="preserve">
+    <value>{freeBytes} free; about {requiredBytes} needed when backups are kept {retentionDays} days on this machine.</value>
+  </data>
+  <data name="core.disk-space-low-for-retention.detail.one" xml:space="preserve">
+    <value>{freeBytes} free; about {requiredBytes} needed when backups are kept {retentionDays} day on this machine.</value>
+  </data>
+  <data name="core.disk-space-insufficient.detail" xml:space="preserve">
+    <value>{freeBytes} free; one backup run needs about {requiredBytes}.</value>
+  </data>
+  <data name="core.schedule-overlaps-other-servers.detail" xml:space="preserve">
+    <value>The same schedule is used by {servers}.</value>
+  </data>
+  <data name="sqlserver.recovery-model" xml:space="preserve">
+    <value>Recovery model</value>
+  </data>
+  <data name="sqlserver.recovery-model.full" xml:space="preserve">
+    <value>Full</value>
+  </data>
+  <data name="sqlserver.recovery-model.simple" xml:space="preserve">
+    <value>Simple</value>
+  </data>
+  <data name="sqlserver.recovery-model.bulk-logged" xml:space="preserve">
+    <value>Bulk-logged</value>
+  </data>
+  <data name="staging.fix.share-and-grant" xml:space="preserve">
+    <value>Laganor will share {sharePath} as {share} and give {account} permission to change files in {leaf}. Nothing else is changed. The change is written to the audit log with a command that undoes it.</value>
+  </data>
+  <data name="staging.fix.grant-folder" xml:space="preserve">
+    <value>Laganor will give {account} permission to change files in {folder}. No share is needed because the database server runs on this machine. Nothing else is changed. The change is written to the audit log with a command that undoes it.</value>
+  </data>
+  <data name="staging.fix.grant-unix" xml:space="preserve">
+    <value>Laganor will let {account} write in {folder} and keep the files it writes readable for Laganor, with access control entries on that folder. Nothing else is changed. The change is written to the audit log with a command that undoes it.</value>
+  </data>
+  <data name="staging.fix.linux-agent-windows-server" xml:space="preserve">
+    <value>{server} writes each backup to its own disk and shares that folder; this machine mounts the share and reads from it. Both parts need an administrator on each machine, so Laganor cannot apply them for you.</value>
+  </data>
+  <data name="staging.fix.linux-server" xml:space="preserve">
+    <value>The database server runs on another Linux machine. Both machines need a folder they reach, for example an NFS or SMB share.</value>
+  </data>
+  <data name="staging.fix.container" xml:space="preserve">
+    <value>The database server runs in a container. The staging folder of this machine has to be mounted into the container, and the paths set to match.</value>
+  </data>
+  <data name="staging.fix.workgroup" xml:space="preserve">
+    <value>Neither machine is in a domain. Laganor will share {sharePath} as {share} and give {account}, a local account with the same name and password as the service account of the database server, permission to change files in {leaf}. Nothing else is changed. The change is written to the audit log with a command that undoes it.</value>
+  </data>
+  <data name="staging.fix.mixed" xml:space="preserve">
+    <value>Only one of the two machines is in a domain. Laganor will share {sharePath} as {share} and give {account}, a local account with the same name and password as the service account of the database server, permission to change files in {leaf}. Nothing else is changed. The change is written to the audit log with a command that undoes it.</value>
+  </data>
+  <data name="staging.fix.no-network-identity" xml:space="preserve">
+    <value>The service account {account} has no identity on the network, so no permission on this machine can reach it.</value>
+  </data>
+  <data name="staging.fix.unknown" xml:space="preserve">
+    <value>Laganor could not find out where the database server runs. Test the connection first.</value>
+  </data>
+  <data name="staging.apply-blocked.other-machine" xml:space="preserve">
+    <value>The change has to be made on another machine or by root. Download the script for an administrator or follow the steps below.</value>
+  </data>
+  <data name="staging.apply-blocked.no-identity" xml:space="preserve">
+    <value>No permission given on this machine can reach that account. Follow the steps below.</value>
+  </data>
+  <data name="staging.apply-blocked.unknown" xml:space="preserve">
+    <value>Test the connection so that Laganor can find out where the database server runs.</value>
+  </data>
+  <data name="staging.apply-blocked.mirrored-account" xml:space="preserve">
+    <value>This machine is a domain controller and has no local accounts, so a matching local account cannot exist here. Follow the steps below.</value>
+  </data>
+  <data name="staging.check.run-on-server" xml:space="preserve">
+    <value>On {server}, run the server part of the script as an administrator. It creates {serverRoot}, shares it as {share} and lets {account} change files in it.</value>
+  </data>
+  <data name="staging.check.mount-share" xml:space="preserve">
+    <value>On this machine, as root, mount {remote} at {agentRoot}. The script uses the credentials file /etc/laganor/cifs-credentials; the account in it needs read access to the share.</value>
+  </data>
+  <data name="staging.check.use-paths" xml:space="preserve">
+    <value>Set the staging folder to {agentPath} as Laganor sees it and {serverPath} as the database server sees it.</value>
+  </data>
+  <data name="staging.check.bind-mount" xml:space="preserve">
+    <value>Start the container with {agentRoot} of this machine mounted at {serverRoot}, for example with the Docker option -v.</value>
+  </data>
+  <data name="staging.check.mirror-account" xml:space="preserve">
+    <value>Create the local account {account} on this machine with the same password as {serviceAccount} on {server}.</value>
+  </data>
+  <data name="staging.check.change-service-account" xml:space="preserve">
+    <value>Run the database service on {server} as a domain account or a group managed service account instead of {serviceAccount}.</value>
+  </data>
+  <data name="staging.check.install-on-server" xml:space="preserve">
+    <value>Or install Laganor on {server}; then no shared folder is needed.</value>
+  </data>
+  <data name="staging.check.domain-controller-policy" xml:space="preserve">
+    <value>This machine is a domain controller: it has no local users or groups, so access is given to the domain account {account}. The right to log on as a service comes from Group Policy, not from a local setting.</value>
+  </data>
+  <data name="staging.check.linux-server-share" xml:space="preserve">
+    <value>Give {account} on {server} write access to a folder that this machine also reaches, and mount it on both machines.</value>
+  </data>
+  <data name="staging.script.done" xml:space="preserve">
+    <value>Done. To undo these changes, run:</value>
+  </data>
+  <data name="staging.script.share-taken" xml:space="preserve">
+    <value>The share name is already used for another folder. Nothing was changed by this step.</value>
+  </data>
+  <data name="staging.script.command-failed" xml:space="preserve">
+    <value>A command failed. The commands after it were not run.</value>
+  </data>
+  <data name="sqlserver.sql-login" xml:space="preserve">
+    <value>SQL login</value>
+  </data>
+  <data name="core.schedule-no-overlap" xml:space="preserve">
+    <value>No other source uses the same schedule.</value>
+  </data>
+  <data name="core.schedule-no-overlap.detail" xml:space="preserve">
+    <value>No other enabled source runs on the schedule {schedule}.</value>
+  </data>
+  <data name="storage-kind.filesystem" xml:space="preserve">
+    <value>Folder or network share</value>
+  </data>
+  <data name="storage-kind.s3" xml:space="preserve">
+    <value>S3 compatible</value>
+  </data>
+  <data name="storage-kind.azure-blob" xml:space="preserve">
+    <value>Azure Blob</value>
+  </data>
+  <data name="storage-kind.sftp" xml:space="preserve">
+    <value>SFTP</value>
+  </data>
+  <data name="storage-field.filesystem.root" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="storage-field.filesystem.root.hint" xml:space="preserve">
+    <value>An absolute path on this machine or a network share such as \\server\share\laganor.</value>
+  </data>
+  <data name="storage-field.filesystem.verifyReadBack" xml:space="preserve">
+    <value>Read every backup back after writing it</value>
+  </data>
+  <data name="storage-field.s3.endpoint" xml:space="preserve">
+    <value>Endpoint</value>
+  </data>
+  <data name="storage-field.s3.endpoint.hint" xml:space="preserve">
+    <value>Leave empty for Amazon S3; enter the address of MinIO or another S3-compatible service.</value>
+  </data>
+  <data name="storage-field.s3.region" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="storage-field.s3.bucket" xml:space="preserve">
+    <value>Bucket</value>
+  </data>
+  <data name="storage-field.s3.prefix" xml:space="preserve">
+    <value>Folder inside the bucket</value>
+  </data>
+  <data name="storage-field.s3.accessKeyId" xml:space="preserve">
+    <value>Access key id</value>
+  </data>
+  <data name="storage-field.s3.secret-access-key" xml:space="preserve">
+    <value>Secret access key</value>
+  </data>
+  <data name="storage-field.s3.verifyTls" xml:space="preserve">
+    <value>Verify the server certificate</value>
+  </data>
+  <data name="storage-field.s3.forcePathStyle" xml:space="preserve">
+    <value>Path-style addresses (MinIO and some appliances)</value>
+  </data>
+  <data name="storage-field.azure-blob.accountName" xml:space="preserve">
+    <value>Storage account</value>
+  </data>
+  <data name="storage-field.azure-blob.container" xml:space="preserve">
+    <value>Container</value>
+  </data>
+  <data name="storage-field.azure-blob.prefix" xml:space="preserve">
+    <value>Folder inside the container</value>
+  </data>
+  <data name="storage-field.azure-blob.authentication" xml:space="preserve">
+    <value>Sign-in</value>
+  </data>
+  <data name="storage-field.azure-blob.tenantId" xml:space="preserve">
+    <value>Tenant id</value>
+  </data>
+  <data name="storage-field.azure-blob.clientId" xml:space="preserve">
+    <value>Client id</value>
+  </data>
+  <data name="storage-field.azure-blob.account-key" xml:space="preserve">
+    <value>Account key</value>
+  </data>
+  <data name="storage-field.azure-blob.sas-token" xml:space="preserve">
+    <value>Shared access signature</value>
+  </data>
+  <data name="storage-field.azure-blob.client-secret" xml:space="preserve">
+    <value>Client secret</value>
+  </data>
+  <data name="storage-field.azure-blob.serviceUrl" xml:space="preserve">
+    <value>Service address</value>
+  </data>
+  <data name="storage-field.azure-blob.serviceUrl.hint" xml:space="preserve">
+    <value>Only for a sovereign cloud or a local emulator; leave empty otherwise.</value>
+  </data>
+  <data name="storage-field.sftp.host" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="storage-field.sftp.port" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="storage-field.sftp.userName" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="storage-field.sftp.authentication" xml:space="preserve">
+    <value>Sign-in</value>
+  </data>
+  <data name="storage-field.sftp.password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="storage-field.sftp.private-key" xml:space="preserve">
+    <value>Private key</value>
+  </data>
+  <data name="storage-field.sftp.private-key.hint" xml:space="preserve">
+    <value>Paste the key in OpenSSH or PEM format.</value>
+  </data>
+  <data name="storage-field.sftp.passphrase" xml:space="preserve">
+    <value>Key passphrase</value>
+  </data>
+  <data name="storage-field.sftp.root" xml:space="preserve">
+    <value>Folder on the server</value>
+  </data>
+  <data name="storage-field.sftp.root.hint" xml:space="preserve">
+    <value>An absolute path such as /backups/laganor.</value>
+  </data>
+  <data name="storage-field.sftp.hostKeyFingerprint" xml:space="preserve">
+    <value>Host key</value>
+  </data>
+  <data name="storage-choice.azure-blob.authentication.shared-key" xml:space="preserve">
+    <value>Account key</value>
+  </data>
+  <data name="storage-choice.azure-blob.authentication.sas" xml:space="preserve">
+    <value>Shared access signature</value>
+  </data>
+  <data name="storage-choice.azure-blob.authentication.managed-identity" xml:space="preserve">
+    <value>Managed identity</value>
+  </data>
+  <data name="storage-choice.azure-blob.authentication.client-secret" xml:space="preserve">
+    <value>App with secret</value>
+  </data>
+  <data name="storage-choice.azure-blob.authentication.workload-identity" xml:space="preserve">
+    <value>Workload identity</value>
+  </data>
+  <data name="storage-choice.sftp.authentication.password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="storage-choice.sftp.authentication.private-key" xml:space="preserve">
+    <value>Private key</value>
+  </data>
+  <data name="storage-lock.s3" xml:space="preserve">
+    <value>Lock every backup written here (S3 Object Lock)</value>
+  </data>
+  <data name="storage-lock.s3.compliance" xml:space="preserve">
+    <value>Compliance</value>
+  </data>
+  <data name="storage-lock.s3.governance" xml:space="preserve">
+    <value>Governance</value>
+  </data>
+  <data name="storage-lock.azure-blob" xml:space="preserve">
+    <value>Lock every backup written here (immutability policy)</value>
+  </data>
+  <data name="storage-lock.azure-blob.locked" xml:space="preserve">
+    <value>Locked policy</value>
+  </data>
+  <data name="storage-lock.azure-blob.unlocked" xml:space="preserve">
+    <value>Unlocked policy</value>
+  </data>
+  <data name="storage-class.s3.default" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="storage-class.s3.STANDARD_IA" xml:space="preserve">
+    <value>Standard-IA</value>
+  </data>
+  <data name="storage-class.s3.INTELLIGENT_TIERING" xml:space="preserve">
+    <value>Intelligent-Tiering</value>
+  </data>
+  <data name="storage-class.s3.ONEZONE_IA" xml:space="preserve">
+    <value>One Zone-IA</value>
+  </data>
+  <data name="storage-class.s3.GLACIER_IR" xml:space="preserve">
+    <value>Glacier Instant Retrieval</value>
+  </data>
+  <data name="storage-class.azure-blob.default" xml:space="preserve">
+    <value>Account default</value>
+  </data>
+  <data name="storage-class.azure-blob.hot" xml:space="preserve">
+    <value>Hot</value>
+  </data>
+  <data name="storage-class.azure-blob.cool" xml:space="preserve">
+    <value>Cool</value>
+  </data>
+  <data name="storage-class.azure-blob.cold" xml:space="preserve">
+    <value>Cold</value>
+  </data>
+  <data name="check.storage.endpoint" xml:space="preserve">
+    <value>Endpoint</value>
+  </data>
+  <data name="check.storage.sign-in" xml:space="preserve">
+    <value>Sign-in</value>
+  </data>
+  <data name="check.storage.write-read-delete" xml:space="preserve">
+    <value>Write, read back, delete</value>
+  </data>
+  <data name="check.storage.free-space" xml:space="preserve">
+    <value>Free space</value>
+  </data>
+  <data name="check.storage.large-uploads" xml:space="preserve">
+    <value>Large uploads</value>
+  </data>
+  <data name="check.storage.protection" xml:space="preserve">
+    <value>Protection against deletion</value>
+  </data>
+  <data name="check.storage.lock-test" xml:space="preserve">
+    <value>Lock</value>
+  </data>
+  <data name="check.storage.clock" xml:space="preserve">
+    <value>Clock difference</value>
+  </data>
+  <data name="check.storage.permissions" xml:space="preserve">
+    <value>Access is not broader than needed</value>
+  </data>
+  <data name="check.storage.host-key" xml:space="preserve">
+    <value>Host key</value>
+  </data>
+  <data name="storage.endpoint-reachable" xml:space="preserve">
+    <value>The service answered.</value>
+  </data>
+  <data name="storage.endpoint-reachable.detail" xml:space="preserve">
+    <value>The service answered.</value>
+  </data>
+  <data name="storage.endpoint-unreachable" xml:space="preserve">
+    <value>The service did not answer.</value>
+  </data>
+  <data name="storage.endpoint-unreachable.detail" xml:space="preserve">
+    <value>{codeText}</value>
+  </data>
+  <data name="storage.endpoint-unreachable.fix" xml:space="preserve">
+    <value>Check the address, the port, the firewall and the network between this machine and the service.</value>
+  </data>
+  <data name="storage.signed-in" xml:space="preserve">
+    <value>Signed in.</value>
+  </data>
+  <data name="storage.signed-in.detail" xml:space="preserve">
+    <value>The credentials were accepted.</value>
+  </data>
+  <data name="storage.sign-in-failed" xml:space="preserve">
+    <value>Signing in failed.</value>
+  </data>
+  <data name="storage.sign-in-failed.detail" xml:space="preserve">
+    <value>{codeText}</value>
+  </data>
+  <data name="storage.sign-in-failed.fix" xml:space="preserve">
+    <value>Check the user name, the key and the secret; enter the secret again if it changed.</value>
+  </data>
+  <data name="storage.sign-in-skipped" xml:space="preserve">
+    <value>Not checked because the service did not answer.</value>
+  </data>
+  <data name="storage.round-trip-ok" xml:space="preserve">
+    <value>Written, read back and deleted.</value>
+  </data>
+  <data name="storage.round-trip-ok.detail" xml:space="preserve">
+    <value>{probeBytes} test object, checksums match, {elapsedMilliseconds}&#160;ms.</value>
+  </data>
+  <data name="storage.round-trip-failed" xml:space="preserve">
+    <value>Writing, reading back or deleting a test object failed.</value>
+  </data>
+  <data name="storage.round-trip-failed.detail" xml:space="preserve">
+    <value>{codeText}</value>
+  </data>
+  <data name="storage.round-trip-failed.fix" xml:space="preserve">
+    <value>Allow the account to write, read and delete files or objects in this location.</value>
+  </data>
+  <data name="storage.round-trip-skipped" xml:space="preserve">
+    <value>Not checked.</value>
+  </data>
+  <data name="storage.free-space-ok" xml:space="preserve">
+    <value>Free space is known.</value>
+  </data>
+  <data name="storage.free-space-ok.detail" xml:space="preserve">
+    <value>{freeBytes} free.</value>
+  </data>
+  <data name="storage.free-space-low" xml:space="preserve">
+    <value>Little free space is left.</value>
+  </data>
+  <data name="storage.free-space-low.detail" xml:space="preserve">
+    <value>{freeBytes} free; the largest backup so far needs {largestBytes}.</value>
+  </data>
+  <data name="storage.free-space-low.fix" xml:space="preserve">
+    <value>Free space or choose a larger location.</value>
+  </data>
+  <data name="storage.clock-ok" xml:space="preserve">
+    <value>The clocks agree.</value>
+  </data>
+  <data name="storage.clock-ok.detail" xml:space="preserve">
+    <value>This machine and the service differ by {skewSeconds} s. Requests fail above {limitMinutes} min.</value>
+  </data>
+  <data name="storage.clock-skewed" xml:space="preserve">
+    <value>The clocks differ too much.</value>
+  </data>
+  <data name="storage.clock-skewed.detail" xml:space="preserve">
+    <value>This machine and the service differ by {skewSeconds} s, more than {limitMinutes} min.</value>
+  </data>
+  <data name="storage.clock-skewed.fix" xml:space="preserve">
+    <value>Synchronize the clock of this machine with a time server.</value>
+  </data>
+  <data name="storage.permissions-ok" xml:space="preserve">
+    <value>No broader rights than needed were found.</value>
+  </data>
+  <data name="storage.permissions-ok.detail" xml:space="preserve">
+    <value>No broader rights than needed were found.</value>
+  </data>
+  <data name="storage.permissions-broad" xml:space="preserve">
+    <value>The access is broader than needed.</value>
+  </data>
+  <data name="storage.protection-off" xml:space="preserve">
+    <value>Backups here are not locked.</value>
+  </data>
+  <data name="storage.protection-off.detail" xml:space="preserve">
+    <value>Backups here are not locked; anyone who can write here can delete them.</value>
+  </data>
+  <data name="storage.protection-not-supported" xml:space="preserve">
+    <value>This kind of storage cannot lock backups.</value>
+  </data>
+  <data name="storage.protection-not-supported.detail" xml:space="preserve">
+    <value>This kind of storage cannot lock backups; protect the location by other means, for example snapshots on the server.</value>
+  </data>
+  <data name="storage.lock-not-enabled" xml:space="preserve">
+    <value>Locking is turned on, but the bucket or container does not support it.</value>
+  </data>
+  <data name="storage.lock-not-enabled.detail" xml:space="preserve">
+    <value>Locking is turned on, but the bucket or container does not support it.</value>
+  </data>
+  <data name="storage.lock-not-enabled.fix" xml:space="preserve">
+    <value>Create the bucket with Object Lock, or enable version-level immutability on the container, or turn locking off.</value>
+  </data>
+  <data name="storage.lock-holds" xml:space="preserve">
+    <value>The lock holds.</value>
+  </data>
+  <data name="storage.lock-holds.detail" xml:space="preserve">
+    <value>A test object locked for {lockSeconds} s could not be deleted.</value>
+  </data>
+  <data name="storage.lock-not-held" xml:space="preserve">
+    <value>The lock does not hold.</value>
+  </data>
+  <data name="storage.lock-not-held.detail" xml:space="preserve">
+    <value>The test object could not be locked, or it could be deleted despite its lock.</value>
+  </data>
+  <data name="storage.lock-not-held.fix" xml:space="preserve">
+    <value>Check the lock settings of the bucket or container and the rights of the key.</value>
+  </data>
+  <data name="storage.large-uploads-ok" xml:space="preserve">
+    <value>Uploads in parts work.</value>
+  </data>
+  <data name="storage.large-uploads-ok.detail" xml:space="preserve">
+    <value>Uploads in parts work; a backup can have up to {maxParts} parts.</value>
+  </data>
+  <data name="storage.large-uploads-fits" xml:space="preserve">
+    <value>Uploads in parts work.</value>
+  </data>
+  <data name="storage.large-uploads-fits.detail" xml:space="preserve">
+    <value>Uploads in parts work. The largest backup so far, {largestBytes}, fits in {parts} parts.</value>
+  </data>
+  <data name="storage.large-uploads-fits.detail.one" xml:space="preserve">
+    <value>Uploads in parts work. The largest backup so far, {largestBytes}, fits in {parts} part.</value>
+  </data>
+  <data name="storage.large-uploads-failed" xml:space="preserve">
+    <value>Uploads in parts failed.</value>
+  </data>
+  <data name="storage.large-uploads-failed.detail" xml:space="preserve">
+    <value>{codeText}</value>
+  </data>
+  <data name="storage.large-uploads-failed.fix" xml:space="preserve">
+    <value>Allow multipart or block uploads for this key.</value>
+  </data>
+  <data name="storage.large-uploads-too-large" xml:space="preserve">
+    <value>The largest backup does not fit.</value>
+  </data>
+  <data name="storage.large-uploads-too-large.detail" xml:space="preserve">
+    <value>The largest backup so far, {largestBytes}, needs more than {maxParts} parts.</value>
+  </data>
+  <data name="storage.large-uploads-too-large.fix" xml:space="preserve">
+    <value>Increase the part size of this target.</value>
+  </data>
+  <data name="storage.host-key-pinned" xml:space="preserve">
+    <value>The host key matches.</value>
+  </data>
+  <data name="storage.host-key-pinned.detail" xml:space="preserve">
+    <value>The server proved that it holds the pinned key {fingerprint}.</value>
+  </data>
+  <data name="storage.checks-skipped" xml:space="preserve">
+    <value>Some checks could not run.</value>
+  </data>
+  <data name="storage.checks-skipped.detail" xml:space="preserve">
+    <value>{codeText}</value>
+  </data>
+  <data name="s3.lock-enabled" xml:space="preserve">
+    <value>Object Lock is enabled on the bucket.</value>
+  </data>
+  <data name="s3.lock-enabled.detail" xml:space="preserve">
+    <value>Object Lock is enabled on the bucket.</value>
+  </data>
+  <data name="s3.permissions-broad" xml:space="preserve">
+    <value>This access key can do more than it needs.</value>
+  </data>
+  <data name="s3.permissions-broad.detail" xml:space="preserve">
+    <value>This key can also {reasonText}. A key with such rights usually may also change the lock settings of the bucket or delete the bucket.</value>
+  </data>
+  <data name="s3.permissions-broad.fix" xml:space="preserve">
+    <value>Use a key limited to reading, writing, listing and deleting objects in this bucket. Show the minimum access policy for the exact rights.</value>
+  </data>
+  <data name="s3.reason-list-buckets" xml:space="preserve">
+    <value>list every bucket of the account</value>
+  </data>
+  <data name="s3.reason-bucket-policy" xml:space="preserve">
+    <value>read the bucket policy</value>
+  </data>
+  <data name="s3.reason-bucket-acl" xml:space="preserve">
+    <value>read the access list of the bucket</value>
+  </data>
+  <data name="azure-blob.immutability-enabled" xml:space="preserve">
+    <value>Version-level immutability is enabled on the container.</value>
+  </data>
+  <data name="azure-blob.immutability-enabled.detail" xml:space="preserve">
+    <value>Version-level immutability is enabled on the container.</value>
+  </data>
+  <data name="azure-blob.permissions-broad" xml:space="preserve">
+    <value>This sign-in can do more than it needs.</value>
+  </data>
+  <data name="azure-blob.permissions-broad.detail" xml:space="preserve">
+    <value>This sign-in can also {reasonText}.</value>
+  </data>
+  <data name="azure-blob.permissions-broad.fix" xml:space="preserve">
+    <value>Use a container SAS or a role limited to this container. Show the minimum access policy for the exact rights.</value>
+  </data>
+  <data name="azure-blob.reason-account-key" xml:space="preserve">
+    <value>control the whole storage account (an account key)</value>
+  </data>
+  <data name="azure-blob.reason-account-sas" xml:space="preserve">
+    <value>reach every container of the account (an account SAS)</value>
+  </data>
+  <data name="azure-blob.reason-sas-extra" xml:space="preserve">
+    <value>do more than read, write, list and delete blobs</value>
+  </data>
+  <data name="azure-blob.reason-list-containers" xml:space="preserve">
+    <value>list every container of the account</value>
+  </data>
+  <data name="sftp.permissions-broad" xml:space="preserve">
+    <value>Other accounts can change the folder.</value>
+  </data>
+  <data name="sftp.permissions-broad.detail" xml:space="preserve">
+    <value>The folder on the server can also be changed by {reasonText}.</value>
+  </data>
+  <data name="sftp.permissions-broad.fix" xml:space="preserve">
+    <value>Make the folder writable only by the SFTP account, for example with chmod 700.</value>
+  </data>
+  <data name="sftp.reason-others-write" xml:space="preserve">
+    <value>every account on the server</value>
+  </data>
+  <data name="sftp.reason-group-write" xml:space="preserve">
+    <value>the members of the folder&apos;s group</value>
+  </data>
+  <data name="filesystem.permissions-broad" xml:space="preserve">
+    <value>Other accounts can write to the folder.</value>
+  </data>
+  <data name="filesystem.permissions-broad.detail" xml:space="preserve">
+    <value>These accounts can also write to the folder: {reasons}.</value>
+  </data>
+  <data name="filesystem.permissions-broad.fix" xml:space="preserve">
+    <value>Remove write access for these accounts; only the account Laganor runs as needs it.</value>
+  </data>
+  <data name="filesystem.policy-windows" xml:space="preserve">
+    <value>Run the command as an administrator on the machine that holds the folder. It keeps full control for SYSTEM and Administrators, gives the Laganor account modify rights and removes inherited rights.</value>
+  </data>
+  <data name="filesystem.policy-posix" xml:space="preserve">
+    <value>Run the commands as root. Only the account Laganor runs as can then read and write the folder.</value>
+  </data>
+  <data name="filesystem.policy-share" xml:space="preserve">
+    <value>On the file server, give the same account Change rights on the share and no other account write rights.</value>
+  </data>
+  <data name="s3.policy-attach" xml:space="preserve">
+    <value>Attach this policy to the user or role of the access key and remove every other policy from it.</value>
+  </data>
+  <data name="s3.policy-lock" xml:space="preserve">
+    <value>The policy allows setting a lock on new backups but not changing the lock settings of the bucket.</value>
+  </data>
+  <data name="s3.policy-no-bypass" xml:space="preserve">
+    <value>It does not include s3:BypassGovernanceRetention, so the key cannot remove a governance lock.</value>
+  </data>
+  <data name="azure-blob.policy-sas" xml:space="preserve">
+    <value>Create a container SAS with exactly these permissions and enter it as the shared access signature. Give it an expiry date you will remember to renew.</value>
+  </data>
+  <data name="azure-blob.policy-role" xml:space="preserve">
+    <value>Assign the role on the container only, not on the storage account or the subscription.</value>
+  </data>
+  <data name="azure-blob.policy-account-key" xml:space="preserve">
+    <value>An account key controls the whole storage account. Use a container SAS instead.</value>
+  </data>
+  <data name="azure-blob.policy-immutability" xml:space="preserve">
+    <value>Setting a lock on new backups needs the permission to set immutability policies (i in a SAS).</value>
+  </data>
+  <data name="sftp.policy-server" xml:space="preserve">
+    <value>Run the first command as root on the SFTP server and add the Match block to sshd_config, then reload sshd. The account can then only use SFTP and only write to its folder.</value>
+  </data>
+  <data name="sftp.unknown-setting" xml:space="preserve">
+    <value>The setting is not known for SFTP targets.</value>
+  </data>
+  <data name="sftp.setting-invalid" xml:space="preserve">
+    <value>The value is not valid.</value>
+  </data>
+  <data name="sftp.host-required" xml:space="preserve">
+    <value>Enter the SFTP server.</value>
+  </data>
+  <data name="sftp.user-name-required" xml:space="preserve">
+    <value>Enter the user name.</value>
+  </data>
+  <data name="sftp.root-required" xml:space="preserve">
+    <value>Enter the folder on the server.</value>
+  </data>
+  <data name="sftp.root-not-absolute" xml:space="preserve">
+    <value>The folder must be an absolute path that starts with a slash.</value>
+  </data>
+  <data name="sftp.host-key-not-pinned" xml:space="preserve">
+    <value>The host key of the server is not confirmed yet.</value>
+  </data>
+  <data name="sftp.host-key-not-pinned.fix" xml:space="preserve">
+    <value>Use Test connection, compare the fingerprint with the one the server administrator gives you and confirm it.</value>
+  </data>
+  <data name="sftp.host-key-invalid" xml:space="preserve">
+    <value>The host key fingerprint is not a SHA256 fingerprint.</value>
+  </data>
+  <data name="sftp.host-key-mismatch" xml:space="preserve">
+    <value>The server presented a different host key than the confirmed one.</value>
+  </data>
+  <data name="sftp.host-key-mismatch.fix" xml:space="preserve">
+    <value>Do not continue until the server administrator confirms that the key was changed on purpose; then confirm the new fingerprint.</value>
+  </data>
+  <data name="sftp.authentication-failed" xml:space="preserve">
+    <value>The SFTP server refused the user name, password or key.</value>
+  </data>
+  <data name="sftp.authentication-failed.fix" xml:space="preserve">
+    <value>Check the user name and enter the password or the private key again.</value>
+  </data>
+  <data name="sftp.private-key-invalid" xml:space="preserve">
+    <value>The private key cannot be read; check its format and passphrase.</value>
+  </data>
+  <data name="sftp.unreachable" xml:space="preserve">
+    <value>The SFTP server cannot be reached.</value>
+  </data>
+  <data name="sftp.unreachable.fix" xml:space="preserve">
+    <value>Check the server name, the port and the firewall.</value>
+  </data>
+  <data name="sftp.root-missing" xml:space="preserve">
+    <value>The folder does not exist on the server.</value>
+  </data>
+  <data name="sftp.root-missing.fix" xml:space="preserve">
+    <value>Create the folder on the server first; the minimum access policy shows the command.</value>
+  </data>
+  <data name="sftp.unsupported-key" xml:space="preserve">
+    <value>The storage key cannot be stored on this server.</value>
+  </data>
+  <data name="sftp.request-failed" xml:space="preserve">
+    <value>The SFTP server refused the request.</value>
+  </data>
+  <data name="s3.unknown-setting" xml:space="preserve">
+    <value>The setting is not known for S3 targets.</value>
+  </data>
+  <data name="s3.setting-invalid" xml:space="preserve">
+    <value>The value is not valid.</value>
+  </data>
+  <data name="s3.bucket-required" xml:space="preserve">
+    <value>Enter the bucket.</value>
+  </data>
+  <data name="s3.region-required" xml:space="preserve">
+    <value>Enter the region.</value>
+  </data>
+  <data name="s3.access-key-id-required" xml:space="preserve">
+    <value>Enter the access key id.</value>
+  </data>
+  <data name="s3.access-key-id-not-allowed" xml:space="preserve">
+    <value>An access key id is not used with this sign-in.</value>
+  </data>
+  <data name="s3.kms-key-id-required" xml:space="preserve">
+    <value>Enter the KMS key id.</value>
+  </data>
+  <data name="s3.kms-key-id-not-allowed" xml:space="preserve">
+    <value>A KMS key id is only used with KMS encryption.</value>
+  </data>
+  <data name="s3.object-lock-days-required" xml:space="preserve">
+    <value>Choose how long backups stay locked.</value>
+  </data>
+  <data name="s3.object-lock-days-not-allowed" xml:space="preserve">
+    <value>A lock duration needs a lock mode.</value>
+  </data>
+  <data name="s3.bucket-not-found" xml:space="preserve">
+    <value>The bucket does not exist.</value>
+  </data>
+  <data name="s3.bucket-not-found.fix" xml:space="preserve">
+    <value>Check the bucket name and the region, or create the bucket.</value>
+  </data>
+  <data name="s3.request-failed" xml:space="preserve">
+    <value>The S3 service refused the request.</value>
+  </data>
+  <data name="s3.invalid-request" xml:space="preserve">
+    <value>The S3 service did not accept the request.</value>
+  </data>
+  <data name="s3.throttled" xml:space="preserve">
+    <value>The S3 service is limiting requests.</value>
+  </data>
+  <data name="s3.credentials-unavailable" xml:space="preserve">
+    <value>No credentials are available for the S3 service.</value>
+  </data>
+  <data name="s3.object-lock-not-enabled" xml:space="preserve">
+    <value>Object Lock is not enabled on the bucket.</value>
+  </data>
+  <data name="s3.object-lock-not-enabled.fix" xml:space="preserve">
+    <value>Object Lock can only be enabled when the bucket is created; create a new bucket with Object Lock or turn locking off.</value>
+  </data>
+  <data name="s3.clock-skew" xml:space="preserve">
+    <value>The clock of this machine differs too much from the S3 service.</value>
+  </data>
+  <data name="s3.clock-skew.fix" xml:space="preserve">
+    <value>Synchronize the clock of this machine with a time server.</value>
+  </data>
+  <data name="s3.too-many-parts" xml:space="preserve">
+    <value>The backup needs more parts than S3 allows.</value>
+  </data>
+  <data name="azure-blob.unknown-setting" xml:space="preserve">
+    <value>The setting is not known for Azure Blob targets.</value>
+  </data>
+  <data name="azure-blob.connection-string-not-allowed" xml:space="preserve">
+    <value>A connection string is not allowed; enter the account and the secret separately.</value>
+  </data>
+  <data name="azure-blob.setting-invalid" xml:space="preserve">
+    <value>The value is not valid.</value>
+  </data>
+  <data name="azure-blob.account-required" xml:space="preserve">
+    <value>Enter the storage account.</value>
+  </data>
+  <data name="azure-blob.account-invalid" xml:space="preserve">
+    <value>A storage account name has 3 to 24 lower-case letters and digits.</value>
+  </data>
+  <data name="azure-blob.endpoint-suffix-invalid" xml:space="preserve">
+    <value>The endpoint suffix is not valid.</value>
+  </data>
+  <data name="azure-blob.service-url-invalid" xml:space="preserve">
+    <value>The service address is not valid.</value>
+  </data>
+  <data name="azure-blob.service-url-has-credentials" xml:space="preserve">
+    <value>The service address must not contain a SAS or other credentials.</value>
+  </data>
+  <data name="azure-blob.insecure-endpoint" xml:space="preserve">
+    <value>The service address does not use HTTPS.</value>
+  </data>
+  <data name="azure-blob.container-required" xml:space="preserve">
+    <value>Enter the container.</value>
+  </data>
+  <data name="azure-blob.container-invalid" xml:space="preserve">
+    <value>A container name has 3 to 63 lower-case letters, digits and hyphens.</value>
+  </data>
+  <data name="azure-blob.prefix-invalid" xml:space="preserve">
+    <value>The folder inside the container is not valid.</value>
+  </data>
+  <data name="azure-blob.authentication-required" xml:space="preserve">
+    <value>Choose how Laganor signs in.</value>
+  </data>
+  <data name="azure-blob.authentication-invalid" xml:space="preserve">
+    <value>The sign-in method is not known.</value>
+  </data>
+  <data name="azure-blob.tenant-required" xml:space="preserve">
+    <value>Enter the tenant id.</value>
+  </data>
+  <data name="azure-blob.tenant-invalid" xml:space="preserve">
+    <value>The tenant id is not valid.</value>
+  </data>
+  <data name="azure-blob.client-id-required" xml:space="preserve">
+    <value>Enter the client id.</value>
+  </data>
+  <data name="azure-blob.client-id-invalid" xml:space="preserve">
+    <value>The client id is not a GUID.</value>
+  </data>
+  <data name="azure-blob.client-id-not-applicable" xml:space="preserve">
+    <value>A tenant or client id is not used with this sign-in.</value>
+  </data>
+  <data name="azure-blob.authority-host-invalid" xml:space="preserve">
+    <value>The authority host is not valid.</value>
+  </data>
+  <data name="azure-blob.access-tier-invalid" xml:space="preserve">
+    <value>The access tier is not known.</value>
+  </data>
+  <data name="azure-blob.block-size-invalid" xml:space="preserve">
+    <value>The block size is out of range.</value>
+  </data>
+  <data name="azure-blob.upload-concurrency-invalid" xml:space="preserve">
+    <value>The number of parallel uploads is out of range.</value>
+  </data>
+  <data name="azure-blob.request-timeout-invalid" xml:space="preserve">
+    <value>The request timeout is out of range.</value>
+  </data>
+  <data name="azure-blob.immutability-invalid" xml:space="preserve">
+    <value>The lock mode is not known.</value>
+  </data>
+  <data name="azure-blob.immutability-days-required" xml:space="preserve">
+    <value>Choose how long backups stay locked.</value>
+  </data>
+  <data name="azure-blob.immutability-days-invalid" xml:space="preserve">
+    <value>The lock duration is out of range or needs a lock mode.</value>
+  </data>
+  <data name="azure-blob.encryption-scope-invalid" xml:space="preserve">
+    <value>The encryption scope is not valid.</value>
+  </data>
+  <data name="azure-blob.container-not-found" xml:space="preserve">
+    <value>The container does not exist.</value>
+  </data>
+  <data name="azure-blob.container-not-found.fix" xml:space="preserve">
+    <value>Check the container name or create the container.</value>
+  </data>
+  <data name="azure-blob.blob-archived" xml:space="preserve">
+    <value>The backup is in the archive tier and must be rehydrated first.</value>
+  </data>
+  <data name="azure-blob.throttled" xml:space="preserve">
+    <value>Azure Storage is limiting requests.</value>
+  </data>
+  <data name="azure-blob.block-list-conflict" xml:space="preserve">
+    <value>Another writer changed the blob at the same time.</value>
+  </data>
+  <data name="azure-blob.name-too-long" xml:space="preserve">
+    <value>The blob name would be too long.</value>
+  </data>
+  <data name="azure-blob.unsupported-key" xml:space="preserve">
+    <value>The storage key cannot be kept reliably in Azure Blob Storage.</value>
+  </data>
+  <data name="azure-blob.immutability-not-enabled" xml:space="preserve">
+    <value>Version-level immutability is not enabled on the container.</value>
+  </data>
+  <data name="azure-blob.immutability-not-enabled.fix" xml:space="preserve">
+    <value>Enable version-level immutability on the container, or turn locking off.</value>
+  </data>
+  <data name="azure-blob.encryption-scope-unavailable" xml:space="preserve">
+    <value>The encryption scope does not exist or cannot be used.</value>
+  </data>
+  <data name="azure-blob.clock-skew" xml:space="preserve">
+    <value>The clock of this machine differs too much from Azure Storage.</value>
+  </data>
+  <data name="azure-blob.clock-skew.fix" xml:space="preserve">
+    <value>Synchronize the clock of this machine with a time server.</value>
+  </data>
+  <data name="azure-blob.request-refused" xml:space="preserve">
+    <value>Azure Storage refused the request.</value>
+  </data>
+  <data name="target-draft.checks-not-run" xml:space="preserve">
+    <value>Run the checks before enabling the storage target.</value>
+  </data>
+  <data name="target-draft.checks-outdated" xml:space="preserve">
+    <value>The definition changed after the last check run; run the checks again.</value>
+  </data>
+  <data name="target-draft.checks-failed" xml:space="preserve">
+    <value>A check failed; fix it before enabling the storage target.</value>
+  </data>
+  <data name="target-draft.checks-unacknowledged" xml:space="preserve">
+    <value>Read and acknowledge the warnings before enabling the storage target.</value>
+  </data>
+  <data name="target-draft.nothing-to-acknowledge" xml:space="preserve">
+    <value>There is no warning to acknowledge in the current check run.</value>
+  </data>
+  <data name="target-draft.host-key-not-supported" xml:space="preserve">
+    <value>This kind of storage has no host key.</value>
+  </data>
+  <data name="target-draft.access-policy-not-supported" xml:space="preserve">
+    <value>This kind of storage has no access policy to show.</value>
+  </data>
+  <data name="storage-lock.filesystem.text" xml:space="preserve">
+    <value>A folder or network share cannot lock backups: anyone who can write to the folder can also delete or overwrite them.</value>
+  </data>
+  <data name="storage-lock.filesystem.alternative" xml:space="preserve">
+    <value>Give only the account Laganor runs as write access (Show the minimum access policy), and keep the folder on a machine or NAS that takes read-only snapshots.</value>
+  </data>
+  <data name="storage-lock.sftp.text" xml:space="preserve">
+    <value>An SFTP server cannot lock files: the account Laganor signs in with can also delete or overwrite them.</value>
+  </data>
+  <data name="storage-lock.sftp.alternative" xml:space="preserve">
+    <value>Limit the account to SFTP and its own folder (Show the minimum access policy), and take read-only snapshots of the folder on the server.</value>
+  </data>
+  <data name="storage-lock.s3.compliance.hint" xml:space="preserve">
+    <value>Nobody can shorten or remove a compliance lock, not even the root account of the bucket owner, until it ends.</value>
+  </data>
+  <data name="storage-lock.s3.governance.hint" xml:space="preserve">
+    <value>Accounts with the s3:BypassGovernanceRetention right can still remove a governance lock; Laganor&apos;s key does not need that right.</value>
+  </data>
+  <data name="storage-lock.azure-blob.locked.hint" xml:space="preserve">
+    <value>A locked policy cannot be shortened or removed until it ends, not even by the account owner.</value>
+  </data>
+  <data name="storage-lock.azure-blob.unlocked.hint" xml:space="preserve">
+    <value>An unlocked policy can still be removed by someone with the right to set immutability policies.</value>
+  </data>
+  <data name="core.nothing-selected" xml:space="preserve">
+    <value>The selection of this source contains no database to back up.</value>
+  </data>
+  <data name="core.nothing-selected.fix" xml:space="preserve">
+    <value>Open the Databases tab of the source and include at least one database.</value>
+  </data>
+  <data name="core.retention-failed" xml:space="preserve">
+    <value>Some expired backups could not be deleted. Retention tries again after the next backup.</value>
+  </data>
+  <data name="source.storage-target-unknown" xml:space="preserve">
+    <value>There is no storage target with this identifier.</value>
+  </data>
+  <data name="source.check-not-acknowledgeable" xml:space="preserve">
+    <value>Only a warning or a check that did not run in the last check run can be acknowledged.</value>
+  </data>
+  <data name="job.outside-window" xml:space="preserve">
+    <value>The job may only start inside the backup window of its source, and the window was closed.</value>
+  </data>
+  <data name="job.kind-unsupported" xml:space="preserve">
+    <value>The database engine of this source cannot take this type of backup.</value>
+  </data>
+  <data name="job.copy-only-unsupported" xml:space="preserve">
+    <value>The database engine of this source has no copy-only backups.</value>
+  </data>
+  <data name="job.copy-only-full-only" xml:space="preserve">
+    <value>Copy-only applies to full backups only.</value>
+  </data>
+  <data name="job.target-unknown" xml:space="preserve">
+    <value>There is no storage target with this id.</value>
+  </data>
+  <data name="job.no-recent-success" xml:space="preserve">
+    <value>The job has not succeeded within its alert threshold.</value>
+  </data>
+  <data name="job.no-job-covers" xml:space="preserve">
+    <value>No enabled job backs up this database.</value>
+  </data>
+  <data name="job.schedule-too-sparse" xml:space="preserve">
+    <value>The jobs that cover this database run less often than the objective allows.</value>
+  </data>
+  <data name="job.no-full-base" xml:space="preserve">
+    <value>Differential and log backups of this database need a full backup job, and none covers it.</value>
+  </data>
+  <data name="job.no-restore-drill" xml:space="preserve">
+    <value>No restore drill has measured how long a restore takes yet.</value>
+  </data>
+  <data name="job.pause-in-past" xml:space="preserve">
+    <value>The pause must end in the future.</value>
+  </data>
+  <data name="job.kind-meaning-full" xml:space="preserve">
+    <value>A complete copy of the database that restores on its own.</value>
+  </data>
+  <data name="job.kind-meaning-differential" xml:space="preserve">
+    <value>The changes since the last full backup that is not copy-only; restoring needs that full backup.</value>
+  </data>
+  <data name="job.kind-meaning-log" xml:space="preserve">
+    <value>The change log since the previous log backup; it allows restoring to any point in time and needs an unbroken chain back to a full backup.</value>
+  </data>
+  <data name="job.scope-all" xml:space="preserve">
+    <value>All databases of this source.</value>
+  </data>
+  <data name="chain.unit-not-found" xml:space="preserve">
+    <value>The catalog has no backups of this database for this source.</value>
+  </data>
+  <data name="core.chain-broken" xml:space="preserve">
+    <value>The backup chain of this database is broken, and the job does not take a full backup first.</value>
+  </data>
+  <data name="core.chain-broken.fix" xml:space="preserve">
+    <value>Run the full backup job of this source, or turn on "Take a full backup first when the chain is broken".</value>
+  </data>
+  <data name="core.chain-no-base" xml:space="preserve">
+    <value>There is no full backup in the catalog to start the chain from.</value>
+  </data>
+  <data name="core.chain-no-base.fix" xml:space="preserve">
+    <value>Take a full backup of this database first.</value>
+  </data>
+  <data name="core.chain-base-failed" xml:space="preserve">
+    <value>The full backup the chain depends on was taken but could not be stored on any target.</value>
+  </data>
+  <data name="core.chain-base-failed.fix" xml:space="preserve">
+    <value>Fix the storage targets and take a new full backup.</value>
+  </data>
+  <data name="core.chain-base-missing" xml:space="preserve">
+    <value>A backup this chain depends on is no longer in the catalog.</value>
+  </data>
+  <data name="core.chain-base-missing-on-target" xml:space="preserve">
+    <value>A backup this chain needs is not stored on this target, so the database cannot be restored to the latest point from it alone.</value>
+  </data>
+  <data name="core.chain-log-gap" xml:space="preserve">
+    <value>The log backups are not continuous: at least one log backup between two kept ones is missing.</value>
+  </data>
+  <data name="core.chain-log-gap.fix" xml:space="preserve">
+    <value>Take a full backup to start a new chain.</value>
+  </data>
+  <data name="core.chain-foreign-backup" xml:space="preserve">
+    <value>A backup was taken outside Laganor, so the next backup would depend on a backup Laganor does not have.</value>
+  </data>
+  <data name="core.chain-foreign-backup.fix" xml:space="preserve">
+    <value>Take a full backup with Laganor. Make other tools take copy-only backups so they do not break the chain.</value>
+  </data>
+  <data name="core.chain-not-eligible" xml:space="preserve">
+    <value>This database cannot be backed up with this type of backup.</value>
+  </data>
+  <data name="core.chain-full-taken" xml:space="preserve">
+    <value>A full backup was taken instead because the chain was broken.</value>
+  </data>
+  <data name="core.no-restore-point" xml:space="preserve">
+    <value>The catalog has no backups from which this database can be restored to that point.</value>
+  </data>
+  <data name="core.chain-invalid" xml:space="preserve">
+    <value>The backups given for the restore do not form a chain that starts with a full backup.</value>
+  </data>
+  <data name="core.stop-after-reached" xml:space="preserve">
+    <value>The run was stopped because it ran longer than the job allows.</value>
+  </data>
+  <data name="core.kind-not-eligible" xml:space="preserve">
+    <value>This database cannot be backed up with this type of backup.</value>
+  </data>
+  <data name="core.backup-kind-not-declared" xml:space="preserve">
+    <value>The database engine does not declare this type of backup.</value>
+  </data>
+  <data name="sqlserver.recovery-model-simple" xml:space="preserve">
+    <value>The database uses the simple recovery model, so log backups are not possible.</value>
+  </data>
+  <data name="sqlserver.recovery-model-simple.fix" xml:space="preserve">
+    <value>Switch the database to the full recovery model and take a full backup, or leave it out of log jobs.</value>
+  </data>
+  <data name="sqlserver.master-full-only" xml:space="preserve">
+    <value>SQL Server only allows full backups of the master database.</value>
+  </data>
+  <data name="sqlserver.recovery-model-changed" xml:space="preserve">
+    <value>The log chain was reset, for example because the recovery model was changed; log backups need a new full backup first.</value>
+  </data>
+  <data name="sqlserver.log-chain-not-started" xml:space="preserve">
+    <value>The database has had no full backup since it uses the full recovery model, so log backups cannot start yet.</value>
+  </data>
+  <data name="sqlserver.eligible-log" xml:space="preserve">
+    <value>Only databases in the full or bulk-logged recovery model</value>
+  </data>
+  <data name="sqlserver.eligible-differential" xml:space="preserve">
+    <value>All databases except master</value>
+  </data>
+  <data name="sqlserver.chain-metadata-unavailable" xml:space="preserve">
+    <value>SQL Server took the backup, but its log sequence numbers could not be read, so it cannot be placed in a chain.</value>
+  </data>
+  <data name="sqlserver.chain-metadata-unavailable.fix" xml:space="preserve">
+    <value>Let the backup login read msdb backup history or the backup header (VIEW SERVER STATE or membership of db_backupoperator in msdb).</value>
+  </data>
+  <data name="overview.no-job-of-kind" xml:space="preserve">
+    <value>No job of this source takes this type of backup.</value>
+  </data>
+  <data name="overview.job-no-recent-success" xml:space="preserve">
+    <value>A job has not succeeded within its alert threshold.</value>
+  </data>
+  <data name="overview.source-paused" xml:space="preserve">
+    <value>Scheduled backups of this source are paused.</value>
+  </data>
+  <data name="restore.blocked" xml:space="preserve">
+    <value>The restore cannot start: a check before the start failed.</value>
+  </data>
+  <data name="restore.acknowledgement-required" xml:space="preserve">
+    <value>The restore needs you to acknowledge every warning before it starts.</value>
+  </data>
+  <data name="restore.replace-needs-administrator" xml:space="preserve">
+    <value>Only administrators can replace an existing database.</value>
+  </data>
+  <data name="restore.target-busy" xml:space="preserve">
+    <value>Another restore into this database is running.</value>
+  </data>
+  <data name="restore.not-possible" xml:space="preserve">
+    <value>No backups make this restore possible.</value>
+  </data>
+  <data name="restore.folder-missing" xml:space="preserve">
+    <value>This folder does not exist on the database server.</value>
+  </data>
+  <data name="restore.folder-required" xml:space="preserve">
+    <value>Enter the folder for the data files.</value>
+  </data>
+  <data name="restore.check-while-restoring" xml:space="preserve">
+    <value>A database left in restoring state cannot be checked.</value>
+  </data>
+  <data name="restore.drill-needs-new-database" xml:space="preserve">
+    <value>A restore drill restores into a new database that is usable, checks it and removes it.</value>
+  </data>
+  <data name="restore.option-unsupported" xml:space="preserve">
+    <value>This database engine does not offer this option.</value>
+  </data>
+  <data name="core.restore-option-not-declared" xml:space="preserve">
+    <value>The database engine does not say whether it offers this option.</value>
+  </data>
+  <data name="core.restore-name-required" xml:space="preserve">
+    <value>Enter a name for the new database.</value>
+  </data>
+  <data name="core.restore-name-invalid" xml:space="preserve">
+    <value>This is not a valid database name: use letters, digits, spaces, _ - . $ # @, without spaces at the start or end.</value>
+  </data>
+  <data name="core.restore-name-exists" xml:space="preserve">
+    <value>A database with this name already exists on the target server.</value>
+  </data>
+  <data name="core.restore-name-exists.fix" xml:space="preserve">
+    <value>Choose another name, or replace the existing database.</value>
+  </data>
+  <data name="core.restore-database-missing" xml:space="preserve">
+    <value>The database to replace does not exist on the target server.</value>
+  </data>
+  <data name="core.restore-no-backups" xml:space="preserve">
+    <value>There is no stored backup of this database.</value>
+  </data>
+  <data name="core.restore-no-log-backups" xml:space="preserve">
+    <value>This database has no log backups, so it can only be restored to the moment of one of its backups.</value>
+  </data>
+  <data name="core.restore-no-log-backups.fix" xml:space="preserve">
+    <value>Add a log backup job for this database on the Jobs tab.</value>
+  </data>
+  <data name="core.restore-point-before-earliest" xml:space="preserve">
+    <value>This time is before the earliest point the stored backups can restore.</value>
+  </data>
+  <data name="core.restore-point-after-latest" xml:space="preserve">
+    <value>This time is after the latest point the stored backups can restore.</value>
+  </data>
+  <data name="core.restore-point-in-gap" xml:space="preserve">
+    <value>The stored backups do not reach this time: a log backup in between is missing.</value>
+  </data>
+  <data name="core.restore-backup-not-restorable" xml:space="preserve">
+    <value>This backup cannot be restored: it is not stored on any storage target, or it needs backups that are missing.</value>
+  </data>
+  <data name="core.restore-target-incomplete" xml:space="preserve">
+    <value>This storage target does not hold every backup this restore needs.</value>
+  </data>
+  <data name="core.restore-base-failed" xml:space="preserve">
+    <value>The newer full backup failed and was not stored.</value>
+  </data>
+  <data name="core.restore-base-missing" xml:space="preserve">
+    <value>The newer full backup is no longer on any storage target.</value>
+  </data>
+  <data name="core.restore-base-not-on-target" xml:space="preserve">
+    <value>The newer full backup is not on the chosen storage target.</value>
+  </data>
+  <data name="core.restore-base-chain-gap" xml:space="preserve">
+    <value>The backups after the newer full backup do not connect to the chosen point.</value>
+  </data>
+  <data name="core.restore-target-unreachable" xml:space="preserve">
+    <value>The target server could not be reached.</value>
+  </data>
+  <data name="core.restore-target-unreachable.fix" xml:space="preserve">
+    <value>Check that the server is running and that the source's connection works (Run checks on the source).</value>
+  </data>
+  <data name="core.restore-permission-missing" xml:space="preserve">
+    <value>The sign-in of the target server is not allowed to restore this database.</value>
+  </data>
+  <data name="core.restore-permission-missing.fix" xml:space="preserve">
+    <value>Give the sign-in the permission to create and restore databases, or restore to another server.</value>
+  </data>
+  <data name="core.restore-check-failed" xml:space="preserve">
+    <value>The consistency check of the restored database found errors.</value>
+  </data>
+  <data name="core.restore-drill-drop-failed" xml:space="preserve">
+    <value>The restored copy of the drill could not be removed.</value>
+  </data>
+  <data name="core.restore-drill-drop-failed.fix" xml:space="preserve">
+    <value>Remove the database on the target server by hand.</value>
+  </data>
+  <data name="core.restore-interrupted" xml:space="preserve">
+    <value>The service stopped while the restore was running.</value>
+  </data>
+  <data name="core.restore-engine-unsupported" xml:space="preserve">
+    <value>This database engine cannot restore from the console.</value>
+  </data>
+  <data name="core.restore-engine-mismatch" xml:space="preserve">
+    <value>The target server runs another database engine.</value>
+  </data>
+  <data name="core.restore-cancelled" xml:space="preserve">
+    <value>The restore was cancelled.</value>
+  </data>
+  <data name="sqlserver.restore-name-reserved" xml:space="preserve">
+    <value>This name belongs to a system database of SQL Server.</value>
+  </data>
+  <data name="sqlserver.restore-name-reserved.fix" xml:space="preserve">
+    <value>Choose another name.</value>
+  </data>
+  <data name="sqlserver.restore-create-permission-missing" xml:space="preserve">
+    <value>The sign-in has no permission to create databases (CREATE ANY DATABASE).</value>
+  </data>
+  <data name="sqlserver.restore-create-permission-missing.fix" xml:space="preserve">
+    <value>Add the sign-in to the dbcreator server role, or restore to a server where it is.</value>
+  </data>
+  <data name="sqlserver.restore-replace-permission-missing" xml:space="preserve">
+    <value>To replace a database the sign-in must be a member of sysadmin or dbcreator, or own the database.</value>
+  </data>
+  <data name="sqlserver.restore-replace-permission-missing.fix" xml:space="preserve">
+    <value>Add the sign-in to the dbcreator server role, or restore as a new database.</value>
+  </data>
+  <data name="auth.password-change-required" xml:space="preserve">
+    <value>Change your password before you continue.</value>
+  </data>
+  <data name="auth.second-factor-enrolment-required" xml:space="preserve">
+    <value>Set up the authenticator app before you continue. The sign-in rules of this server require a second step.</value>
+  </data>
+  <data name="identity.console-sign-in-disabled" xml:space="preserve">
+    <value>This user signs in with API tokens only and has no password.</value>
+  </data>
+  <data name="identity.token-lifetime-too-long" xml:space="preserve">
+    <value>The expiry date is later than the longest token life the sign-in rules allow.</value>
+  </data>
+  <data name="identity.token-expiry-required" xml:space="preserve">
+    <value>The sign-in rules require an expiry date for every API token.</value>
+  </data>
+  <data name="identity.token-owner-invalid" xml:space="preserve">
+    <value>The owner must be an enabled user. Only administrators create tokens for other users.</value>
+  </data>
+  <data name="key.still-needed" xml:space="preserve">
+    <value>Backups made with this key still exist. A key that a backup needs cannot be deleted.</value>
+  </data>
+  <data name="overview.escrow-confirmation-due" xml:space="preserve">
+    <value>The escrow copy of this encryption key is due to be confirmed again.</value>
+  </data>
+</root>

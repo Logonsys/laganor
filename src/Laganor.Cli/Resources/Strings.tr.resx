@@ -1,0 +1,1512 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AuthSession" xml:space="preserve">
+    <value>parolalı oturum</value>
+  </data>
+  <data name="AuthToken" xml:space="preserve">
+    <value>API belirteci</value>
+  </data>
+  <data name="AuthenticatorCodePrompt" xml:space="preserve">
+    <value>Kimlik doğrulayıcı uygulamadaki kod: </value>
+  </data>
+  <data name="Cmd.account.change-password" xml:space="preserve">
+    <value>Parolanızı değiştirir.</value>
+  </data>
+  <data name="Cmd.account.confirm-second-factor" xml:space="preserve">
+    <value>Kimlik doğrulayıcı uygulamayı bir kodla onaylar.</value>
+  </data>
+  <data name="Cmd.account.create-token" xml:space="preserve">
+    <value>API belirteci oluşturur; yalnızca bir kez gösterilir.</value>
+  </data>
+  <data name="Cmd.account.disable-second-factor" xml:space="preserve">
+    <value>Kimlik doğrulayıcı uygulamanızı kaldırır.</value>
+  </data>
+  <data name="Cmd.account.enrol-second-factor" xml:space="preserve">
+    <value>Kimlik doğrulayıcı uygulama eklemeyi başlatır.</value>
+  </data>
+  <data name="Cmd.account.revoke-session" xml:space="preserve">
+    <value>Oturumlarınızdan birini kapatır.</value>
+  </data>
+  <data name="Cmd.account.revoke-token" xml:space="preserve">
+    <value>Bir API belirtecini iptal eder.</value>
+  </data>
+  <data name="Cmd.account.second-factor" xml:space="preserve">
+    <value>Kimlik doğrulayıcınızın durumunu gösterir.</value>
+  </data>
+  <data name="Cmd.account.sessions" xml:space="preserve">
+    <value>Oturumlarınızı listeler.</value>
+  </data>
+  <data name="Cmd.account.set-language" xml:space="preserve">
+    <value>Dilinizi ayarlar.</value>
+  </data>
+  <data name="Cmd.account.show" xml:space="preserve">
+    <value>Hangi kullanıcıyla oturum açtığınızı gösterir.</value>
+  </data>
+  <data name="Cmd.account.tokens" xml:space="preserve">
+    <value>API belirteçlerinizi listeler.</value>
+  </data>
+  <data name="Cmd.administration.roles" xml:space="preserve">
+    <value>Her rolün neler yapabileceğini gösterir.</value>
+  </data>
+  <data name="Cmd.administration.sessions" xml:space="preserve">
+    <value>Etkin tüm oturumları listeler.</value>
+  </data>
+  <data name="Cmd.administration.sign-in-rules-impact" xml:space="preserve">
+    <value>Oturum açma kurallarındaki bir değişikliğin kimi etkileyeceğini gösterir.</value>
+  </data>
+  <data name="Cmd.administration.tokens" xml:space="preserve">
+    <value>Tüm API belirteçlerini listeler.</value>
+  </data>
+  <data name="Cmd.audit.list" xml:space="preserve">
+    <value>Denetim kayıtlarını listeler.</value>
+  </data>
+  <data name="Cmd.audit.verify" xml:space="preserve">
+    <value>Denetim kaydının karma zincirini doğrular.</value>
+  </data>
+  <data name="Cmd.catalog.context" xml:space="preserve">
+    <value>Bir yedeği kimin aldığını, zincirini ve neden saklandığını gösterir.</value>
+  </data>
+  <data name="Cmd.catalog.copy" xml:space="preserve">
+    <value>Bir yedeği başka bir depolama hedefine kopyalar.</value>
+  </data>
+  <data name="Cmd.catalog.delete" xml:space="preserve">
+    <value>Bir yedeği tüm kopyalarıyla siler.</value>
+  </data>
+  <data name="Cmd.catalog.delete-copy" xml:space="preserve">
+    <value>Bir yedeğin bir kopyasını siler.</value>
+  </data>
+  <data name="Cmd.catalog.download" xml:space="preserve">
+    <value>Hazırlanmış bir yedeği indirir.</value>
+  </data>
+  <data name="Cmd.catalog.get" xml:space="preserve">
+    <value>Bir yedeği kopyalarıyla gösterir.</value>
+  </data>
+  <data name="Cmd.catalog.hold" xml:space="preserve">
+    <value>Bir yedeği yasal saklamaya alır; saklama kuralları onu korur.</value>
+  </data>
+  <data name="Cmd.catalog.list" xml:space="preserve">
+    <value>Saklanan yedekleri listeler.</value>
+  </data>
+  <data name="Cmd.catalog.prepare-download" xml:space="preserve">
+    <value>Şifresi çözülmüş bir yedeği indirmeye hazırlar.</value>
+  </data>
+  <data name="Cmd.catalog.rebuild" xml:space="preserve">
+    <value>Bir depolama hedefinin kataloğunu manifestlerinden yeniden oluşturur.</value>
+  </data>
+  <data name="Cmd.catalog.release" xml:space="preserve">
+    <value>Bir yedeğin yasal saklamasını kaldırır.</value>
+  </data>
+  <data name="Cmd.catalog.retention" xml:space="preserve">
+    <value>Bir depolama hedefinde saklama kurallarını hemen uygular.</value>
+  </data>
+  <data name="Cmd.catalog.sweep" xml:space="preserve">
+    <value>Kataloğu bir depolama hedefindekilerle karşılaştırır.</value>
+  </data>
+  <data name="Cmd.catalog.verify-copy" xml:space="preserve">
+    <value>Bir yedeğin bir kopyasını geri okuyarak doğrular.</value>
+  </data>
+  <data name="Cmd.configuration.export" xml:space="preserve">
+    <value>Yapılandırmayı dışa aktarır; hiçbir sır değeri içermez.</value>
+  </data>
+  <data name="Cmd.configuration.import" xml:space="preserve">
+    <value>Bir yapılandırma dışa aktarımını temiz bir kuruluma içe aktarır.</value>
+  </data>
+  <data name="Cmd.engines.list" xml:space="preserve">
+    <value>Veritabanı motorlarını listeler.</value>
+  </data>
+  <data name="Cmd.jobs.create" xml:space="preserve">
+    <value>Bir kaynağa iş ekler.</value>
+  </data>
+  <data name="Cmd.jobs.delete" xml:space="preserve">
+    <value>Bir işi siler.</value>
+  </data>
+  <data name="Cmd.jobs.disable" xml:space="preserve">
+    <value>Bir işi kapatır.</value>
+  </data>
+  <data name="Cmd.jobs.enable" xml:space="preserve">
+    <value>Bir işi açar.</value>
+  </data>
+  <data name="Cmd.jobs.get" xml:space="preserve">
+    <value>Bir işi gösterir.</value>
+  </data>
+  <data name="Cmd.jobs.list" xml:space="preserve">
+    <value>Bir kaynağın işlerini listeler.</value>
+  </data>
+  <data name="Cmd.jobs.run" xml:space="preserve">
+    <value>Bir işi hemen çalıştırır.</value>
+  </data>
+  <data name="Cmd.jobs.update" xml:space="preserve">
+    <value>Bir işi değiştirir.</value>
+  </data>
+  <data name="Cmd.keys.confirm-escrow" xml:space="preserve">
+    <value>Emanet belgesinin güvenle saklandığını onaylar.</value>
+  </data>
+  <data name="Cmd.keys.delete" xml:space="preserve">
+    <value>Hiçbir yedeğin gerek duymadığı, kullanımdan kalkmış bir anahtarı siler.</value>
+  </data>
+  <data name="Cmd.keys.export-escrow" xml:space="preserve">
+    <value>Bir anahtarın emanet belgesini parolayla korunmuş olarak dışa aktarır.</value>
+  </data>
+  <data name="Cmd.keys.import" xml:space="preserve">
+    <value>Bir anahtarı emanet belgesinden içe aktarır.</value>
+  </data>
+  <data name="Cmd.keys.list" xml:space="preserve">
+    <value>Yedek anahtarlarını listeler.</value>
+  </data>
+  <data name="Cmd.keys.reference" xml:space="preserve">
+    <value>Bir başvuru dosyası indirir (şifre çözme rehberi ya da başvuru uygulaması).</value>
+  </data>
+  <data name="Cmd.keys.rotate" xml:space="preserve">
+    <value>Yeni bir etkin anahtar oluşturur.</value>
+  </data>
+  <data name="Cmd.keys.summary" xml:space="preserve">
+    <value>Anahtarların ve emanet belgelerinin durumunu gösterir.</value>
+  </data>
+  <data name="Cmd.network.get" xml:space="preserve">
+    <value>Ağ ayarlarını ve her değerin nereden geldiğini gösterir.</value>
+  </data>
+  <data name="Cmd.network.preview" xml:space="preserve">
+    <value>Ağ ayarlarını kaydetmeden önce denetler.</value>
+  </data>
+  <data name="Cmd.network.update" xml:space="preserve">
+    <value>Ağ ayarlarını kaydeder; yeniden başlatmadan sonra geçerli olur.</value>
+  </data>
+  <data name="Cmd.notifications.create" xml:space="preserve">
+    <value>Bildirim kanalı ekler.</value>
+  </data>
+  <data name="Cmd.notifications.delete" xml:space="preserve">
+    <value>Bir kanalı siler.</value>
+  </data>
+  <data name="Cmd.notifications.deliveries" xml:space="preserve">
+    <value>Gönderilen mesajları listeler.</value>
+  </data>
+  <data name="Cmd.notifications.disable" xml:space="preserve">
+    <value>Bir kanalı kapatır.</value>
+  </data>
+  <data name="Cmd.notifications.enable" xml:space="preserve">
+    <value>Bir kanalı açar.</value>
+  </data>
+  <data name="Cmd.notifications.get" xml:space="preserve">
+    <value>Bir kanalı gösterir.</value>
+  </data>
+  <data name="Cmd.notifications.list" xml:space="preserve">
+    <value>Bildirim kanallarını listeler.</value>
+  </data>
+  <data name="Cmd.notifications.options" xml:space="preserve">
+    <value>Kanal türlerini ve olayları gösterir.</value>
+  </data>
+  <data name="Cmd.notifications.test" xml:space="preserve">
+    <value>Bir kanaldan deneme mesajı gönderir.</value>
+  </data>
+  <data name="Cmd.notifications.update" xml:space="preserve">
+    <value>Bir kanalı değiştirir.</value>
+  </data>
+  <data name="Cmd.operations.cancel" xml:space="preserve">
+    <value>Çalışan bir işlemi iptal eder.</value>
+  </data>
+  <data name="Cmd.operations.events" xml:space="preserve">
+    <value>Bir işlemin olaylarını oldukça izler.</value>
+  </data>
+  <data name="Cmd.operations.get" xml:space="preserve">
+    <value>Bir işlemi gösterir.</value>
+  </data>
+  <data name="Cmd.operations.list" xml:space="preserve">
+    <value>Son işlemleri listeler.</value>
+  </data>
+  <data name="Cmd.overview.show" xml:space="preserve">
+    <value>Kurulumun genel görünümünü gösterir.</value>
+  </data>
+  <data name="Cmd.overview.statistics" xml:space="preserve">
+    <value>Yedek istatistiklerini gösterir.</value>
+  </data>
+  <data name="Cmd.restores.globals" xml:space="preserve">
+    <value>Rolleri ve sunucu genelindeki nesneleri geri yükler.</value>
+  </data>
+  <data name="Cmd.restores.start" xml:space="preserve">
+    <value>Bir yedekten geri yükleme başlatır.</value>
+  </data>
+  <data name="Cmd.runs.get" xml:space="preserve">
+    <value>Bir yedekleme çalıştırmasını gösterir.</value>
+  </data>
+  <data name="Cmd.runs.list" xml:space="preserve">
+    <value>Yedekleme çalıştırmalarını listeler.</value>
+  </data>
+  <data name="Cmd.schedules.preview" xml:space="preserve">
+    <value>Bir zamanlamanın sonraki zamanlarını hesaplar.</value>
+  </data>
+  <data name="Cmd.secret-sources.create" xml:space="preserve">
+    <value>Sır kaynağı ekler.</value>
+  </data>
+  <data name="Cmd.secret-sources.delete" xml:space="preserve">
+    <value>Hiçbir sırrın kullanmadığı bir sır kaynağını siler.</value>
+  </data>
+  <data name="Cmd.secret-sources.get" xml:space="preserve">
+    <value>Bir sır kaynağını gösterir.</value>
+  </data>
+  <data name="Cmd.secret-sources.list" xml:space="preserve">
+    <value>Sır kaynaklarını listeler.</value>
+  </data>
+  <data name="Cmd.secret-sources.options" xml:space="preserve">
+    <value>Sır kaynağı türlerini ve alanlarını gösterir.</value>
+  </data>
+  <data name="Cmd.secret-sources.probe" xml:space="preserve">
+    <value>Kaynağı denetlemek için bir sırrı bir kez okur; değer asla gösterilmez.</value>
+  </data>
+  <data name="Cmd.secret-sources.refresh" xml:space="preserve">
+    <value>Her sırrı kaynağından hemen yeniden okur.</value>
+  </data>
+  <data name="Cmd.secret-sources.secrets" xml:space="preserve">
+    <value>Kaynaklardan okunan sırları ve durumlarını listeler.</value>
+  </data>
+  <data name="Cmd.secret-sources.update" xml:space="preserve">
+    <value>Bir sır kaynağını değiştirir.</value>
+  </data>
+  <data name="Cmd.settings.backup" xml:space="preserve">
+    <value>Yedekleme ayarlarını gösterir.</value>
+  </data>
+  <data name="Cmd.settings.clock" xml:space="preserve">
+    <value>Saat denetimi ayarlarını gösterir.</value>
+  </data>
+  <data name="Cmd.settings.encryption" xml:space="preserve">
+    <value>Şifreleme ayarlarını gösterir.</value>
+  </data>
+  <data name="Cmd.settings.heartbeat" xml:space="preserve">
+    <value>Nabız ayarlarını gösterir.</value>
+  </data>
+  <data name="Cmd.settings.history" xml:space="preserve">
+    <value>Geçmişin ne kadar tutulduğunu gösterir.</value>
+  </data>
+  <data name="Cmd.settings.list" xml:space="preserve">
+    <value>Ayar bölümlerini listeler.</value>
+  </data>
+  <data name="Cmd.settings.retention" xml:space="preserve">
+    <value>Saklama ayarlarını gösterir.</value>
+  </data>
+  <data name="Cmd.settings.schedule" xml:space="preserve">
+    <value>Zamanlama ayarlarını gösterir.</value>
+  </data>
+  <data name="Cmd.settings.security" xml:space="preserve">
+    <value>Güvenlik ayarlarını gösterir.</value>
+  </data>
+  <data name="Cmd.settings.set-backup" xml:space="preserve">
+    <value>Yedekleme ayarlarını değiştirir.</value>
+  </data>
+  <data name="Cmd.settings.set-clock" xml:space="preserve">
+    <value>Saat denetimi ayarlarını değiştirir.</value>
+  </data>
+  <data name="Cmd.settings.set-encryption" xml:space="preserve">
+    <value>Şifreleme ayarlarını değiştirir.</value>
+  </data>
+  <data name="Cmd.settings.set-heartbeat" xml:space="preserve">
+    <value>Nabız ayarlarını değiştirir.</value>
+  </data>
+  <data name="Cmd.settings.set-history" xml:space="preserve">
+    <value>Geçmişin ne kadar tutulacağını değiştirir.</value>
+  </data>
+  <data name="Cmd.settings.set-retention" xml:space="preserve">
+    <value>Saklama ayarlarını değiştirir.</value>
+  </data>
+  <data name="Cmd.settings.set-schedule" xml:space="preserve">
+    <value>Zamanlama ayarlarını değiştirir.</value>
+  </data>
+  <data name="Cmd.settings.set-security" xml:space="preserve">
+    <value>Güvenlik ayarlarını değiştirir.</value>
+  </data>
+  <data name="Cmd.settings.set-sso" xml:space="preserve">
+    <value>Tek oturum açma ayarlarını değiştirir.</value>
+  </data>
+  <data name="Cmd.settings.sso" xml:space="preserve">
+    <value>Tek oturum açma ayarlarını ve kimlik sağlayıcıya kaydedilecek adresleri gösterir.</value>
+  </data>
+  <data name="Cmd.settings.test-sso" xml:space="preserve">
+    <value>Kimlik sağlayıcıya ulaşılabildiğini ve kullanılabilir bir tanım yayımladığını denetler.</value>
+  </data>
+  <data name="Cmd.setup.check-password" xml:space="preserve">
+    <value>İlk yönetici için bir parolayı denetler.</value>
+  </data>
+  <data name="Cmd.setup.check-token" xml:space="preserve">
+    <value>Bir kurulum belirtecini harcamadan denetler.</value>
+  </data>
+  <data name="Cmd.setup.complete" xml:space="preserve">
+    <value>Kurulum belirteciyle ilk yöneticiyi oluşturur.</value>
+  </data>
+  <data name="Cmd.setup.finish" xml:space="preserve">
+    <value>Kurulumu bitirir.</value>
+  </data>
+  <data name="Cmd.setup.progress" xml:space="preserve">
+    <value>Kalan kurulum adımlarını gösterir.</value>
+  </data>
+  <data name="Cmd.setup.request-authenticator" xml:space="preserve">
+    <value>Kurulum sırasında kimlik doğrulayıcı eklenip eklenmeyeceğini seçer.</value>
+  </data>
+  <data name="Cmd.setup.skip-escrow" xml:space="preserve">
+    <value>Kurulumun emanet adımını atlar.</value>
+  </data>
+  <data name="Cmd.setup.status" xml:space="preserve">
+    <value>Sunucunun kurulup kurulmadığını gösterir.</value>
+  </data>
+  <data name="Cmd.source-drafts.acknowledge" xml:space="preserve">
+    <value>Taslak denetimlerindeki bir uyarıyı onaylar.</value>
+  </data>
+  <data name="Cmd.source-drafts.apply-staging-fix" xml:space="preserve">
+    <value>Hazırlık klasörü düzeltmesini sunucuya uygulatır.</value>
+  </data>
+  <data name="Cmd.source-drafts.check" xml:space="preserve">
+    <value>Bir taslağın denetimlerini çalıştırır.</value>
+  </data>
+  <data name="Cmd.source-drafts.create" xml:space="preserve">
+    <value>Yeni bir kaynak ya da kayıtlı bir kaynağı düzenlemek için taslak başlatır.</value>
+  </data>
+  <data name="Cmd.source-drafts.databases" xml:space="preserve">
+    <value>Bir taslağın ulaşabildiği veritabanlarını listeler.</value>
+  </data>
+  <data name="Cmd.source-drafts.delete" xml:space="preserve">
+    <value>Bir taslağı atar.</value>
+  </data>
+  <data name="Cmd.source-drafts.get" xml:space="preserve">
+    <value>Bir taslağı gösterir.</value>
+  </data>
+  <data name="Cmd.source-drafts.save" xml:space="preserve">
+    <value>Bir taslağı kaynak olarak kaydeder.</value>
+  </data>
+  <data name="Cmd.source-drafts.staging" xml:space="preserve">
+    <value>Bir taslağın hazırlık klasörünü gösterir.</value>
+  </data>
+  <data name="Cmd.source-drafts.staging-fix" xml:space="preserve">
+    <value>Paylaşılan hazırlık klasörünün nasıl düzeltileceğini gösterir.</value>
+  </data>
+  <data name="Cmd.source-drafts.staging-script" xml:space="preserve">
+    <value>Hazırlık klasörünü düzelten betiği indirir.</value>
+  </data>
+  <data name="Cmd.source-drafts.test-connection" xml:space="preserve">
+    <value>Bir taslağın bağlantısını sınar.</value>
+  </data>
+  <data name="Cmd.source-drafts.update" xml:space="preserve">
+    <value>Bir taslağı değiştirir.</value>
+  </data>
+  <data name="Cmd.sources.acknowledge" xml:space="preserve">
+    <value>Denetimlerdeki bir uyarıyı onaylar.</value>
+  </data>
+  <data name="Cmd.sources.acknowledgements" xml:space="preserve">
+    <value>Onaylanmış uyarıları listeler.</value>
+  </data>
+  <data name="Cmd.sources.backup" xml:space="preserve">
+    <value>Bir kaynağın yedeğini hemen başlatır.</value>
+  </data>
+  <data name="Cmd.sources.backups" xml:space="preserve">
+    <value>Bir kaynağın yedeklerini listeler.</value>
+  </data>
+  <data name="Cmd.sources.chains" xml:space="preserve">
+    <value>Bir kaynağın yedek zincirlerini listeler.</value>
+  </data>
+  <data name="Cmd.sources.check" xml:space="preserve">
+    <value>Bir kaynağın denetimlerini çalıştırır.</value>
+  </data>
+  <data name="Cmd.sources.checks" xml:space="preserve">
+    <value>Son denetimlerin sonucunu gösterir.</value>
+  </data>
+  <data name="Cmd.sources.clear-window" xml:space="preserve">
+    <value>Bir kaynağın yedekleme penceresini kaldırır.</value>
+  </data>
+  <data name="Cmd.sources.create" xml:space="preserve">
+    <value>Tam bir tanımdan kaynak ekler (konsol bunun yerine taslak kullanır).</value>
+  </data>
+  <data name="Cmd.sources.delete" xml:space="preserve">
+    <value>Bir kaynağı siler; yedekleri katalogda kalır.</value>
+  </data>
+  <data name="Cmd.sources.disable" xml:space="preserve">
+    <value>Bir kaynağı kapatır; zamanlanmış yedekler çalışmaz.</value>
+  </data>
+  <data name="Cmd.sources.disable-direct-write" xml:space="preserve">
+    <value>Doğrudan yazmayı durdur; Laganor bu kaynağın yedeklerini yeniden kendisi alır ve şifreler.</value>
+  </data>
+  <data name="Cmd.sources.drill" xml:space="preserve">
+    <value>Bu kaynak için şimdi bir geri yükleme tatbikatı yap.</value>
+  </data>
+  <data name="Cmd.sources.drill-plan" xml:space="preserve">
+    <value>Bu kaynağın geri yükleme tatbikatı planını göster.</value>
+  </data>
+  <data name="Cmd.sources.drill-report" xml:space="preserve">
+    <value>Bir geri yükleme tatbikatının raporunu göster.</value>
+  </data>
+  <data name="Cmd.sources.drills" xml:space="preserve">
+    <value>Bu kaynağın geri yükleme tatbikatlarını listele.</value>
+  </data>
+  <data name="Cmd.sources.enable" xml:space="preserve">
+    <value>Bir kaynağı açar.</value>
+  </data>
+  <data name="Cmd.sources.enable-direct-write" xml:space="preserve">
+    <value>Veritabanı sunucusunun yedekleri Laganor şifrelemesi olmadan doğrudan bir S3 hedefine yazmasına izin ver (yönetici; --set acceptRisks=true ve kaynak adının yazılması gerekir).</value>
+  </data>
+  <data name="Cmd.sources.evaluate-restore" xml:space="preserve">
+    <value>Bir geri yüklemeyi başlatmadan önce denetler.</value>
+  </data>
+  <data name="Cmd.sources.evaluate-schedule" xml:space="preserve">
+    <value>Bir zamanlama değişikliğini kaydetmeden önce hesaplar.</value>
+  </data>
+  <data name="Cmd.sources.get" xml:space="preserve">
+    <value>Bir kaynağı gösterir.</value>
+  </data>
+  <data name="Cmd.sources.job-options" xml:space="preserve">
+    <value>Bir kaynağın hangi işlere sahip olabileceğini gösterir.</value>
+  </data>
+  <data name="Cmd.sources.list" xml:space="preserve">
+    <value>Kaynakları durumları ve son yedekleriyle listeler.</value>
+  </data>
+  <data name="Cmd.sources.pause" xml:space="preserve">
+    <value>Bir kaynağın zamanlanmış yedeklerini duraklatır.</value>
+  </data>
+  <data name="Cmd.sources.protection" xml:space="preserve">
+    <value>Bir kaynağın ne kadar korunduğunu gösterir.</value>
+  </data>
+  <data name="Cmd.sources.provision-login" xml:space="preserve">
+    <value>Bir kez kullanılan yönetici girişiyle veritabanı sunucusunda yedekleme girişini oluşturur.</value>
+  </data>
+  <data name="Cmd.sources.restore" xml:space="preserve">
+    <value>Bu kaynağa bir geri yükleme başlatır.</value>
+  </data>
+  <data name="Cmd.sources.restore-options" xml:space="preserve">
+    <value>Bu kaynağın geri yüklemesinin neler yapabildiğini gösterir.</value>
+  </data>
+  <data name="Cmd.sources.restore-plan" xml:space="preserve">
+    <value>Bir veritabanının geri yüklenmesi için hangi yedeklerin gerektiğini gösterir.</value>
+  </data>
+  <data name="Cmd.sources.restore-timeline" xml:space="preserve">
+    <value>Bir veritabanının geri yükleme noktalarını gösterir.</value>
+  </data>
+  <data name="Cmd.sources.restores" xml:space="preserve">
+    <value>Bir kaynağın geri yüklemelerini listeler.</value>
+  </data>
+  <data name="Cmd.sources.resume" xml:space="preserve">
+    <value>Bir kaynağın zamanlanmış yedeklerini sürdürür.</value>
+  </data>
+  <data name="Cmd.sources.run" xml:space="preserve">
+    <value>Bir kaynağın bir yedekleme çalıştırmasını gösterir.</value>
+  </data>
+  <data name="Cmd.sources.schedule-plan" xml:space="preserve">
+    <value>Bir kaynağın hesaplanan zamanlamasını gösterir.</value>
+  </data>
+  <data name="Cmd.sources.set-drill-plan" xml:space="preserve">
+    <value>Bu kaynağın geri yükleme tatbikatı planını değiştir.</value>
+  </data>
+  <data name="Cmd.sources.set-objective" xml:space="preserve">
+    <value>Bir kaynağın kurtarma hedeflerini ayarlar.</value>
+  </data>
+  <data name="Cmd.sources.set-window" xml:space="preserve">
+    <value>Bir kaynağın yedekleme penceresini ayarlar.</value>
+  </data>
+  <data name="Cmd.sources.test-connection" xml:space="preserve">
+    <value>Kayıtlı bir kaynağın bağlantısını sınar.</value>
+  </data>
+  <data name="Cmd.sources.test-unsaved" xml:space="preserve">
+    <value>Kaydedilmemiş bir bağlantıyı sınar.</value>
+  </data>
+  <data name="Cmd.sources.units" xml:space="preserve">
+    <value>Bir kaynağın veritabanlarını listeler.</value>
+  </data>
+  <data name="Cmd.sources.update" xml:space="preserve">
+    <value>Bir kaynağı değiştirir.</value>
+  </data>
+  <data name="Cmd.storage-targets.access-policy" xml:space="preserve">
+    <value>Kayıtlı bir depolama hedefi için en dar erişim ilkesini gösterir.</value>
+  </data>
+  <data name="Cmd.storage-targets.acknowledgements" xml:space="preserve">
+    <value>Bir depolama hedefinin onaylanmış uyarılarını listeler.</value>
+  </data>
+  <data name="Cmd.storage-targets.create" xml:space="preserve">
+    <value>Tam bir tanımdan depolama hedefi ekler.</value>
+  </data>
+  <data name="Cmd.storage-targets.delete" xml:space="preserve">
+    <value>Bir depolama hedefini siler; dosyaları depoda kalır.</value>
+  </data>
+  <data name="Cmd.storage-targets.disable" xml:space="preserve">
+    <value>Bir depolama hedefini kapatır.</value>
+  </data>
+  <data name="Cmd.storage-targets.enable" xml:space="preserve">
+    <value>Bir depolama hedefini açar.</value>
+  </data>
+  <data name="Cmd.storage-targets.get" xml:space="preserve">
+    <value>Bir depolama hedefini gösterir.</value>
+  </data>
+  <data name="Cmd.storage-targets.kinds" xml:space="preserve">
+    <value>Depolama hedefi türlerini listeler.</value>
+  </data>
+  <data name="Cmd.storage-targets.list" xml:space="preserve">
+    <value>Depolama hedeflerini listeler.</value>
+  </data>
+  <data name="Cmd.storage-targets.probe" xml:space="preserve">
+    <value>Bir depolama hedefine deneme nesnesi yazar, geri okur ve siler.</value>
+  </data>
+  <data name="Cmd.storage-targets.update" xml:space="preserve">
+    <value>Bir depolama hedefini değiştirir.</value>
+  </data>
+  <data name="Cmd.storage-targets.validate" xml:space="preserve">
+    <value>Kayıtlı bir depolama hedefinin ayarlarını denetler.</value>
+  </data>
+  <data name="Cmd.storage-targets.validate-unsaved" xml:space="preserve">
+    <value>Kaydedilmemiş bir depolama hedefinin ayarlarını denetler.</value>
+  </data>
+  <data name="Cmd.system.clear-heartbeat-address" xml:space="preserve">
+    <value>Nabız adresini kaldırır.</value>
+  </data>
+  <data name="Cmd.system.clock" xml:space="preserve">
+    <value>Saat denetiminin sonucunu gösterir.</value>
+  </data>
+  <data name="Cmd.system.health" xml:space="preserve">
+    <value>Sunucunun sağlıklı olup olmadığını sorar.</value>
+  </data>
+  <data name="Cmd.system.heartbeat" xml:space="preserve">
+    <value>Nabzın durumunu gösterir.</value>
+  </data>
+  <data name="Cmd.system.info" xml:space="preserve">
+    <value>Sunucunun sürümünü ve durumunu gösterir.</value>
+  </data>
+  <data name="Cmd.system.machine" xml:space="preserve">
+    <value>Sunucunun çalıştığı makineyle ilgili bilgileri gösterir.</value>
+  </data>
+  <data name="Cmd.system.metrics" xml:space="preserve">
+    <value>Prometheus ölçümlerini yazdırır.</value>
+  </data>
+  <data name="Cmd.system.recovery" xml:space="preserve">
+    <value>Bir yapılandırma içe aktarımından sonra neyin eksik olduğunu gösterir.</value>
+  </data>
+  <data name="Cmd.system.set-heartbeat-address" xml:space="preserve">
+    <value>Nabzın çağırdığı adresi ayarlar.</value>
+  </data>
+  <data name="Cmd.system.sign-in-options" xml:space="preserve">
+    <value>Konsola nasıl oturum açılabildiğini gösterir.</value>
+  </data>
+  <data name="Cmd.system.support-bundle" xml:space="preserve">
+    <value>Sır içermeyen bir destek paketi oluşturur.</value>
+  </data>
+  <data name="Cmd.system.test-heartbeat" xml:space="preserve">
+    <value>Hemen bir nabız gönderir.</value>
+  </data>
+  <data name="Cmd.system.time-zones" xml:space="preserve">
+    <value>Saat dilimlerini listeler.</value>
+  </data>
+  <data name="Cmd.target-drafts.access-policy" xml:space="preserve">
+    <value>Depo için en dar erişim ilkesini gösterir.</value>
+  </data>
+  <data name="Cmd.target-drafts.acknowledge" xml:space="preserve">
+    <value>Taslak denetimlerindeki uyarıları onaylar.</value>
+  </data>
+  <data name="Cmd.target-drafts.check" xml:space="preserve">
+    <value>Bir taslağın denetimlerini çalıştırır.</value>
+  </data>
+  <data name="Cmd.target-drafts.create" xml:space="preserve">
+    <value>Yeni bir depolama hedefi ya da kayıtlı birini düzenlemek için taslak başlatır.</value>
+  </data>
+  <data name="Cmd.target-drafts.delete" xml:space="preserve">
+    <value>Bir taslağı atar.</value>
+  </data>
+  <data name="Cmd.target-drafts.get" xml:space="preserve">
+    <value>Bir taslağı gösterir.</value>
+  </data>
+  <data name="Cmd.target-drafts.protection" xml:space="preserve">
+    <value>Bir taslağın sunduğu silme korumasını gösterir.</value>
+  </data>
+  <data name="Cmd.target-drafts.save" xml:space="preserve">
+    <value>Bir taslağı depolama hedefi olarak kaydeder.</value>
+  </data>
+  <data name="Cmd.target-drafts.scan-host-key" xml:space="preserve">
+    <value>Bir SFTP sunucusunun SSH ana makine anahtarını okur.</value>
+  </data>
+  <data name="Cmd.target-drafts.test-connection" xml:space="preserve">
+    <value>Bir taslağın bağlantısını sınar.</value>
+  </data>
+  <data name="Cmd.target-drafts.update" xml:space="preserve">
+    <value>Bir taslağı değiştirir.</value>
+  </data>
+  <data name="Cmd.users.check-password" xml:space="preserve">
+    <value>Aday bir parolayı parola kurallarına göre denetler.</value>
+  </data>
+  <data name="Cmd.users.create" xml:space="preserve">
+    <value>Kullanıcı ekler.</value>
+  </data>
+  <data name="Cmd.users.delete" xml:space="preserve">
+    <value>Bir kullanıcıyı siler.</value>
+  </data>
+  <data name="Cmd.users.disable" xml:space="preserve">
+    <value>Bir kullanıcının oturum açmasını engeller.</value>
+  </data>
+  <data name="Cmd.users.enable" xml:space="preserve">
+    <value>Bir kullanıcının oturum açmasına izin verir.</value>
+  </data>
+  <data name="Cmd.users.end-sessions" xml:space="preserve">
+    <value>Bir kullanıcının tüm oturumlarını kapatır.</value>
+  </data>
+  <data name="Cmd.users.get" xml:space="preserve">
+    <value>Bir kullanıcıyı gösterir.</value>
+  </data>
+  <data name="Cmd.users.list" xml:space="preserve">
+    <value>Kullanıcıları listeler.</value>
+  </data>
+  <data name="Cmd.users.reset-password" xml:space="preserve">
+    <value>Bir kullanıcı için yeni parola belirler.</value>
+  </data>
+  <data name="Cmd.users.reset-second-factor" xml:space="preserve">
+    <value>Bir kullanıcının kimlik doğrulayıcısını kaldırır.</value>
+  </data>
+  <data name="Cmd.users.sessions" xml:space="preserve">
+    <value>Bir kullanıcının oturumlarını listeler.</value>
+  </data>
+  <data name="Cmd.users.set-role" xml:space="preserve">
+    <value>Bir kullanıcının rolünü değiştirir.</value>
+  </data>
+  <data name="Cmd.users.tokens" xml:space="preserve">
+    <value>Bir kullanıcının API belirteçlerini listeler.</value>
+  </data>
+  <data name="Cmd.users.unlock" xml:space="preserve">
+    <value>Başarısız girişlerden sonra kilitlenen bir kullanıcının kilidini açar.</value>
+  </data>
+  <data name="Cmd.users.update" xml:space="preserve">
+    <value>Bir kullanıcıyı değiştirir.</value>
+  </data>
+  <data name="ColumnProfile" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="ColumnRole" xml:space="preserve">
+    <value>Rol</value>
+  </data>
+  <data name="ColumnServer" xml:space="preserve">
+    <value>Sunucu</value>
+  </data>
+  <data name="ColumnSignIn" xml:space="preserve">
+    <value>Oturum</value>
+  </data>
+  <data name="ColumnUser" xml:space="preserve">
+    <value>Kullanıcı</value>
+  </data>
+  <data name="CommandHelpBody" xml:space="preserve">
+    <value>Gövde alanları: {0}
+Gövdeyi --body &lt;dosya&gt; ya da --body - (standart girişten JSON) ile verin, tek alanları --set &lt;alan&gt;=&lt;değer&gt; ile değiştirin (iç içe alanlar noktayla). Sır alanları yalnızca --secret &lt;alan&gt; (sorulur) ya da --secret &lt;alan&gt;=&lt;dosya&gt; ile alınır.</value>
+  </data>
+  <data name="CommandHelpBodySecret" xml:space="preserve">
+    <value>sır</value>
+  </data>
+  <data name="CommandHelpCommon" xml:space="preserve">
+    <value>Ortak seçenekler:
+  --profile &lt;ad&gt;        bu profili kullan
+  --json                yanıtı JSON olarak yazdır
+  --wait                uzun bir işlemde bitene kadar bekle; çıkış kodu sonucu bildirir
+  --if-match &lt;sürüm&gt;    yalnızca nesne hâlâ bu sürümdeyse (ETag) değiştir; verilmezse güncel sürüm kullanılır
+  --output-file &lt;dosya&gt; sunucunun gönderdiği dosyayı buraya yaz (--force var olan dosyanın üzerine yazar)</value>
+  </data>
+  <data name="CommandHelpOptions" xml:space="preserve">
+    <value>Seçenekler:</value>
+  </data>
+  <data name="CommandHelpSession" xml:space="preserve">
+    <value>Sunucu buna yalnızca parolalı oturumda izin verir: 'laganor login --user &lt;ad&gt;' ile oturum açın.</value>
+  </data>
+  <data name="CommandHelpUsage" xml:space="preserve">
+    <value>laganor {0}: {1}
+
+Kullanım:
+  {2} [seçenekler]
+
+API: {3} {4}</value>
+  </data>
+  <data name="DecryptDecompressed" xml:space="preserve">
+    <value>{0:N0} bayt çözülüp açılarak {1} dosyasına yazıldı.</value>
+  </data>
+  <data name="DecryptHelp" xml:space="preserve">
+    <value>laganor decrypt: şifreli bir yedeğin şifresini sunucu, kasa ya da katalog olmadan çözer.
+
+Kullanım:
+  laganor decrypt --in &lt;dosya.enc&gt; --out &lt;dosya&gt; --escrow &lt;escrow.json&gt; [--passphrase-file &lt;dosya&gt;] [--force]
+  laganor decrypt --in &lt;dosya.enc&gt; --out &lt;dosya&gt; --key-hex-file &lt;dosya&gt; [--force]
+
+Seçenekler:
+  --in &lt;dosya&gt;               Şifreli yedek (.enc).
+  --out &lt;dosya&gt;              Çözülen yedeğin yazılacağı yer. Veri önce yanındaki geçici bir dosyaya
+                             yazılır; dosyanın tamamı doğrulandıktan sonra asıl adına taşınır.
+  --escrow &lt;dosya&gt;           Laganor'dan dışa aktarılmış anahtar emanet (escrow) belgesi. Parola
+                             konsolda, ekranda gösterilmeden sorulur.
+  --passphrase-file &lt;dosya&gt;  Emanet parolasını bunun yerine bu dosyadan okur (otomasyon için).
+                             Dosyanın tamamı paroladır; sondaki tek satır sonu yok sayılır.
+  --key-hex-file &lt;dosya&gt;     32 baytlık ana anahtarı 64 onaltılık rakam olarak içeren dosya.
+  --force                    Çıktı dosyası zaten varsa üzerine yazar.
+
+Anahtarlar ve parolalar hiçbir zaman komut satırı değeri olarak kabul edilmez, çünkü komut satırları
+kabuk geçmişinde ve işlem listelerinde görünür. Bunları yalnızca sizin okuyabildiğiniz dosyalara koyun
+ya da parolayı sorulduğunda yazın.</value>
+  </data>
+  <data name="DecryptSucceeded" xml:space="preserve">
+    <value>{0:N0} bayt çözülerek {1} dosyasına yazıldı.</value>
+  </data>
+  <data name="ErrorArguments" xml:space="preserve">
+    <value>Bu komut şu argümanları alır: {0}.</value>
+  </data>
+  <data name="ErrorBadPassphrase" xml:space="preserve">
+    <value>Emanet parolası yanlış ya da emanet belgesi değiştirilmiş.</value>
+  </data>
+  <data name="ErrorBodyJson" xml:space="preserve">
+    <value>{0} gövdesi geçerli JSON değil: {1}</value>
+  </data>
+  <data name="ErrorCaFile" xml:space="preserve">
+    <value>CA dosyası {0} PEM sertifikası içermiyor.</value>
+  </data>
+  <data name="ErrorCorrupted" xml:space="preserve">
+    <value>Dosya doğrulamadan geçmedi: bozulmuş ya da değiştirilmiş. Çıktı yazılmadı.</value>
+  </data>
+  <data name="ErrorCredentialUnreadable" xml:space="preserve">
+    <value>{0} profilinin saklanan oturum bilgisi okunamıyor: {1} Yeniden oturum açın.</value>
+  </data>
+  <data name="ErrorDecompressFailed" xml:space="preserve">
+    <value>Yedeğin şifresi çözüldü, ama zstd sıkıştırması açılamadı; dosya bozuk.</value>
+  </data>
+  <data name="ErrorDuplicateOption" xml:space="preserve">
+    <value>{0} birden fazla kez verildi.</value>
+  </data>
+  <data name="ErrorGroupAction" xml:space="preserve">
+    <value>'laganor {0}' için bir eylem belirtin.</value>
+  </data>
+  <data name="ErrorInterrupted" xml:space="preserve">
+    <value>İşlem kesildi. Çıktı yazılmadı.</value>
+  </data>
+  <data name="ErrorInvalidEscrow" xml:space="preserve">
+    <value>Emanet belgesi bozuk, desteklenmeyen bir sürümde ya da belirttiği anahtarla uyuşmuyor.</value>
+  </data>
+  <data name="ErrorInvalidKeyFile" xml:space="preserve">
+    <value>Anahtar dosyası tam olarak 64 onaltılık rakam (32 baytlık tek bir anahtar) içermeli, başka bir şey içermemelidir.</value>
+  </data>
+  <data name="ErrorIo" xml:space="preserve">
+    <value>Dosya okunamadı ya da yazılamadı: {0}</value>
+  </data>
+  <data name="ErrorKeySource" xml:space="preserve">
+    <value>--escrow ve --key-hex-file seçeneklerinden tam olarak birini verin.</value>
+  </data>
+  <data name="ErrorMissingOption" xml:space="preserve">
+    <value>{0} zorunludur.</value>
+  </data>
+  <data name="ErrorMissingValue" xml:space="preserve">
+    <value>{0} için bir değer gerekli.</value>
+  </data>
+  <data name="ErrorNoServer" xml:space="preserve">
+    <value>Bilinen bir sunucu yok. 'laganor login --server &lt;adres&gt;' çalıştırın ya da LAGANOR_SERVER ayarlayın.</value>
+  </data>
+  <data name="ErrorNoSession" xml:space="preserve">
+    <value>Sunucu bir oturum başlatmadı.</value>
+  </data>
+  <data name="ErrorNotSignedIn" xml:space="preserve">
+    <value>{0} profiliyle oturum açılmamış. 'laganor login' çalıştırın.</value>
+  </data>
+  <data name="ErrorOutputExists" xml:space="preserve">
+    <value>Çıktı dosyası {0} zaten var. Üzerine yazmak için --force kullanın.</value>
+  </data>
+  <data name="ErrorOutputFileRequired" xml:space="preserve">
+    <value>Sunucu bir dosyayla yanıt verdi. Nereye yazılacağını {0} &lt;dosya&gt; ile belirtin.</value>
+  </data>
+  <data name="ErrorPassphraseFile" xml:space="preserve">
+    <value>Parola dosyası geçerli bir UTF-8 metni değil ya da çok büyük.</value>
+  </data>
+  <data name="ErrorPassphraseFileWithoutEscrow" xml:space="preserve">
+    <value>--passphrase-file yalnızca --escrow ile birlikte kullanılabilir.</value>
+  </data>
+  <data name="ErrorProfileName" xml:space="preserve">
+    <value>Profil adı yalnızca a-z, 0-9 ve '-' içerebilir ve en çok 40 karakter olabilir.</value>
+  </data>
+  <data name="ErrorProfilesFile" xml:space="preserve">
+    <value>Profil dosyası {0} okunamıyor. Silip yeniden oturum açın.</value>
+  </data>
+  <data name="ErrorSameInputOutput" xml:space="preserve">
+    <value>--in ve --out farklı dosyaları göstermelidir.</value>
+  </data>
+  <data name="ErrorSecretArgument" xml:space="preserve">
+    <value>{0} kabul edilmez. Anahtarlar ve parolalar kabuk geçmişinde ve işlem listelerinde görüneceği için hiçbir zaman komut satırından alınmaz. --key-hex-file ya da --passphrase-file kullanın veya parolayı sorulduğunda yazın.</value>
+  </data>
+  <data name="ErrorServer" xml:space="preserve">
+    <value>{0}
+kod: {1}</value>
+  </data>
+  <data name="ErrorServerAddress" xml:space="preserve">
+    <value>'{0}' bir sunucu adresi değil. Örneğin https://laganor.example.com:8443 kullanın.</value>
+  </data>
+  <data name="ErrorServerInsecure" xml:space="preserve">
+    <value>Şifresiz http yalnızca bu makinedeki bir adres için kabul edilir; {0} için https kullanın.</value>
+  </data>
+  <data name="ErrorServerUnreachable" xml:space="preserve">
+    <value>{0} sunucusuna ulaşılamıyor ({1}). Adresi, ağ yolunu ve hizmetin çalıştığını denetleyin.</value>
+  </data>
+  <data name="ErrorSetSecret" xml:space="preserve">
+    <value>{0} alanı bir sır tutar ve komut satırında kabul edilmez. Sorulması için --secret {0}, dosyadan okunması için --secret {0}=&lt;dosya&gt; kullanın.</value>
+  </data>
+  <data name="ErrorSetSyntax" xml:space="preserve">
+    <value>{0} &lt;alan&gt;=&lt;değer&gt; biçimini kullanın; örneğin --set name=Warehouse ya da --set connection.port=5432.</value>
+  </data>
+  <data name="ErrorStagingInvalid" xml:space="preserve">
+    <value>Sunucu izin verilmeyen bir adım gönderdi ({0}); hiçbir şey değiştirilmedi.</value>
+  </data>
+  <data name="ErrorStagingNothing" xml:space="preserve">
+    <value>Bu makinede uygulanacak bir şey yok. {0}</value>
+  </data>
+  <data name="ErrorStagingOtherMachine" xml:space="preserve">
+    <value>Bu komut Laganor sunucusunun makinesinde ({0}) çalışmalı; bu makine {1}.</value>
+  </data>
+  <data name="ErrorTokenEmpty" xml:space="preserve">
+    <value>API belirteci girilmedi.</value>
+  </data>
+  <data name="ErrorTruncated" xml:space="preserve">
+    <value>Dosya eksik (yarıda kesilmiş). Çıktı yazılmadı.</value>
+  </data>
+  <data name="ErrorUnexpected" xml:space="preserve">
+    <value>Beklenmeyen hata ({0}). Çıktı yazılmadı.</value>
+  </data>
+  <data name="ErrorUnexpectedArgument" xml:space="preserve">
+    <value>{0}. konumda beklenmeyen bağımsız değişken. Değerler yalnızca --in gibi bir seçenekten sonra kabul edilir.</value>
+  </data>
+  <data name="ErrorUnknownAction" xml:space="preserve">
+    <value>'{0}', 'laganor {1}' için bir eylem değil.</value>
+  </data>
+  <data name="ErrorUnknownCommand" xml:space="preserve">
+    <value>Bilinmeyen komut. Komutların listesi için 'laganor --help' çalıştırın.</value>
+  </data>
+  <data name="ErrorUnknownLanguage" xml:space="preserve">
+    <value>Desteklenmeyen dil. en ya da tr kullanın.</value>
+  </data>
+  <data name="ErrorUnknownOption" xml:space="preserve">
+    <value>Bilinmeyen seçenek: {0}.</value>
+  </data>
+  <data name="ErrorUnsupportedFormat" xml:space="preserve">
+    <value>Dosya bir Laganor şifreli yedeği değil ya da laganor'un bu sürümünün desteklemediği bir biçimde.</value>
+  </data>
+  <data name="ErrorUserSignsInWithSso" xml:space="preserve">
+    <value>Bu kullanıcı tek oturum açmayla giriyor; sıfırlanacak bir Laganor parolası yok.</value>
+  </data>
+  <data name="ErrorWrongKey" xml:space="preserve">
+    <value>Anahtar bu dosyaya ait değil.</value>
+  </data>
+  <data name="ErrorWrongKeyIds" xml:space="preserve">
+    <value>Verilen anahtar ({0}), bu dosyanın şifrelendiği anahtar ({1}) değil.</value>
+  </data>
+  <data name="ExitCodes" xml:space="preserve">
+    <value>Çıkış kodları:
+  0    başarılı
+  1    beklenmeyen hata
+  2    kullanım hatası
+  3    yanlış anahtar: anahtar bu dosyaya ait değil
+  5    bozuk: dosya doğrulamadan geçmedi
+  6    eksik: dosya yarıda kesilmiş
+  7    bilinmeyen ya da desteklenmeyen biçim
+  8    yanlış emanet parolası ya da değiştirilmiş emanet belgesi
+  9    geçersiz anahtar malzemesi: bozuk emanet belgesi, anahtar dosyası ya da CA dosyası
+  10   bir dosya okunamadı ya da yazılamadı
+  11   çıktı dosyası zaten var (--force kullanın)
+  12   veri dizini, veritabanı ya da gizli bilgi kasası kullanılamıyor
+  13   kurulum zaten tamamlandı
+  14   bu adda kullanıcı yok
+  15   yeni parola kabul edilmedi
+  16   bu kimlikte depolama hedefi yok
+  17   depolama hedefi kullanılamıyor
+  18   katalog yeniden oluşturuldu, ancak bazı nesneler okunamadı
+  19   işlem hatalarla tamamlandı
+  20   işlem başarısız oldu
+  21   işlem iptal edildi
+  22   oturum açılmamış ya da oturum artık geçerli değil
+  23   bu kullanıcıya ya da bu tür oturuma izin verilmiyor
+  24   bulunamadı
+  25   çakışma: nesne değişmiş, kullanımda ya da sürüm gerekiyor
+  26   sunucuya ulaşılamıyor
+  27   istek geçersiz olarak reddedildi
+  28   sunucuda hata oluştu
+  29   çok fazla istek; daha sonra yeniden deneyin
+  130  işlem kesildi</value>
+  </data>
+  <data name="FactAlgorithm" xml:space="preserve">
+    <value>Algoritma:        AES-256-GCM ve HKDF-SHA256 (takım {0})</value>
+  </data>
+  <data name="FactChunkSize" xml:space="preserve">
+    <value>Parça boyutu:     {0:N0} bayt</value>
+  </data>
+  <data name="FactFormatVersion" xml:space="preserve">
+    <value>Biçim sürümü:     {0}</value>
+  </data>
+  <data name="FactKeyId" xml:space="preserve">
+    <value>Anahtar kimliği:  {0}</value>
+  </data>
+  <data name="FileWritten" xml:space="preserve">
+    <value>{0} yazıldı ({1} bayt).</value>
+  </data>
+  <data name="Group.account" xml:space="preserve">
+    <value>kendi hesabınız: parola, kimlik doğrulayıcı, oturumlar ve API belirteçleri</value>
+  </data>
+  <data name="Group.administration" xml:space="preserve">
+    <value>roller, tüm oturumlar ve belirteçler, oturum açma kuralları</value>
+  </data>
+  <data name="Group.audit" xml:space="preserve">
+    <value>denetim kaydı ve karma zincirinin denetimi</value>
+  </data>
+  <data name="Group.catalog" xml:space="preserve">
+    <value>saklanan yedekler, kopyaları, yasal saklamalar, indirmeler ve katalog bakımı</value>
+  </data>
+  <data name="Group.configuration" xml:space="preserve">
+    <value>yapılandırmanın dışa ve içe aktarılması</value>
+  </data>
+  <data name="Group.engines" xml:space="preserve">
+    <value>bu sunucunun desteklediği veritabanı motorları</value>
+  </data>
+  <data name="Group.jobs" xml:space="preserve">
+    <value>bir kaynağın zamanlanmış yedekleme işleri</value>
+  </data>
+  <data name="Group.keys" xml:space="preserve">
+    <value>yedek şifreleme anahtarları ve emanet belgeleri</value>
+  </data>
+  <data name="Group.network" xml:space="preserve">
+    <value>sunucunun ağ ayarları</value>
+  </data>
+  <data name="Group.notifications" xml:space="preserve">
+    <value>bildirim kanalları ve gönderim kaydı</value>
+  </data>
+  <data name="Group.operations" xml:space="preserve">
+    <value>uzun süren görevler: yedeklemeler, geri yüklemeler, denetimler, indirmeler</value>
+  </data>
+  <data name="Group.overview" xml:space="preserve">
+    <value>tüm kurulumun durumu</value>
+  </data>
+  <data name="Group.restores" xml:space="preserve">
+    <value>bir yedekten başlatılan geri yüklemeler</value>
+  </data>
+  <data name="Group.runs" xml:space="preserve">
+    <value>yedekleme çalıştırmalarının geçmişi</value>
+  </data>
+  <data name="Group.schedules" xml:space="preserve">
+    <value>zamanlamaları kaydetmeden önce hesaplama</value>
+  </data>
+  <data name="Group.secret-sources" xml:space="preserve">
+    <value>dış sır kaynakları ve onlardan okunan sırlar</value>
+  </data>
+  <data name="Group.settings" xml:space="preserve">
+    <value>saklı ayarlar: zamanlama, saklama, yedekleme, şifreleme, geçmiş, güvenlik, saat, nabız</value>
+  </data>
+  <data name="Group.setup" xml:space="preserve">
+    <value>yeni bir sunucunun ilk kurulumu</value>
+  </data>
+  <data name="Group.source-drafts" xml:space="preserve">
+    <value>bir kaynağı adım adım eklemek ya da düzenlemek için kullanılan taslaklar</value>
+  </data>
+  <data name="Group.sources" xml:space="preserve">
+    <value>Laganor'un yedeklediği veritabanı sunucuları: tanım, denetimler, yedekler, zamanlama ve geri yükleme</value>
+  </data>
+  <data name="Group.storage-targets" xml:space="preserve">
+    <value>yedeklerin saklandığı yerler: klasörler, S3, Azure, SFTP</value>
+  </data>
+  <data name="Group.system" xml:space="preserve">
+    <value>sunucu bilgisi, sağlık, ölçümler, saat, nabız ve destek paketi</value>
+  </data>
+  <data name="Group.target-drafts" xml:space="preserve">
+    <value>bir depolama hedefini adım adım eklemek ya da düzenlemek için kullanılan taslaklar</value>
+  </data>
+  <data name="Group.users" xml:space="preserve">
+    <value>kullanıcılar, roller, başkalarının oturumları ve belirteçleri (yöneticiler)</value>
+  </data>
+  <data name="GroupHelpHeader" xml:space="preserve">
+    <value>laganor {0}: {1}
+
+Bir eylemin argümanları ve seçenekleri için 'laganor {0} &lt;eylem&gt; --help' çalıştırın.
+
+Eylemler:</value>
+  </data>
+  <data name="HelpHint" xml:space="preserve">
+    <value>Kullanım için 'laganor {0} --help' çalıştırın.</value>
+  </data>
+  <data name="InspectHelp" xml:space="preserve">
+    <value>laganor inspect: şifreli bir yedeğin başlığını, şifresini çözmeden gösterir.
+
+Kullanım:
+  laganor inspect --in &lt;dosya.enc&gt;
+
+Seçenekler:
+  --in &lt;dosya&gt;   Şifreli yedek (.enc).
+
+Başlıkta biçim sürümü, dosyanın şifrelendiği anahtarın kimliği ve parça boyutu yer alır. Anahtar
+gerekmez.</value>
+  </data>
+  <data name="LocalHelp" xml:space="preserve">
+    <value>laganor local: sunucu olmadan bu makinedeki veri klasörü üzerinde çalışan komutlar (kurtarma). Hizmet hesabıyla ya da yönetici olarak çalıştırın.
+
+Kullanım:
+  laganor local prepare-service [--account &lt;ad&gt;]
+  laganor local setup-token [--regenerate]
+  laganor local reset-password --user &lt;ad&gt;
+  laganor local reset-second-factor --user &lt;ad&gt;
+  laganor local network (show | reset)
+  laganor local catalog rebuild --target &lt;kimlik&gt;
+  laganor local staging apply --draft &lt;kimlik&gt; [--yes]
+  laganor local sso disable
+
+Bir komutun seçenekleri için 'laganor local &lt;komut&gt; --help' çalıştırın.</value>
+  </data>
+  <data name="LoginHelp" xml:space="preserve">
+    <value>laganor login: bir Laganor sunucusunda oturum açar ve onu profil olarak hatırlar.
+
+Kullanım:
+  laganor login --server &lt;adres&gt; [--profile &lt;ad&gt;] [--ca-file &lt;pem&gt;] [--token-file &lt;dosya&gt;]
+  laganor login --server &lt;adres&gt; --user &lt;ad&gt; [--recovery-code] [--profile &lt;ad&gt;] [--ca-file &lt;pem&gt;]
+
+API belirteci ile (betikler ve günlük iş için) belirteç sorulur ya da --token-file dosyasından okunur. --user ile parolanızla (ve kimlik doğrulayıcı koduyla) oturum açarsınız; sunucunun yalnızca bir kişiye izin verdiği birkaç komut parolalı oturum ister: emanet dışa aktarma, ağ ayarlarını değiştirme, kimlik doğrulayıcı, parolanız ve API belirteci oluşturma.
+
+Seçenekler:
+  --server &lt;adres&gt;     sunucunun https adresi; şifresiz http yalnızca bu makinede
+  --profile &lt;ad&gt;       profilin adı (varsayılan: 'default' ya da LAGANOR_PROFILE)
+  --ca-file &lt;pem&gt;      sunucu için bu sertifika yetkilisine ya da kendinden imzalı sertifikaya güven
+  --token-file &lt;dosya&gt; API belirtecini bu dosyadan oku
+  --user &lt;ad&gt;          bu kullanıcı adı ve parolayla oturum aç
+  --recovery-code      kimlik doğrulayıcı kodu yerine kurtarma kodu sor
+
+Belirteç ya da oturum yalnızca sizin hesabınız için saklanır: Windows'ta DPAPI ile korunur, diğer sistemlerde yalnızca sizin okuyabildiğiniz bir dosyada (0600), ayarlıysa LAGANOR_CLI_HOME altında. Betikler bunun yerine LAGANOR_SERVER ile birlikte LAGANOR_TOKEN_FILE ya da LAGANOR_TOKEN ayarlayabilir.</value>
+  </data>
+  <data name="LogoutHelp" xml:space="preserve">
+    <value>laganor logout: parolalı oturumu kapatır ve profili bu bilgisayardan kaldırır.
+
+Kullanım:
+  laganor logout [--profile &lt;ad&gt;]</value>
+  </data>
+  <data name="OperationFinished" xml:space="preserve">
+    <value>{0} işlemi: {1}.</value>
+  </data>
+  <data name="OperationFinishedWithReason" xml:space="preserve">
+    <value>{0} işlemi: {1}: {2}</value>
+  </data>
+  <data name="OperationWaiting" xml:space="preserve">
+    <value>{0} işlemi bekleniyor; Ctrl+C işlemi değil, beklemeyi durdurur.</value>
+  </data>
+  <data name="PageLine" xml:space="preserve">
+    <value>{1} kayıttan {0} tanesi, {2}. kayıttan başlayarak gösterildi. Devamı için --offset ve --limit kullanın.</value>
+  </data>
+  <data name="Param.action" xml:space="preserve">
+    <value>yalnızca eylemi bununla başlayan kayıtlar, örneğin backup.</value>
+  </data>
+  <data name="Param.actor" xml:space="preserve">
+    <value>yalnızca bu kullanıcının kayıtları</value>
+  </data>
+  <data name="Param.backupKind" xml:space="preserve">
+    <value>yalnızca bu yedek türü: full, differential ya da log</value>
+  </data>
+  <data name="Param.channelId" xml:space="preserve">
+    <value>yalnızca bu kanalın gönderimleri</value>
+  </data>
+  <data name="Param.confirmation" xml:space="preserve">
+    <value>onay için yeniden yazılan anahtar kimliği</value>
+  </data>
+  <data name="Param.database" xml:space="preserve">
+    <value>veritabanı</value>
+  </data>
+  <data name="Param.days" xml:space="preserve">
+    <value>kaç gün geriye</value>
+  </data>
+  <data name="Param.force" xml:space="preserve">
+    <value>kopyalar hâlâ hedefte kayıtlıyken de silmek için true</value>
+  </data>
+  <data name="Param.from" xml:space="preserve">
+    <value>bu zamandan itibaren (UTC, ISO 8601)</value>
+  </data>
+  <data name="Param.includeRevoked" xml:space="preserve">
+    <value>iptal edilmiş ve süresi dolmuş belirteçleri da göstermek için true</value>
+  </data>
+  <data name="Param.jobId" xml:space="preserve">
+    <value>yalnızca bu iş</value>
+  </data>
+  <data name="Param.keyId" xml:space="preserve">
+    <value>yalnızca bu anahtarla şifrelenmiş yedekler</value>
+  </data>
+  <data name="Param.kind" xml:space="preserve">
+    <value>yalnızca bu tür işlemler</value>
+  </data>
+  <data name="Param.lastEventId" xml:space="preserve">
+    <value>bu olaydan sonra devam et</value>
+  </data>
+  <data name="Param.limit" xml:space="preserve">
+    <value>en çok bu kadar kayıt (varsayılan 50)</value>
+  </data>
+  <data name="Param.offset" xml:space="preserve">
+    <value>bu kadar kaydı atla</value>
+  </data>
+  <data name="Param.outcome" xml:space="preserve">
+    <value>yalnızca bu sonuç: success, failure ya da denied</value>
+  </data>
+  <data name="Param.part" xml:space="preserve">
+    <value>veritabanı sunucusunda çalışacak bölüm için server</value>
+  </data>
+  <data name="Param.pointInTimeUtc" xml:space="preserve">
+    <value>bu ana geri yükle (UTC, ISO 8601)</value>
+  </data>
+  <data name="Param.refresh" xml:space="preserve">
+    <value>önbellekteki bilgiler yerine kaynağı yeniden okumak için true</value>
+  </data>
+  <data name="Param.sourceId" xml:space="preserve">
+    <value>yalnızca bu kaynak</value>
+  </data>
+  <data name="Param.state" xml:space="preserve">
+    <value>yalnızca bu durum</value>
+  </data>
+  <data name="Param.targetId" xml:space="preserve">
+    <value>yalnızca bu depolama hedefi</value>
+  </data>
+  <data name="Param.targetType" xml:space="preserve">
+    <value>yalnızca bu tür nesnelerle ilgili kayıtlar</value>
+  </data>
+  <data name="Param.to" xml:space="preserve">
+    <value>bu zamana kadar (UTC, ISO 8601)</value>
+  </data>
+  <data name="Param.unit" xml:space="preserve">
+    <value>yalnızca bu veritabanı ya da birim</value>
+  </data>
+  <data name="Param.unitKind" xml:space="preserve">
+    <value>yalnızca bu tür birimler</value>
+  </data>
+  <data name="PassphrasePrompt" xml:space="preserve">
+    <value>Emanet parolası: </value>
+  </data>
+  <data name="PasswordPrompt" xml:space="preserve">
+    <value>Parola: </value>
+  </data>
+  <data name="PrepareServiceDone" xml:space="preserve">
+    <value>{0} veri klasörü hazırlandı.</value>
+  </data>
+  <data name="PrepareServiceDoneForAccount" xml:space="preserve">
+    <value>{0} veri klasörü {1} hizmet hesabı için hazırlandı.</value>
+  </data>
+  <data name="PrepareServiceHelp" xml:space="preserve">
+    <value>laganor local prepare-service: hizmet ilk kez başlamadan önce veri klasörünü oluşturur ve özel klasörünü SYSTEM, Administrators grubu ve hizmet hesabıyla sınırlar.
+
+Kullanım:
+  laganor local prepare-service [--account &lt;ad&gt;]
+
+Seçenekler:
+  --account   Hizmetin çalıştığı hesap, örneğin "NT SERVICE\laganord"; özel klasöre tam erişim alır.
+
+Yönetici olarak çalıştırın. Kurulum paketleri bunu sizin için çalıştırır. Hizmetin ve bu aracın hesabı kabul etmesi için aynı hesabı Secrets:PrivateDirectoryAccounts içinde listeleyin (örneğin LAGANOR_SECRETS__PRIVATEDIRECTORYACCOUNTS__0 ortam değişkeni). Yeniden çalıştırmak hazır olan hiçbir şeyi değiştirmez; güvenilmeyen bir hesaba ait özel klasör reddedilir.</value>
+  </data>
+  <data name="ProfileDefault" xml:space="preserve">
+    <value>Profil adı verilmediğinde artık {0} profili kullanılır.</value>
+  </data>
+  <data name="ProfilesEmpty" xml:space="preserve">
+    <value>Saklı profil yok. 'laganor login' çalıştırın.</value>
+  </data>
+  <data name="ProfilesHelp" xml:space="preserve">
+    <value>laganor profiles: saklı profilleri listeler ya da profil adı verilmediğinde kullanılacak olanı seçer.
+
+Kullanım:
+  laganor profiles
+  laganor profiles use &lt;ad&gt;</value>
+  </data>
+  <data name="RecoveryCodePrompt" xml:space="preserve">
+    <value>Kurtarma kodu: </value>
+  </data>
+  <data name="RequestDone" xml:space="preserve">
+    <value>Tamamlandı (HTTP {0}).</value>
+  </data>
+  <data name="SecretPrompt" xml:space="preserve">
+    <value>{0} değeri: </value>
+  </data>
+  <data name="SignedInSession" xml:space="preserve">
+    <value>{2} üzerinde {0} ({1}) olarak oturum açıldı; profil {3}. Oturum, sunucuda ayarlı boşta kalma süresinden sonra kapanır.</value>
+  </data>
+  <data name="SignedInToken" xml:space="preserve">
+    <value>{2} üzerinde API belirteci ile {0} ({1}) olarak oturum açıldı; profil {3}.</value>
+  </data>
+  <data name="SignedOut" xml:space="preserve">
+    <value>Oturum kapatıldı; {0} profili bu bilgisayardan kaldırıldı.</value>
+  </data>
+  <data name="SignedOutNothing" xml:space="preserve">
+    <value>Bu bilgisayarda {0} profili yok.</value>
+  </data>
+  <data name="SignedOutToken" xml:space="preserve">
+    <value>{0} profili bu bilgisayardan kaldırıldı. API belirteci süresi dolana ya da iptal edilene kadar geçerli kalır ('laganor account revoke-token').</value>
+  </data>
+  <data name="SsoAlreadyOff" xml:space="preserve">
+    <value>Tek oturum açma zaten kapalı.</value>
+  </data>
+  <data name="SsoDisabled" xml:space="preserve">
+    <value>Tek oturum açma kapatıldı; herkes yeniden parolayla oturum açabilir. Geçerli olması için Laganor hizmetini yeniden başlatın.</value>
+  </data>
+  <data name="SsoHelp" xml:space="preserve">
+    <value>laganor local sso disable: sunucu olmadan tek oturum açmayı kapatır; böylece kişiler Laganor parolalarıyla yeniden oturum açabilir (kimlik sağlayıcıya ulaşılamadığında ve parolayla giriş kısıtlandığında kurtarma).
+
+Kullanım:
+  laganor local sso disable
+
+Hizmet hesabıyla ya da yönetici olarak çalıştırın, ardından Laganor hizmetini yeniden başlatın.</value>
+  </data>
+  <data name="StagingApplied" xml:space="preserve">
+    <value>Uygulandı. Sunucu bunu denetim kaydına yazdı; kaynağın denetimlerini yeniden çalıştırın.</value>
+  </data>
+  <data name="StagingCommands" xml:space="preserve">
+    <value>Bu komutlar bu makinede çalışacak:</value>
+  </data>
+  <data name="StagingConfirm" xml:space="preserve">
+    <value>Uygulamak için evet yazın: </value>
+  </data>
+  <data name="StagingConfirmWord" xml:space="preserve">
+    <value>evet</value>
+  </data>
+  <data name="StagingFailed" xml:space="preserve">
+    <value>Uygulama durdu ({0}). Sunucu yapılanları kaydetti.</value>
+  </data>
+  <data name="StagingHelp" xml:space="preserve">
+    <value>laganor local staging apply: bir kaynak taslağının hazırlık klasörü düzeltmesini, bu komutu çalıştıran hesabın yetkileriyle bu makinede uygular.
+
+Laganor hizmet hesabı klasör paylaşamıyor ya da izin değiştiremiyorsa kullanın. Laganor sunucusunun makinesinde, yönetici (Windows) ya da root (Linux) olarak, 'laganor login' ile oturum açmışken çalıştırın. Adımlar sunucudan yapılandırılmış veri olarak gelir; komutlar bu makinede oluşturulur, gösterilir ve yalnızca siz onayladıktan sonra çalışır. Sonuç denetim kaydına yazılır.
+
+Kullanım:
+  laganor local staging apply --draft &lt;kimlik&gt; [--yes] [--profile &lt;ad&gt;]
+
+Seçenekler:
+  --draft &lt;kimlik&gt;   kaynak taslağı (konsolda ve 'laganor source-drafts get' ile görünür)
+  --yes              sormadan uygula
+  --profile &lt;ad&gt;     bu profili kullan</value>
+  </data>
+  <data name="StagingNotApplied" xml:space="preserve">
+    <value>Hiçbir şey değiştirilmedi.</value>
+  </data>
+  <data name="StagingNotReported" xml:space="preserve">
+    <value>Komutlar çalıştı ama sunucu raporu kabul etmedi; denetim kaydını kontrol edin.</value>
+  </data>
+  <data name="StagingUndo" xml:space="preserve">
+    <value>Daha sonra geri almak için:</value>
+  </data>
+  <data name="StateCancelled" xml:space="preserve">
+    <value>iptal edildi</value>
+  </data>
+  <data name="StateCompletedWithErrors" xml:space="preserve">
+    <value>hatalarla tamamlandı</value>
+  </data>
+  <data name="StateFailed" xml:space="preserve">
+    <value>başarısız</value>
+  </data>
+  <data name="StateSucceeded" xml:space="preserve">
+    <value>başarılı</value>
+  </data>
+  <data name="StatusHelp" xml:space="preserve">
+    <value>laganor status: bir profilin sunucusunu, kullanıcısını ve rolünü sunucuya sorarak gösterir.
+
+Kullanım:
+  laganor status [--profile &lt;ad&gt;]</value>
+  </data>
+  <data name="StatusLine" xml:space="preserve">
+    <value>Sunucu:     {0}
+Kullanıcı:  {1}
+Rol:        {2}
+Oturum:     {3}</value>
+  </data>
+  <data name="TokenPrompt" xml:space="preserve">
+    <value>API belirteci: </value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Laganor komut satırı aracı
+
+Kullanım:
+  laganor login --server &lt;adres&gt; [--user &lt;ad&gt;]
+  laganor &lt;grup&gt; &lt;eylem&gt; [argümanlar] [seçenekler]
+  laganor inspect --in &lt;dosya.enc&gt;
+  laganor decrypt --in &lt;dosya.enc&gt; --out &lt;dosya&gt; (--escrow &lt;escrow.json&gt; | --key-hex-file &lt;dosya&gt;) [--passphrase-file &lt;dosya&gt;] [--force]
+  laganor local &lt;komut&gt;
+
+Bir sunucuyla çalışmak:
+  login, logout, status, profiles   oturum aç, kapat, profilleri göster ve seç
+  sources, jobs, source-drafts      veritabanı sunucuları, işleri ve taslakları
+  storage-targets, target-drafts    yedeklerin saklandığı yerler
+  catalog, restores, runs           saklanan yedekler, geri yüklemeler ve yedekleme geçmişi
+  operations                        uzun süren görevler (birini beklemek için --wait)
+  overview, keys, notifications, secret-sources
+  users, account, administration, settings, audit, configuration, network
+  system, setup, engines, schedules
+
+Sunucu olmadan:
+  inspect   Şifreli bir yedeğin başlığını şifresini çözmeden gösterir.
+  decrypt   Şifreli bir yedeğin şifresini sunucu, kasa ya da katalog olmadan çözer.
+  local     Bu makinedeki veri klasörü üzerinde kurtarma komutları (kurulum belirteci, parolalar, ağ, katalog, hazırlık klasörü).
+
+Genel seçenekler:
+  --lang &lt;en|tr&gt;   Çıktının dili. Verilmezse LAGANOR_LANG, o da yoksa işletim sisteminin dili kullanılır.
+  --help           laganor, bir grup ya da bir komut için yardım gösterir.
+
+Eylemleri için 'laganor &lt;grup&gt;', bir komutun seçenekleri ve çıkış kodları için 'laganor &lt;grup&gt; &lt;eylem&gt; --help' çalıştırın.</value>
+  </data>
+  <data name="VersionLine" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="SetupTokenHelp" xml:space="preserve">
+    <value>laganor local setup-token: henüz kurulmamış bir sunucunun tek kullanımlık kurulum belirtecini gösterir.
+
+Kullanım:
+  laganor local setup-token [--regenerate]
+
+Seçenekler:
+  --regenerate   Belirteci yenisiyle değiştirir; önceki belirteç hemen geçersiz olur.
+
+Komut veri dizinini doğrudan okur (laganord gibi LAGANOR_HOME, laganor.json ve LAGANOR_ değişkenlerini
+kullanır); bu yüzden sunucuda servis hesabıyla ya da yönetici olarak çalıştırın. İlk yönetici
+oluşturulduktan sonra hata verir.</value>
+  </data>
+  <data name="ResetPasswordHelp" xml:space="preserve">
+    <value>laganor local reset-password: kurtarma için, sunucu olmadan yerel bir kullanıcıya yeni parola atar.
+
+Kullanım:
+  laganor local reset-password --user &lt;ad&gt;
+  laganor local reset-second-factor --user &lt;ad&gt;
+  laganor local network (show | reset)
+
+Seçenekler:
+  --user &lt;ad&gt;   Kullanıcı adı.
+
+Yeni parola konsolda, ekranda gösterilmeden iki kez sorulur; komut satırında hiçbir zaman kabul edilmez.
+Sıfırlama hesap kilidini de kaldırır ve kullanıcının tüm oturumlarını kapatır. Komut veri dizinini
+doğrudan okur; bu yüzden sunucuda servis hesabıyla ya da yönetici olarak çalıştırın.</value>
+  </data>
+  <data name="SetupTokenShown" xml:space="preserve">
+    <value>Tek kullanımlık kurulum belirteci:
+
+    {0}
+
+İlk yönetici oluşturulana kadar geçerlidir. Bir parola gibi saklayın.</value>
+  </data>
+  <data name="SetupTokenRegenerated" xml:space="preserve">
+    <value>Yeni bir kurulum belirteci oluşturuldu; öncekisi artık çalışmıyor.</value>
+  </data>
+  <data name="NewPasswordPrompt" xml:space="preserve">
+    <value>Yeni parola: </value>
+  </data>
+  <data name="ConfirmPasswordPrompt" xml:space="preserve">
+    <value>Yeni parolayı tekrar girin: </value>
+  </data>
+  <data name="PasswordReset" xml:space="preserve">
+    <value>{0} kullanıcısının parolası sıfırlandı. Hesap kilidi kaldırıldı ve kullanıcının tüm oturumları kapatıldı.</value>
+  </data>
+  <data name="ErrorDataDirectoryMissing" xml:space="preserve">
+    <value>{0} veri dizini henüz hazırlanmamış; önce laganord&apos;u bir kez başlatın.</value>
+  </data>
+  <data name="ErrorDataDirectoryAccess" xml:space="preserve">
+    <value>{0} özel veri dizini kullanılamıyor. Bu komutu servis hesabıyla ya da yönetici olarak çalıştırın ve dizinin Laganor hesaplarından birine ait olduğunu denetleyin.</value>
+  </data>
+  <data name="ErrorDatabaseNotCurrent" xml:space="preserve">
+    <value>Laganor veritabanı yok ya da güncellenmesi gerekiyor; güncellemek için laganord&apos;u bir kez başlatın.</value>
+  </data>
+  <data name="ErrorVault" xml:space="preserve">
+    <value>Gizli bilgi kasası açılamıyor ({0}).</value>
+  </data>
+  <data name="ErrorSetupCompleted" xml:space="preserve">
+    <value>Kurulum zaten tamamlandı; artık bir kurulum belirteci yok.</value>
+  </data>
+  <data name="ErrorUserNotFound" xml:space="preserve">
+    <value>Bu adda bir kullanıcı yok.</value>
+  </data>
+  <data name="ErrorPasswordMismatch" xml:space="preserve">
+    <value>Girilen iki parola aynı değil. Hiçbir şey değiştirilmedi.</value>
+  </data>
+  <data name="ErrorPasswordRejected" xml:space="preserve">
+    <value>Parola kabul edilmedi: {0} Hiçbir şey değiştirilmedi.</value>
+  </data>
+  <data name="PasswordRuleRequired" xml:space="preserve">
+    <value>parola gereklidir.</value>
+  </data>
+  <data name="PasswordRuleTooShort" xml:space="preserve">
+    <value>en az 12 karakter olmalıdır.</value>
+  </data>
+  <data name="PasswordRuleTooLong" xml:space="preserve">
+    <value>en fazla 256 karakter olabilir.</value>
+  </data>
+  <data name="PasswordRuleMatchesUserName" xml:space="preserve">
+    <value>kullanıcı adıyla aynı olamaz.</value>
+  </data>
+  <data name="PasswordRuleInvalidCharacters" xml:space="preserve">
+    <value>izin verilmeyen karakterler içeriyor.</value>
+  </data>
+  <data name="ErrorBootstrap" xml:space="preserve">
+    <value>Başlangıç yapılandırması geçerli değil ({0}); docs/configuration.md belgesine bakın.</value>
+  </data>
+  <data name="CatalogHelp" xml:space="preserve">
+    <value>laganor local catalog rebuild: bir depolama hedefinin yedek kataloğunu hedefte saklanan bildirimlerden yeniden oluşturur.
+
+Kullanım:
+  laganor local catalog rebuild --target &lt;kimlik&gt;
+
+Seçenekler:
+  --target &lt;kimlik&gt;   Depolama hedefinin kimliği.
+
+Komut hedefteki tüm nesneleri listeler, her bildirimi gizli bilgi kasasındaki yedek anahtarlarıyla açar
+ve bulduğu yapıtları ve kopyaları kaydeder. Var olan katalog kayıtları güncellenir, hiçbir şey silinmez.
+Veri dizinini doğrudan okuduğu için sunucuda hizmet hesabıyla ya da yönetici olarak çalıştırın.</value>
+  </data>
+  <data name="CatalogRebuilt" xml:space="preserve">
+    <value>Katalog {0} depolama hedefinden yeniden oluşturuldu: {1} nesne listelendi, {2} bildirim okundu, {3} yapıt, {4} tamamlanmış kopya, verisi eksik {5} kopya.</value>
+  </data>
+  <data name="CatalogProblem" xml:space="preserve">
+    <value>  {0}: kullanılmadı ({1})</value>
+  </data>
+  <data name="CatalogProblems" xml:space="preserve">
+    <value>{0} nesne kullanılamadı; yukarıda listelendiler.</value>
+  </data>
+  <data name="ErrorTargetNotFound" xml:space="preserve">
+    <value>Bu kimlikte bir depolama hedefi yok.</value>
+  </data>
+  <data name="ErrorStorage" xml:space="preserve">
+    <value>Depolama hedefi kullanılamıyor ({0}).</value>
+  </data>
+  <data name="PasswordRuleCompromised" xml:space="preserve">
+    <value>bilinen sızdırılmış parolalar listesinde</value>
+  </data>
+  <data name="ResetSecondFactorHelp" xml:space="preserve">
+    <value>laganor local reset-second-factor: bir yerel kullanıcının doğrulama uygulamasını (ikinci oturum açma adımı) sunucu olmadan, kurtarma amacıyla kaldırır.
+
+Kullanım:
+  laganor local reset-second-factor --user &lt;ad&gt;
+
+Seçenekler:
+  --user &lt;ad&gt;   Kullanıcı adı.
+
+Kullanıcı daha sonra yalnızca parolayla oturum açar ve doğrulama uygulamasını yeniden kurabilir. Kullanıcının
+kurtarma kodları geçersiz olur. Komut veri dizinini doğrudan okur; bu yüzden sunucuda hizmet hesabıyla veya
+yönetici olarak çalıştırın.</value>
+  </data>
+  <data name="SecondFactorReset" xml:space="preserve">
+    <value>{0} kullanıcısının doğrulama uygulaması kaldırıldı. Kullanıcı, uygulama yeniden kurulana kadar yalnızca parolayla oturum açar.</value>
+  </data>
+  <data name="SecondFactorNotEnabled" xml:space="preserve">
+    <value>{0} kullanıcısının doğrulama uygulaması yok; hiçbir şey değiştirilmedi.</value>
+  </data>
+  <data name="NetworkHelp" xml:space="preserve">
+    <value>laganor local network: web konsolunun kaydettiği ağ ayarlarını gösterir veya kaldırır.
+
+Kullanım:
+  laganor local network show
+  laganor local network reset
+
+Komutlar:
+  show    Web konsolunun private/network.json dosyasına kaydettiği ayarları yazdırır.
+  reset   Bu dosyayı siler; böylece yeniden laganor.json, ortam değişkenleri ve varsayılanlar geçerli olur
+          (Laganor&apos;un oluşturduğu sertifikayla localhost:8443). Ardından laganord&apos;u yeniden başlatın.
+
+Bir ağ değişikliğinden sonra konsola artık ulaşılamıyorsa reset kullanın. laganor.json, LAGANOR_ değişkenleri
+ve laganord komut satırındaki ayarlara dokunulmaz. Komut veri dizinini doğrudan okur; bu yüzden sunucuda
+hizmet hesabıyla veya yönetici olarak çalıştırın.</value>
+  </data>
+  <data name="NetworkShowEmpty" xml:space="preserve">
+    <value>Web konsolu ağ ayarı kaydetmemiş ({0} yok); laganor.json, ortam değişkenleri ve varsayılanlar geçerli.</value>
+  </data>
+  <data name="NetworkShowHeader" xml:space="preserve">
+    <value>Web konsolunun {0} dosyasına kaydettiği ağ ayarları:</value>
+  </data>
+  <data name="NetworkShowLine" xml:space="preserve">
+    <value>  {0}: {1}</value>
+  </data>
+  <data name="NetworkReset" xml:space="preserve">
+    <value>{0} silindi. laganor.json, ortam değişkenleri ve varsayılanların geçerli olması için laganord&apos;u yeniden başlatın.</value>
+  </data>
+  <data name="NetworkResetNothing" xml:space="preserve">
+    <value>Web konsolu ağ ayarı kaydetmemiş ({0} yok); hiçbir şey değiştirilmedi.</value>
+  </data>
+</root>

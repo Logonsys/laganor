@@ -1,0 +1,1513 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AuthSession" xml:space="preserve">
+    <value>password session</value>
+  </data>
+  <data name="AuthToken" xml:space="preserve">
+    <value>API token</value>
+  </data>
+  <data name="AuthenticatorCodePrompt" xml:space="preserve">
+    <value>Code from the authenticator app: </value>
+  </data>
+  <data name="Cmd.account.change-password" xml:space="preserve">
+    <value>Change your password.</value>
+  </data>
+  <data name="Cmd.account.confirm-second-factor" xml:space="preserve">
+    <value>Confirm the authenticator app with a code.</value>
+  </data>
+  <data name="Cmd.account.create-token" xml:space="preserve">
+    <value>Create an API token; it is shown once.</value>
+  </data>
+  <data name="Cmd.account.disable-second-factor" xml:space="preserve">
+    <value>Remove your authenticator app.</value>
+  </data>
+  <data name="Cmd.account.enrol-second-factor" xml:space="preserve">
+    <value>Start adding an authenticator app.</value>
+  </data>
+  <data name="Cmd.account.revoke-session" xml:space="preserve">
+    <value>End one of your sessions.</value>
+  </data>
+  <data name="Cmd.account.revoke-token" xml:space="preserve">
+    <value>Revoke an API token.</value>
+  </data>
+  <data name="Cmd.account.second-factor" xml:space="preserve">
+    <value>Show the state of your authenticator.</value>
+  </data>
+  <data name="Cmd.account.sessions" xml:space="preserve">
+    <value>List your sessions.</value>
+  </data>
+  <data name="Cmd.account.set-language" xml:space="preserve">
+    <value>Set your language.</value>
+  </data>
+  <data name="Cmd.account.show" xml:space="preserve">
+    <value>Show who you are signed in as.</value>
+  </data>
+  <data name="Cmd.account.tokens" xml:space="preserve">
+    <value>List your API tokens.</value>
+  </data>
+  <data name="Cmd.administration.roles" xml:space="preserve">
+    <value>Show what each role may do.</value>
+  </data>
+  <data name="Cmd.administration.sessions" xml:space="preserve">
+    <value>List every active session.</value>
+  </data>
+  <data name="Cmd.administration.sign-in-rules-impact" xml:space="preserve">
+    <value>Show whom a change of the sign-in rules would affect.</value>
+  </data>
+  <data name="Cmd.administration.tokens" xml:space="preserve">
+    <value>List every API token.</value>
+  </data>
+  <data name="Cmd.audit.list" xml:space="preserve">
+    <value>List audit records.</value>
+  </data>
+  <data name="Cmd.audit.verify" xml:space="preserve">
+    <value>Verify the hash chain of the audit log.</value>
+  </data>
+  <data name="Cmd.catalog.context" xml:space="preserve">
+    <value>Show who took a backup, its chain and why it is kept.</value>
+  </data>
+  <data name="Cmd.catalog.copy" xml:space="preserve">
+    <value>Copy a backup to another storage target.</value>
+  </data>
+  <data name="Cmd.catalog.delete" xml:space="preserve">
+    <value>Delete a backup and all its copies.</value>
+  </data>
+  <data name="Cmd.catalog.delete-copy" xml:space="preserve">
+    <value>Delete one copy of a backup.</value>
+  </data>
+  <data name="Cmd.catalog.download" xml:space="preserve">
+    <value>Download a prepared backup.</value>
+  </data>
+  <data name="Cmd.catalog.get" xml:space="preserve">
+    <value>Show one backup with its copies.</value>
+  </data>
+  <data name="Cmd.catalog.hold" xml:space="preserve">
+    <value>Put a backup on legal hold; retention keeps it.</value>
+  </data>
+  <data name="Cmd.catalog.list" xml:space="preserve">
+    <value>List stored backups.</value>
+  </data>
+  <data name="Cmd.catalog.prepare-download" xml:space="preserve">
+    <value>Prepare a decrypted backup for download.</value>
+  </data>
+  <data name="Cmd.catalog.rebuild" xml:space="preserve">
+    <value>Rebuild the catalog of a storage target from its manifests.</value>
+  </data>
+  <data name="Cmd.catalog.release" xml:space="preserve">
+    <value>Release the legal hold of a backup.</value>
+  </data>
+  <data name="Cmd.catalog.retention" xml:space="preserve">
+    <value>Apply retention on a storage target now.</value>
+  </data>
+  <data name="Cmd.catalog.sweep" xml:space="preserve">
+    <value>Compare the catalog with what is on a storage target.</value>
+  </data>
+  <data name="Cmd.catalog.verify-copy" xml:space="preserve">
+    <value>Verify one copy of a backup by reading it back.</value>
+  </data>
+  <data name="Cmd.configuration.export" xml:space="preserve">
+    <value>Export the configuration; it never holds a secret value.</value>
+  </data>
+  <data name="Cmd.configuration.import" xml:space="preserve">
+    <value>Import a configuration export into a clean installation.</value>
+  </data>
+  <data name="Cmd.engines.list" xml:space="preserve">
+    <value>List the database engines.</value>
+  </data>
+  <data name="Cmd.jobs.create" xml:space="preserve">
+    <value>Add a job to a source.</value>
+  </data>
+  <data name="Cmd.jobs.delete" xml:space="preserve">
+    <value>Delete a job.</value>
+  </data>
+  <data name="Cmd.jobs.disable" xml:space="preserve">
+    <value>Switch a job off.</value>
+  </data>
+  <data name="Cmd.jobs.enable" xml:space="preserve">
+    <value>Switch a job on.</value>
+  </data>
+  <data name="Cmd.jobs.get" xml:space="preserve">
+    <value>Show one job.</value>
+  </data>
+  <data name="Cmd.jobs.list" xml:space="preserve">
+    <value>List the jobs of a source.</value>
+  </data>
+  <data name="Cmd.jobs.run" xml:space="preserve">
+    <value>Run a job now.</value>
+  </data>
+  <data name="Cmd.jobs.update" xml:space="preserve">
+    <value>Change a job.</value>
+  </data>
+  <data name="Cmd.keys.confirm-escrow" xml:space="preserve">
+    <value>Confirm that the recovery file was stored safely.</value>
+  </data>
+  <data name="Cmd.keys.delete" xml:space="preserve">
+    <value>Delete a retired key that no backup needs.</value>
+  </data>
+  <data name="Cmd.keys.export-escrow" xml:space="preserve">
+    <value>Export the recovery file of a key, protected with a passphrase.</value>
+  </data>
+  <data name="Cmd.keys.import" xml:space="preserve">
+    <value>Import a key from its recovery file.</value>
+  </data>
+  <data name="Cmd.keys.list" xml:space="preserve">
+    <value>List the backup keys.</value>
+  </data>
+  <data name="Cmd.keys.reference" xml:space="preserve">
+    <value>Download a reference file (decryption guide or reference implementation).</value>
+  </data>
+  <data name="Cmd.keys.rotate" xml:space="preserve">
+    <value>Create a new active key.</value>
+  </data>
+  <data name="Cmd.keys.summary" xml:space="preserve">
+    <value>Show the state of the keys and their recovery files.</value>
+  </data>
+  <data name="Cmd.network.get" xml:space="preserve">
+    <value>Show the network settings and where each value comes from.</value>
+  </data>
+  <data name="Cmd.network.preview" xml:space="preserve">
+    <value>Check network settings before saving them.</value>
+  </data>
+  <data name="Cmd.network.update" xml:space="preserve">
+    <value>Save the network settings; they apply after a restart.</value>
+  </data>
+  <data name="Cmd.notifications.create" xml:space="preserve">
+    <value>Add a notification channel.</value>
+  </data>
+  <data name="Cmd.notifications.delete" xml:space="preserve">
+    <value>Delete a channel.</value>
+  </data>
+  <data name="Cmd.notifications.deliveries" xml:space="preserve">
+    <value>List sent messages.</value>
+  </data>
+  <data name="Cmd.notifications.disable" xml:space="preserve">
+    <value>Switch a channel off.</value>
+  </data>
+  <data name="Cmd.notifications.enable" xml:space="preserve">
+    <value>Switch a channel on.</value>
+  </data>
+  <data name="Cmd.notifications.get" xml:space="preserve">
+    <value>Show one channel.</value>
+  </data>
+  <data name="Cmd.notifications.list" xml:space="preserve">
+    <value>List the notification channels.</value>
+  </data>
+  <data name="Cmd.notifications.options" xml:space="preserve">
+    <value>Show the channel kinds and events.</value>
+  </data>
+  <data name="Cmd.notifications.test" xml:space="preserve">
+    <value>Send a test message through a channel.</value>
+  </data>
+  <data name="Cmd.notifications.update" xml:space="preserve">
+    <value>Change a channel.</value>
+  </data>
+  <data name="Cmd.operations.cancel" xml:space="preserve">
+    <value>Cancel a running operation.</value>
+  </data>
+  <data name="Cmd.operations.events" xml:space="preserve">
+    <value>Follow the events of an operation as they happen.</value>
+  </data>
+  <data name="Cmd.operations.get" xml:space="preserve">
+    <value>Show one operation.</value>
+  </data>
+  <data name="Cmd.operations.list" xml:space="preserve">
+    <value>List recent operations.</value>
+  </data>
+  <data name="Cmd.overview.show" xml:space="preserve">
+    <value>Show the overview of the installation.</value>
+  </data>
+  <data name="Cmd.overview.statistics" xml:space="preserve">
+    <value>Show backup statistics.</value>
+  </data>
+  <data name="Cmd.restores.globals" xml:space="preserve">
+    <value>Restore roles and server-wide objects.</value>
+  </data>
+  <data name="Cmd.restores.start" xml:space="preserve">
+    <value>Start a restore from a backup.</value>
+  </data>
+  <data name="Cmd.runs.get" xml:space="preserve">
+    <value>Show one backup run.</value>
+  </data>
+  <data name="Cmd.runs.list" xml:space="preserve">
+    <value>List backup runs.</value>
+  </data>
+  <data name="Cmd.schedules.preview" xml:space="preserve">
+    <value>Calculate the next times of a schedule.</value>
+  </data>
+  <data name="Cmd.secret-sources.create" xml:space="preserve">
+    <value>Add a secret source.</value>
+  </data>
+  <data name="Cmd.secret-sources.delete" xml:space="preserve">
+    <value>Delete a secret source that no secret uses.</value>
+  </data>
+  <data name="Cmd.secret-sources.get" xml:space="preserve">
+    <value>Show one secret source.</value>
+  </data>
+  <data name="Cmd.secret-sources.list" xml:space="preserve">
+    <value>List the secret sources.</value>
+  </data>
+  <data name="Cmd.secret-sources.options" xml:space="preserve">
+    <value>Show the kinds of secret sources and their fields.</value>
+  </data>
+  <data name="Cmd.secret-sources.probe" xml:space="preserve">
+    <value>Read a secret once to check the source; the value is never shown.</value>
+  </data>
+  <data name="Cmd.secret-sources.refresh" xml:space="preserve">
+    <value>Read every secret from its source again now.</value>
+  </data>
+  <data name="Cmd.secret-sources.secrets" xml:space="preserve">
+    <value>List the secrets read from sources and their state.</value>
+  </data>
+  <data name="Cmd.secret-sources.update" xml:space="preserve">
+    <value>Change a secret source.</value>
+  </data>
+  <data name="Cmd.settings.backup" xml:space="preserve">
+    <value>Show the backup settings.</value>
+  </data>
+  <data name="Cmd.settings.clock" xml:space="preserve">
+    <value>Show the clock check settings.</value>
+  </data>
+  <data name="Cmd.settings.encryption" xml:space="preserve">
+    <value>Show the encryption settings.</value>
+  </data>
+  <data name="Cmd.settings.heartbeat" xml:space="preserve">
+    <value>Show the heartbeat settings.</value>
+  </data>
+  <data name="Cmd.settings.history" xml:space="preserve">
+    <value>Show how long history is kept.</value>
+  </data>
+  <data name="Cmd.settings.list" xml:space="preserve">
+    <value>List the settings sections.</value>
+  </data>
+  <data name="Cmd.settings.retention" xml:space="preserve">
+    <value>Show the retention settings.</value>
+  </data>
+  <data name="Cmd.settings.schedule" xml:space="preserve">
+    <value>Show the schedule settings.</value>
+  </data>
+  <data name="Cmd.settings.security" xml:space="preserve">
+    <value>Show the security settings.</value>
+  </data>
+  <data name="Cmd.settings.set-backup" xml:space="preserve">
+    <value>Change the backup settings.</value>
+  </data>
+  <data name="Cmd.settings.set-clock" xml:space="preserve">
+    <value>Change the clock check settings.</value>
+  </data>
+  <data name="Cmd.settings.set-encryption" xml:space="preserve">
+    <value>Change the encryption settings.</value>
+  </data>
+  <data name="Cmd.settings.set-heartbeat" xml:space="preserve">
+    <value>Change the heartbeat settings.</value>
+  </data>
+  <data name="Cmd.settings.set-history" xml:space="preserve">
+    <value>Change how long history is kept.</value>
+  </data>
+  <data name="Cmd.settings.set-retention" xml:space="preserve">
+    <value>Change the retention settings.</value>
+  </data>
+  <data name="Cmd.settings.set-schedule" xml:space="preserve">
+    <value>Change the schedule settings.</value>
+  </data>
+  <data name="Cmd.settings.set-security" xml:space="preserve">
+    <value>Change the security settings.</value>
+  </data>
+  <data name="Cmd.settings.set-sso" xml:space="preserve">
+    <value>Change the single sign-on settings.</value>
+  </data>
+  <data name="Cmd.settings.sso" xml:space="preserve">
+    <value>Show the single sign-on settings and the addresses to register with the identity provider.</value>
+  </data>
+  <data name="Cmd.settings.test-sso" xml:space="preserve">
+    <value>Check that the identity provider can be reached and publishes a usable description.</value>
+  </data>
+  <data name="Cmd.setup.check-password" xml:space="preserve">
+    <value>Check a password for the first administrator.</value>
+  </data>
+  <data name="Cmd.setup.check-token" xml:space="preserve">
+    <value>Check a setup token without using it up.</value>
+  </data>
+  <data name="Cmd.setup.complete" xml:space="preserve">
+    <value>Create the first administrator with the setup token.</value>
+  </data>
+  <data name="Cmd.setup.finish" xml:space="preserve">
+    <value>Finish the setup.</value>
+  </data>
+  <data name="Cmd.setup.progress" xml:space="preserve">
+    <value>Show the remaining setup steps.</value>
+  </data>
+  <data name="Cmd.setup.request-authenticator" xml:space="preserve">
+    <value>Choose whether to add an authenticator during setup.</value>
+  </data>
+  <data name="Cmd.setup.skip-escrow" xml:space="preserve">
+    <value>Skip the recovery file step of the setup.</value>
+  </data>
+  <data name="Cmd.setup.status" xml:space="preserve">
+    <value>Show whether the server is set up.</value>
+  </data>
+  <data name="Cmd.source-drafts.acknowledge" xml:space="preserve">
+    <value>Acknowledge a warning of the draft checks.</value>
+  </data>
+  <data name="Cmd.source-drafts.apply-staging-fix" xml:space="preserve">
+    <value>Let the server apply the staging folder fix.</value>
+  </data>
+  <data name="Cmd.source-drafts.check" xml:space="preserve">
+    <value>Run the checks of a draft.</value>
+  </data>
+  <data name="Cmd.source-drafts.create" xml:space="preserve">
+    <value>Start a draft for a new source, or for editing a saved one.</value>
+  </data>
+  <data name="Cmd.source-drafts.databases" xml:space="preserve">
+    <value>List the databases a draft can reach.</value>
+  </data>
+  <data name="Cmd.source-drafts.delete" xml:space="preserve">
+    <value>Discard a draft.</value>
+  </data>
+  <data name="Cmd.source-drafts.get" xml:space="preserve">
+    <value>Show a draft.</value>
+  </data>
+  <data name="Cmd.source-drafts.save" xml:space="preserve">
+    <value>Save a draft as a source.</value>
+  </data>
+  <data name="Cmd.source-drafts.staging" xml:space="preserve">
+    <value>Show the staging folder of a draft.</value>
+  </data>
+  <data name="Cmd.source-drafts.staging-fix" xml:space="preserve">
+    <value>Show how to fix the shared staging folder.</value>
+  </data>
+  <data name="Cmd.source-drafts.staging-script" xml:space="preserve">
+    <value>Download the script that fixes the staging folder.</value>
+  </data>
+  <data name="Cmd.source-drafts.test-connection" xml:space="preserve">
+    <value>Test the connection of a draft.</value>
+  </data>
+  <data name="Cmd.source-drafts.update" xml:space="preserve">
+    <value>Change a draft.</value>
+  </data>
+  <data name="Cmd.sources.acknowledge" xml:space="preserve">
+    <value>Acknowledge a warning of the checks.</value>
+  </data>
+  <data name="Cmd.sources.acknowledgements" xml:space="preserve">
+    <value>List the acknowledged warnings.</value>
+  </data>
+  <data name="Cmd.sources.backup" xml:space="preserve">
+    <value>Start a backup of a source now.</value>
+  </data>
+  <data name="Cmd.sources.backups" xml:space="preserve">
+    <value>List the backups of a source.</value>
+  </data>
+  <data name="Cmd.sources.chains" xml:space="preserve">
+    <value>List the backup chains of a source.</value>
+  </data>
+  <data name="Cmd.sources.check" xml:space="preserve">
+    <value>Run the checks of a source.</value>
+  </data>
+  <data name="Cmd.sources.checks" xml:space="preserve">
+    <value>Show the result of the last checks.</value>
+  </data>
+  <data name="Cmd.sources.clear-window" xml:space="preserve">
+    <value>Remove the backup window of a source.</value>
+  </data>
+  <data name="Cmd.sources.create" xml:space="preserve">
+    <value>Add a source from a full definition (the console uses a draft instead).</value>
+  </data>
+  <data name="Cmd.sources.delete" xml:space="preserve">
+    <value>Delete a source; its backups stay in the catalog.</value>
+  </data>
+  <data name="Cmd.sources.disable" xml:space="preserve">
+    <value>Switch a source off; no scheduled backups run.</value>
+  </data>
+  <data name="Cmd.sources.disable-direct-write" xml:space="preserve">
+    <value>Stop direct writing; Laganor takes and encrypts the backups of this source again.</value>
+  </data>
+  <data name="Cmd.sources.drill" xml:space="preserve">
+    <value>Run a restore drill of this source now.</value>
+  </data>
+  <data name="Cmd.sources.drill-plan" xml:space="preserve">
+    <value>Show the restore drill plan of this source.</value>
+  </data>
+  <data name="Cmd.sources.drill-report" xml:space="preserve">
+    <value>Show the report of one restore drill.</value>
+  </data>
+  <data name="Cmd.sources.drills" xml:space="preserve">
+    <value>List the restore drills of this source.</value>
+  </data>
+  <data name="Cmd.sources.enable" xml:space="preserve">
+    <value>Switch a source on.</value>
+  </data>
+  <data name="Cmd.sources.enable-direct-write" xml:space="preserve">
+    <value>Let the database server write backups straight to an S3 target, without Laganor encryption (administrator; needs --set acceptRisks=true and the source name typed).</value>
+  </data>
+  <data name="Cmd.sources.evaluate-restore" xml:space="preserve">
+    <value>Check a restore before starting it.</value>
+  </data>
+  <data name="Cmd.sources.evaluate-schedule" xml:space="preserve">
+    <value>Calculate a schedule change before saving it.</value>
+  </data>
+  <data name="Cmd.sources.get" xml:space="preserve">
+    <value>Show one source.</value>
+  </data>
+  <data name="Cmd.sources.job-options" xml:space="preserve">
+    <value>Show what jobs a source can have.</value>
+  </data>
+  <data name="Cmd.sources.list" xml:space="preserve">
+    <value>List the sources with their state and last backup.</value>
+  </data>
+  <data name="Cmd.sources.pause" xml:space="preserve">
+    <value>Pause the scheduled backups of a source.</value>
+  </data>
+  <data name="Cmd.sources.protection" xml:space="preserve">
+    <value>Show how well a source is protected.</value>
+  </data>
+  <data name="Cmd.sources.provision-login" xml:space="preserve">
+    <value>Create the backup login on the database server with an administrative login used once.</value>
+  </data>
+  <data name="Cmd.sources.restore" xml:space="preserve">
+    <value>Start a restore into this source.</value>
+  </data>
+  <data name="Cmd.sources.restore-options" xml:space="preserve">
+    <value>Show what a restore of this source can do.</value>
+  </data>
+  <data name="Cmd.sources.restore-plan" xml:space="preserve">
+    <value>Show which backups a restore of one database needs.</value>
+  </data>
+  <data name="Cmd.sources.restore-timeline" xml:space="preserve">
+    <value>Show the restore points of a database.</value>
+  </data>
+  <data name="Cmd.sources.restores" xml:space="preserve">
+    <value>List the restores of a source.</value>
+  </data>
+  <data name="Cmd.sources.resume" xml:space="preserve">
+    <value>Resume the scheduled backups of a source.</value>
+  </data>
+  <data name="Cmd.sources.run" xml:space="preserve">
+    <value>Show one backup run of a source.</value>
+  </data>
+  <data name="Cmd.sources.schedule-plan" xml:space="preserve">
+    <value>Show the computed schedule of a source.</value>
+  </data>
+  <data name="Cmd.sources.set-drill-plan" xml:space="preserve">
+    <value>Change the restore drill plan of this source.</value>
+  </data>
+  <data name="Cmd.sources.set-objective" xml:space="preserve">
+    <value>Set the recovery objectives of a source.</value>
+  </data>
+  <data name="Cmd.sources.set-window" xml:space="preserve">
+    <value>Set the backup window of a source.</value>
+  </data>
+  <data name="Cmd.sources.test-connection" xml:space="preserve">
+    <value>Test the connection of a saved source.</value>
+  </data>
+  <data name="Cmd.sources.test-unsaved" xml:space="preserve">
+    <value>Test a connection that is not saved.</value>
+  </data>
+  <data name="Cmd.sources.units" xml:space="preserve">
+    <value>List the databases of a source.</value>
+  </data>
+  <data name="Cmd.sources.update" xml:space="preserve">
+    <value>Change a source.</value>
+  </data>
+  <data name="Cmd.storage-targets.access-policy" xml:space="preserve">
+    <value>Show the narrowest access policy for a saved storage target.</value>
+  </data>
+  <data name="Cmd.storage-targets.acknowledgements" xml:space="preserve">
+    <value>List the acknowledged warnings of a storage target.</value>
+  </data>
+  <data name="Cmd.storage-targets.create" xml:space="preserve">
+    <value>Add a storage target from a full definition.</value>
+  </data>
+  <data name="Cmd.storage-targets.delete" xml:space="preserve">
+    <value>Delete a storage target; its files stay on the storage.</value>
+  </data>
+  <data name="Cmd.storage-targets.disable" xml:space="preserve">
+    <value>Switch a storage target off.</value>
+  </data>
+  <data name="Cmd.storage-targets.enable" xml:space="preserve">
+    <value>Switch a storage target on.</value>
+  </data>
+  <data name="Cmd.storage-targets.get" xml:space="preserve">
+    <value>Show one storage target.</value>
+  </data>
+  <data name="Cmd.storage-targets.kinds" xml:space="preserve">
+    <value>List the kinds of storage targets.</value>
+  </data>
+  <data name="Cmd.storage-targets.list" xml:space="preserve">
+    <value>List the storage targets.</value>
+  </data>
+  <data name="Cmd.storage-targets.probe" xml:space="preserve">
+    <value>Write, read back and delete a test object on a storage target.</value>
+  </data>
+  <data name="Cmd.storage-targets.update" xml:space="preserve">
+    <value>Change a storage target.</value>
+  </data>
+  <data name="Cmd.storage-targets.validate" xml:space="preserve">
+    <value>Check the settings of a saved storage target.</value>
+  </data>
+  <data name="Cmd.storage-targets.validate-unsaved" xml:space="preserve">
+    <value>Check the settings of a storage target that is not saved.</value>
+  </data>
+  <data name="Cmd.system.clear-heartbeat-address" xml:space="preserve">
+    <value>Remove the heartbeat address.</value>
+  </data>
+  <data name="Cmd.system.clock" xml:space="preserve">
+    <value>Show the result of the clock check.</value>
+  </data>
+  <data name="Cmd.system.health" xml:space="preserve">
+    <value>Ask whether the server is healthy.</value>
+  </data>
+  <data name="Cmd.system.heartbeat" xml:space="preserve">
+    <value>Show the state of the heartbeat.</value>
+  </data>
+  <data name="Cmd.system.info" xml:space="preserve">
+    <value>Show the version and state of the server.</value>
+  </data>
+  <data name="Cmd.system.machine" xml:space="preserve">
+    <value>Show facts about the machine the server runs on.</value>
+  </data>
+  <data name="Cmd.system.metrics" xml:space="preserve">
+    <value>Print the Prometheus metrics.</value>
+  </data>
+  <data name="Cmd.system.recovery" xml:space="preserve">
+    <value>Show what is missing after a configuration import.</value>
+  </data>
+  <data name="Cmd.system.set-heartbeat-address" xml:space="preserve">
+    <value>Set the address the heartbeat calls.</value>
+  </data>
+  <data name="Cmd.system.sign-in-options" xml:space="preserve">
+    <value>Show how people can sign in to the console.</value>
+  </data>
+  <data name="Cmd.system.support-bundle" xml:space="preserve">
+    <value>Create a support bundle without secrets.</value>
+  </data>
+  <data name="Cmd.system.test-heartbeat" xml:space="preserve">
+    <value>Send one heartbeat now.</value>
+  </data>
+  <data name="Cmd.system.time-zones" xml:space="preserve">
+    <value>List the time zones.</value>
+  </data>
+  <data name="Cmd.target-drafts.access-policy" xml:space="preserve">
+    <value>Show the narrowest access policy for the storage.</value>
+  </data>
+  <data name="Cmd.target-drafts.acknowledge" xml:space="preserve">
+    <value>Acknowledge the warnings of the draft checks.</value>
+  </data>
+  <data name="Cmd.target-drafts.check" xml:space="preserve">
+    <value>Run the checks of a draft.</value>
+  </data>
+  <data name="Cmd.target-drafts.create" xml:space="preserve">
+    <value>Start a draft for a new storage target, or for editing a saved one.</value>
+  </data>
+  <data name="Cmd.target-drafts.delete" xml:space="preserve">
+    <value>Discard a draft.</value>
+  </data>
+  <data name="Cmd.target-drafts.get" xml:space="preserve">
+    <value>Show a draft.</value>
+  </data>
+  <data name="Cmd.target-drafts.protection" xml:space="preserve">
+    <value>Show the deletion protection a draft offers.</value>
+  </data>
+  <data name="Cmd.target-drafts.save" xml:space="preserve">
+    <value>Save a draft as a storage target.</value>
+  </data>
+  <data name="Cmd.target-drafts.scan-host-key" xml:space="preserve">
+    <value>Read the SSH host key of an SFTP server.</value>
+  </data>
+  <data name="Cmd.target-drafts.test-connection" xml:space="preserve">
+    <value>Test the connection of a draft.</value>
+  </data>
+  <data name="Cmd.target-drafts.update" xml:space="preserve">
+    <value>Change a draft.</value>
+  </data>
+  <data name="Cmd.users.check-password" xml:space="preserve">
+    <value>Check a candidate password against the password rules.</value>
+  </data>
+  <data name="Cmd.users.create" xml:space="preserve">
+    <value>Add a user.</value>
+  </data>
+  <data name="Cmd.users.delete" xml:space="preserve">
+    <value>Delete a user.</value>
+  </data>
+  <data name="Cmd.users.disable" xml:space="preserve">
+    <value>Stop a user from signing in.</value>
+  </data>
+  <data name="Cmd.users.enable" xml:space="preserve">
+    <value>Allow a user to sign in.</value>
+  </data>
+  <data name="Cmd.users.end-sessions" xml:space="preserve">
+    <value>End every session of a user.</value>
+  </data>
+  <data name="Cmd.users.get" xml:space="preserve">
+    <value>Show one user.</value>
+  </data>
+  <data name="Cmd.users.list" xml:space="preserve">
+    <value>List the users.</value>
+  </data>
+  <data name="Cmd.users.reset-password" xml:space="preserve">
+    <value>Set a new password for a user.</value>
+  </data>
+  <data name="Cmd.users.reset-second-factor" xml:space="preserve">
+    <value>Remove the authenticator of a user.</value>
+  </data>
+  <data name="Cmd.users.sessions" xml:space="preserve">
+    <value>List the sessions of a user.</value>
+  </data>
+  <data name="Cmd.users.set-role" xml:space="preserve">
+    <value>Change the role of a user.</value>
+  </data>
+  <data name="Cmd.users.tokens" xml:space="preserve">
+    <value>List the API tokens of a user.</value>
+  </data>
+  <data name="Cmd.users.unlock" xml:space="preserve">
+    <value>Unlock a user locked after failed sign-ins.</value>
+  </data>
+  <data name="Cmd.users.update" xml:space="preserve">
+    <value>Change a user.</value>
+  </data>
+  <data name="ColumnProfile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="ColumnRole" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="ColumnServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="ColumnSignIn" xml:space="preserve">
+    <value>Sign-in</value>
+  </data>
+  <data name="ColumnUser" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="CommandHelpBody" xml:space="preserve">
+    <value>Body fields: {0}
+Give the body with --body &lt;file&gt; or --body - (JSON on standard input), and change single fields with --set &lt;field&gt;=&lt;value&gt; (nested fields with dots). Secret fields are taken only with --secret &lt;field&gt; (asked for) or --secret &lt;field&gt;=&lt;file&gt;.</value>
+  </data>
+  <data name="CommandHelpBodySecret" xml:space="preserve">
+    <value>secret</value>
+  </data>
+  <data name="CommandHelpCommon" xml:space="preserve">
+    <value>Common options:
+  --profile &lt;name&gt;      use this profile
+  --json                print the answer as JSON
+  --wait                for a long operation, wait until it ends; the exit code tells the result
+  --if-match &lt;version&gt;  change only if the object still has this version (ETag); without it the current version is used
+  --output-file &lt;file&gt;  write a file the server sends here (--force replaces an existing file)</value>
+  </data>
+  <data name="CommandHelpOptions" xml:space="preserve">
+    <value>Options:</value>
+  </data>
+  <data name="CommandHelpSession" xml:space="preserve">
+    <value>The server allows this only in a password session: sign in with 'laganor login --user &lt;name&gt;'.</value>
+  </data>
+  <data name="CommandHelpUsage" xml:space="preserve">
+    <value>laganor {0}: {1}
+
+Usage:
+  {2} [options]
+
+API: {3} {4}</value>
+  </data>
+  <data name="DecryptDecompressed" xml:space="preserve">
+    <value>Decrypted and decompressed {0:N0} bytes into {1}.</value>
+  </data>
+  <data name="DecryptHelp" xml:space="preserve">
+    <value>laganor decrypt: decrypt one encrypted backup without a server, vault or catalog.
+
+Usage:
+  laganor decrypt --in &lt;file.enc&gt; --out &lt;file&gt; --escrow &lt;escrow.json&gt; [--passphrase-file &lt;file&gt;] [--force]
+  laganor decrypt --in &lt;file.enc&gt; --out &lt;file&gt; --key-hex-file &lt;file&gt; [--force]
+
+Options:
+  --in &lt;file&gt;               The encrypted backup (.enc).
+  --out &lt;file&gt;              Where to write the decrypted backup. The data goes to a temporary file
+                            next to it, which is renamed only after the whole file has been authenticated.
+  --escrow &lt;file&gt;           A key escrow document exported from Laganor. The passphrase is asked for
+                            on the console without echo.
+  --passphrase-file &lt;file&gt;  Read the escrow passphrase from this file instead, for automation. The
+                            whole file is the passphrase; one trailing line break is ignored.
+  --key-hex-file &lt;file&gt;     A file holding the 32-byte master key as 64 hexadecimal digits.
+  --force                   Replace the output file if it already exists.
+
+Keys and passphrases are never accepted as command-line values, because command lines end up in
+shell history and process lists. Put them in files that only you can read, or type the passphrase
+when asked.</value>
+  </data>
+  <data name="DecryptSucceeded" xml:space="preserve">
+    <value>Decrypted {0:N0} bytes into {1}.</value>
+  </data>
+  <data name="ErrorArguments" xml:space="preserve">
+    <value>This command takes the arguments {0}.</value>
+  </data>
+  <data name="ErrorBadPassphrase" xml:space="preserve">
+    <value>The escrow passphrase is wrong, or the escrow document was altered.</value>
+  </data>
+  <data name="ErrorBodyJson" xml:space="preserve">
+    <value>The body {0} is not valid JSON: {1}</value>
+  </data>
+  <data name="ErrorCaFile" xml:space="preserve">
+    <value>The CA file {0} holds no PEM certificate.</value>
+  </data>
+  <data name="ErrorCorrupted" xml:space="preserve">
+    <value>The file failed authentication: it is corrupted or was altered. No output was written.</value>
+  </data>
+  <data name="ErrorCredentialUnreadable" xml:space="preserve">
+    <value>The stored sign-in of the profile {0} cannot be read: {1} Sign in again.</value>
+  </data>
+  <data name="ErrorDecompressFailed" xml:space="preserve">
+    <value>The backup was decrypted, but its zstd compression could not be undone; the file is damaged.</value>
+  </data>
+  <data name="ErrorDuplicateOption" xml:space="preserve">
+    <value>{0} was given more than once.</value>
+  </data>
+  <data name="ErrorGroupAction" xml:space="preserve">
+    <value>Name an action of 'laganor {0}'.</value>
+  </data>
+  <data name="ErrorInterrupted" xml:space="preserve">
+    <value>Interrupted. No output was written.</value>
+  </data>
+  <data name="ErrorInvalidEscrow" xml:space="preserve">
+    <value>The escrow document is malformed, uses an unsupported version, or does not match the key it names.</value>
+  </data>
+  <data name="ErrorInvalidKeyFile" xml:space="preserve">
+    <value>The key file must contain exactly 64 hexadecimal digits (one 32-byte key) and nothing else.</value>
+  </data>
+  <data name="ErrorIo" xml:space="preserve">
+    <value>A file could not be read or written: {0}</value>
+  </data>
+  <data name="ErrorKeySource" xml:space="preserve">
+    <value>Give exactly one of --escrow and --key-hex-file.</value>
+  </data>
+  <data name="ErrorMissingOption" xml:space="preserve">
+    <value>{0} is required.</value>
+  </data>
+  <data name="ErrorMissingValue" xml:space="preserve">
+    <value>{0} needs a value.</value>
+  </data>
+  <data name="ErrorNoServer" xml:space="preserve">
+    <value>No server is known. Run 'laganor login --server &lt;address&gt;' or set LAGANOR_SERVER.</value>
+  </data>
+  <data name="ErrorNoSession" xml:space="preserve">
+    <value>The server did not start a session.</value>
+  </data>
+  <data name="ErrorNotSignedIn" xml:space="preserve">
+    <value>You are not signed in with the profile {0}. Run 'laganor login'.</value>
+  </data>
+  <data name="ErrorOutputExists" xml:space="preserve">
+    <value>The output file {0} already exists. Use --force to replace it.</value>
+  </data>
+  <data name="ErrorOutputFileRequired" xml:space="preserve">
+    <value>The server answered with a file. Name where to write it with {0} &lt;file&gt;.</value>
+  </data>
+  <data name="ErrorPassphraseFile" xml:space="preserve">
+    <value>The passphrase file is not valid UTF-8 text or is too large.</value>
+  </data>
+  <data name="ErrorPassphraseFileWithoutEscrow" xml:space="preserve">
+    <value>--passphrase-file can only be used with --escrow.</value>
+  </data>
+  <data name="ErrorProfileName" xml:space="preserve">
+    <value>A profile name may contain only a-z, 0-9 and '-' and must have at most 40 characters.</value>
+  </data>
+  <data name="ErrorProfilesFile" xml:space="preserve">
+    <value>The profile file {0} cannot be read. Remove it and sign in again.</value>
+  </data>
+  <data name="ErrorSameInputOutput" xml:space="preserve">
+    <value>--in and --out must name different files.</value>
+  </data>
+  <data name="ErrorSecretArgument" xml:space="preserve">
+    <value>{0} is not accepted. Keys and passphrases are never taken from the command line, because they would end up in shell history and process lists. Use --key-hex-file or --passphrase-file, or type the passphrase when asked.</value>
+  </data>
+  <data name="ErrorServer" xml:space="preserve">
+    <value>{0}
+code: {1}</value>
+  </data>
+  <data name="ErrorServerAddress" xml:space="preserve">
+    <value>'{0}' is not a server address. Use for example https://laganor.example.com:8443.</value>
+  </data>
+  <data name="ErrorServerInsecure" xml:space="preserve">
+    <value>Plain http is accepted only for an address on this machine; use https for {0}.</value>
+  </data>
+  <data name="ErrorServerUnreachable" xml:space="preserve">
+    <value>The server {0} cannot be reached ({1}). Check the address, the network path and that the service is running.</value>
+  </data>
+  <data name="ErrorSetSecret" xml:space="preserve">
+    <value>The field {0} holds a secret and is not accepted on the command line. Use --secret {0} to be asked for it, or --secret {0}=&lt;file&gt; to read it from a file.</value>
+  </data>
+  <data name="ErrorSetSyntax" xml:space="preserve">
+    <value>Use {0} &lt;field&gt;=&lt;value&gt;, for example --set name=Warehouse or --set connection.port=5432.</value>
+  </data>
+  <data name="ErrorStagingInvalid" xml:space="preserve">
+    <value>The server sent a step that is not allowed ({0}); nothing was changed.</value>
+  </data>
+  <data name="ErrorStagingNothing" xml:space="preserve">
+    <value>There is nothing to apply on this machine. {0}</value>
+  </data>
+  <data name="ErrorStagingOtherMachine" xml:space="preserve">
+    <value>This command must run on the machine of the Laganor server ({0}); this is {1}.</value>
+  </data>
+  <data name="ErrorTokenEmpty" xml:space="preserve">
+    <value>No API token was entered.</value>
+  </data>
+  <data name="ErrorTruncated" xml:space="preserve">
+    <value>The file is incomplete (truncated). No output was written.</value>
+  </data>
+  <data name="ErrorUnexpected" xml:space="preserve">
+    <value>Unexpected error ({0}). No output was written.</value>
+  </data>
+  <data name="ErrorUnexpectedArgument" xml:space="preserve">
+    <value>Unexpected argument at position {0}. Values are only accepted after an option such as --in.</value>
+  </data>
+  <data name="ErrorUnknownAction" xml:space="preserve">
+    <value>'{0}' is not an action of 'laganor {1}'.</value>
+  </data>
+  <data name="ErrorUnknownCommand" xml:space="preserve">
+    <value>Unknown command. Run 'laganor --help' for the list of commands.</value>
+  </data>
+  <data name="ErrorUnknownLanguage" xml:space="preserve">
+    <value>Unsupported language. Use en or tr.</value>
+  </data>
+  <data name="ErrorUnknownOption" xml:space="preserve">
+    <value>Unknown option {0}.</value>
+  </data>
+  <data name="ErrorUnsupportedFormat" xml:space="preserve">
+    <value>The file is not a Laganor encrypted backup, or it uses a format this version of laganor does not support.</value>
+  </data>
+  <data name="ErrorUserSignsInWithSso" xml:space="preserve">
+    <value>This user signs in with single sign-on and has no Laganor password to reset.</value>
+  </data>
+  <data name="ErrorWrongKey" xml:space="preserve">
+    <value>The key does not belong to this file.</value>
+  </data>
+  <data name="ErrorWrongKeyIds" xml:space="preserve">
+    <value>The supplied key ({0}) is not the key this file was encrypted with ({1}).</value>
+  </data>
+  <data name="ExitCodes" xml:space="preserve">
+    <value>Exit codes:
+  0    success
+  1    unexpected error
+  2    usage error
+  3    wrong key: the key does not belong to this file
+  5    corrupted: the file failed authentication
+  6    truncated: the file is incomplete
+  7    unknown or unsupported format
+  8    wrong escrow passphrase, or the escrow document was altered
+  9    invalid key material: malformed escrow document, key file or CA file
+  10   a file could not be read or written
+  11   the output file already exists (use --force)
+  12   the data directory, database or secret vault cannot be used
+  13   setup has already been completed
+  14   no user with this name
+  15   the new password was rejected
+  16   no storage target with this id
+  17   the storage target cannot be used
+  18   the catalog was rebuilt, but some objects could not be read
+  19   the operation completed with errors
+  20   the operation failed
+  21   the operation was cancelled
+  22   not signed in, or the sign-in is no longer valid
+  23   not allowed for this user or this kind of sign-in
+  24   not found
+  25   conflict: the object changed, is in use, or a version is required
+  26   the server cannot be reached
+  27   the request was rejected as invalid
+  28   the server failed
+  29   too many requests; try again later
+  130  interrupted</value>
+  </data>
+  <data name="FactAlgorithm" xml:space="preserve">
+    <value>Algorithm:       AES-256-GCM with HKDF-SHA256 (suite {0})</value>
+  </data>
+  <data name="FactChunkSize" xml:space="preserve">
+    <value>Chunk size:      {0:N0} bytes</value>
+  </data>
+  <data name="FactFormatVersion" xml:space="preserve">
+    <value>Format version:  {0}</value>
+  </data>
+  <data name="FactKeyId" xml:space="preserve">
+    <value>Key id:          {0}</value>
+  </data>
+  <data name="FileWritten" xml:space="preserve">
+    <value>Wrote {0} ({1} bytes).</value>
+  </data>
+  <data name="Group.account" xml:space="preserve">
+    <value>your own account: password, authenticator, sessions and API tokens</value>
+  </data>
+  <data name="Group.administration" xml:space="preserve">
+    <value>roles, all sessions and tokens, sign-in rules</value>
+  </data>
+  <data name="Group.audit" xml:space="preserve">
+    <value>the audit log and the check of its hash chain</value>
+  </data>
+  <data name="Group.catalog" xml:space="preserve">
+    <value>stored backups, their copies, legal holds, downloads and catalog maintenance</value>
+  </data>
+  <data name="Group.configuration" xml:space="preserve">
+    <value>export and import of the configuration</value>
+  </data>
+  <data name="Group.engines" xml:space="preserve">
+    <value>the database engines this server supports</value>
+  </data>
+  <data name="Group.jobs" xml:space="preserve">
+    <value>scheduled backup jobs of a source</value>
+  </data>
+  <data name="Group.keys" xml:space="preserve">
+    <value>backup encryption keys and their recovery files</value>
+  </data>
+  <data name="Group.network" xml:space="preserve">
+    <value>the network settings of the server</value>
+  </data>
+  <data name="Group.notifications" xml:space="preserve">
+    <value>notification channels and the delivery log</value>
+  </data>
+  <data name="Group.operations" xml:space="preserve">
+    <value>long-running tasks: backups, restores, checks, downloads</value>
+  </data>
+  <data name="Group.overview" xml:space="preserve">
+    <value>the state of the whole installation</value>
+  </data>
+  <data name="Group.restores" xml:space="preserve">
+    <value>restores started from a backup</value>
+  </data>
+  <data name="Group.runs" xml:space="preserve">
+    <value>the history of backup runs</value>
+  </data>
+  <data name="Group.schedules" xml:space="preserve">
+    <value>calculating schedules before they are saved</value>
+  </data>
+  <data name="Group.secret-sources" xml:space="preserve">
+    <value>external secret sources and the secrets read from them</value>
+  </data>
+  <data name="Group.settings" xml:space="preserve">
+    <value>stored settings: schedule, retention, backup, encryption, history, security, clock, heartbeat</value>
+  </data>
+  <data name="Group.setup" xml:space="preserve">
+    <value>the first-time setup of a new server</value>
+  </data>
+  <data name="Group.source-drafts" xml:space="preserve">
+    <value>drafts used to add or edit a source step by step</value>
+  </data>
+  <data name="Group.sources" xml:space="preserve">
+    <value>database servers that Laganor backs up: definition, checks, backups, schedule and restore</value>
+  </data>
+  <data name="Group.storage-targets" xml:space="preserve">
+    <value>where backups are stored: folders, S3, Azure, SFTP</value>
+  </data>
+  <data name="Group.system" xml:space="preserve">
+    <value>server information, health, metrics, clock, heartbeat and support bundle</value>
+  </data>
+  <data name="Group.target-drafts" xml:space="preserve">
+    <value>drafts used to add or edit a storage target step by step</value>
+  </data>
+  <data name="Group.users" xml:space="preserve">
+    <value>users, roles, sessions and tokens of others (administrators)</value>
+  </data>
+  <data name="GroupHelpHeader" xml:space="preserve">
+    <value>laganor {0}: {1}
+
+Run 'laganor {0} &lt;action&gt; --help' for the arguments and options of an action.
+
+Actions:</value>
+  </data>
+  <data name="HelpHint" xml:space="preserve">
+    <value>Run 'laganor {0} --help' for usage.</value>
+  </data>
+  <data name="InspectHelp" xml:space="preserve">
+    <value>laganor inspect: show the header of an encrypted backup without decrypting it.
+
+Usage:
+  laganor inspect --in &lt;file.enc&gt;
+
+Options:
+  --in &lt;file&gt;   The encrypted backup (.enc).
+
+The header names the format version, the id of the key the file was encrypted with and the chunk
+size. No key is needed.</value>
+  </data>
+  <data name="LocalHelp" xml:space="preserve">
+    <value>laganor local: commands that work on the data directory of this machine without the server (recovery). Run them as the service account or an administrator.
+
+Usage:
+  laganor local prepare-service [--account &lt;name&gt;]
+  laganor local setup-token [--regenerate]
+  laganor local reset-password --user &lt;name&gt;
+  laganor local reset-second-factor --user &lt;name&gt;
+  laganor local network (show | reset)
+  laganor local catalog rebuild --target &lt;id&gt;
+  laganor local staging apply --draft &lt;id&gt; [--yes]
+  laganor local sso disable
+
+Run 'laganor local &lt;command&gt; --help' for the options of a command.</value>
+  </data>
+  <data name="LoginHelp" xml:space="preserve">
+    <value>laganor login: sign in to a Laganor server and remember it as a profile.
+
+Usage:
+  laganor login --server &lt;address&gt; [--profile &lt;name&gt;] [--ca-file &lt;pem&gt;] [--token-file &lt;file&gt;]
+  laganor login --server &lt;address&gt; --user &lt;name&gt; [--recovery-code] [--profile &lt;name&gt;] [--ca-file &lt;pem&gt;]
+
+With an API token (for scripts and daily work) the token is asked for, or read from --token-file. With --user you sign in with your password (and the authenticator code); a password session is needed for a few commands that the server allows only to a person: exporting an escrow, changing the network settings, the authenticator, your password and creating API tokens.
+
+Options:
+  --server &lt;address&gt;   https address of the server; plain http only on this machine
+  --profile &lt;name&gt;     name of the profile (default: 'default', or LAGANOR_PROFILE)
+  --ca-file &lt;pem&gt;      trust this certificate authority or self-signed certificate for the server
+  --token-file &lt;file&gt;  read the API token from this file
+  --user &lt;name&gt;        sign in with this user name and password
+  --recovery-code      ask for a recovery code instead of the authenticator code
+
+The token or session is stored for your account only: protected with DPAPI on Windows, in a file only you can read (0600) elsewhere, under LAGANOR_CLI_HOME if set. Scripts can instead set LAGANOR_SERVER with LAGANOR_TOKEN_FILE or LAGANOR_TOKEN.</value>
+  </data>
+  <data name="LogoutHelp" xml:space="preserve">
+    <value>laganor logout: end the password session and remove the profile from this computer.
+
+Usage:
+  laganor logout [--profile &lt;name&gt;]</value>
+  </data>
+  <data name="OperationFinished" xml:space="preserve">
+    <value>Operation {0}: {1}.</value>
+  </data>
+  <data name="OperationFinishedWithReason" xml:space="preserve">
+    <value>Operation {0}: {1}: {2}</value>
+  </data>
+  <data name="OperationWaiting" xml:space="preserve">
+    <value>Waiting for operation {0}; Ctrl+C stops waiting, not the operation.</value>
+  </data>
+  <data name="PageLine" xml:space="preserve">
+    <value>{0} of {1} shown, from {2}. Use --offset and --limit for more.</value>
+  </data>
+  <data name="Param.action" xml:space="preserve">
+    <value>only records whose action starts with this, for example backup.</value>
+  </data>
+  <data name="Param.actor" xml:space="preserve">
+    <value>only records of this user</value>
+  </data>
+  <data name="Param.backupKind" xml:space="preserve">
+    <value>only this backup kind: full, differential or log</value>
+  </data>
+  <data name="Param.channelId" xml:space="preserve">
+    <value>only deliveries of this channel</value>
+  </data>
+  <data name="Param.confirmation" xml:space="preserve">
+    <value>the key id typed again to confirm</value>
+  </data>
+  <data name="Param.database" xml:space="preserve">
+    <value>the database</value>
+  </data>
+  <data name="Param.days" xml:space="preserve">
+    <value>how many days back</value>
+  </data>
+  <data name="Param.force" xml:space="preserve">
+    <value>true to delete although copies are still recorded on the target</value>
+  </data>
+  <data name="Param.from" xml:space="preserve">
+    <value>from this time (UTC, ISO 8601)</value>
+  </data>
+  <data name="Param.includeRevoked" xml:space="preserve">
+    <value>true to include revoked and expired tokens</value>
+  </data>
+  <data name="Param.jobId" xml:space="preserve">
+    <value>only this job</value>
+  </data>
+  <data name="Param.keyId" xml:space="preserve">
+    <value>only backups encrypted with this key</value>
+  </data>
+  <data name="Param.kind" xml:space="preserve">
+    <value>only this kind of operation</value>
+  </data>
+  <data name="Param.lastEventId" xml:space="preserve">
+    <value>continue after this event</value>
+  </data>
+  <data name="Param.limit" xml:space="preserve">
+    <value>at most this many entries (default 50)</value>
+  </data>
+  <data name="Param.offset" xml:space="preserve">
+    <value>skip this many entries</value>
+  </data>
+  <data name="Param.outcome" xml:space="preserve">
+    <value>only this outcome: success, failure or denied</value>
+  </data>
+  <data name="Param.part" xml:space="preserve">
+    <value>server for the part run on the database server</value>
+  </data>
+  <data name="Param.pointInTimeUtc" xml:space="preserve">
+    <value>restore to this moment (UTC, ISO 8601)</value>
+  </data>
+  <data name="Param.refresh" xml:space="preserve">
+    <value>true to read the source again instead of using cached facts</value>
+  </data>
+  <data name="Param.sourceId" xml:space="preserve">
+    <value>only this source</value>
+  </data>
+  <data name="Param.state" xml:space="preserve">
+    <value>only this state</value>
+  </data>
+  <data name="Param.targetId" xml:space="preserve">
+    <value>only this storage target</value>
+  </data>
+  <data name="Param.targetType" xml:space="preserve">
+    <value>only records about this kind of object</value>
+  </data>
+  <data name="Param.to" xml:space="preserve">
+    <value>until this time (UTC, ISO 8601)</value>
+  </data>
+  <data name="Param.unit" xml:space="preserve">
+    <value>only this database or unit</value>
+  </data>
+  <data name="Param.unitKind" xml:space="preserve">
+    <value>only this kind of unit</value>
+  </data>
+  <data name="PassphrasePrompt" xml:space="preserve">
+    <value>Escrow passphrase: </value>
+  </data>
+  <data name="PasswordPrompt" xml:space="preserve">
+    <value>Password: </value>
+  </data>
+  <data name="PrepareServiceDone" xml:space="preserve">
+    <value>Prepared the data directory {0}.</value>
+  </data>
+  <data name="PrepareServiceDoneForAccount" xml:space="preserve">
+    <value>Prepared the data directory {0} for the service account {1}.</value>
+  </data>
+  <data name="PrepareServiceHelp" xml:space="preserve">
+    <value>laganor local prepare-service: create the data directory and lock its private folder to SYSTEM, the Administrators group and the service account, before the service starts for the first time.
+
+Usage:
+  laganor local prepare-service [--account &lt;name&gt;]
+
+Options:
+  --account   The account the service runs as, for example "NT SERVICE\laganord"; it gets full access to the private folder.
+
+Run it as an administrator. The installers run it for you. List the same account in Secrets:PrivateDirectoryAccounts (for example the environment variable LAGANOR_SECRETS__PRIVATEDIRECTORYACCOUNTS__0) so that the service and this tool accept it. Running it again changes nothing that is already in place; a private folder owned by an untrusted account is refused.</value>
+  </data>
+  <data name="ProfileDefault" xml:space="preserve">
+    <value>Profile {0} is now used when no profile is named.</value>
+  </data>
+  <data name="ProfilesEmpty" xml:space="preserve">
+    <value>No profile is stored. Run 'laganor login'.</value>
+  </data>
+  <data name="ProfilesHelp" xml:space="preserve">
+    <value>laganor profiles: list the stored profiles, or choose the one used when no profile is named.
+
+Usage:
+  laganor profiles
+  laganor profiles use &lt;name&gt;</value>
+  </data>
+  <data name="RecoveryCodePrompt" xml:space="preserve">
+    <value>Recovery code: </value>
+  </data>
+  <data name="RequestDone" xml:space="preserve">
+    <value>Done (HTTP {0}).</value>
+  </data>
+  <data name="SecretPrompt" xml:space="preserve">
+    <value>{0}: </value>
+  </data>
+  <data name="SignedInSession" xml:space="preserve">
+    <value>Signed in as {0} ({1}) on {2}; profile {3}. The session ends after the idle time set on the server.</value>
+  </data>
+  <data name="SignedInToken" xml:space="preserve">
+    <value>Signed in as {0} ({1}) on {2} with an API token; profile {3}.</value>
+  </data>
+  <data name="SignedOut" xml:space="preserve">
+    <value>Signed out; profile {0} removed from this computer.</value>
+  </data>
+  <data name="SignedOutNothing" xml:space="preserve">
+    <value>There is no profile {0} on this computer.</value>
+  </data>
+  <data name="SignedOutToken" xml:space="preserve">
+    <value>Profile {0} removed from this computer. The API token stays valid until it expires or is revoked ('laganor account revoke-token').</value>
+  </data>
+  <data name="SsoAlreadyOff" xml:space="preserve">
+    <value>Single sign-on is already switched off.</value>
+  </data>
+  <data name="SsoDisabled" xml:space="preserve">
+    <value>Single sign-on is switched off; everyone can sign in with a password again. Restart the Laganor service for it to take effect.</value>
+  </data>
+  <data name="SsoHelp" xml:space="preserve">
+    <value>laganor local sso disable: switch single sign-on off without the server, so that people can sign in with their Laganor password again (recovery when the identity provider cannot be reached and password sign-in was limited).
+
+Usage:
+  laganor local sso disable
+
+Run it as the service account or an administrator, then restart the Laganor service.</value>
+  </data>
+  <data name="StagingApplied" xml:space="preserve">
+    <value>Applied. The server recorded it in the audit log; run the checks of the source again.</value>
+  </data>
+  <data name="StagingCommands" xml:space="preserve">
+    <value>These commands will run on this machine:</value>
+  </data>
+  <data name="StagingConfirm" xml:space="preserve">
+    <value>Type yes to apply them: </value>
+  </data>
+  <data name="StagingConfirmWord" xml:space="preserve">
+    <value>yes</value>
+  </data>
+  <data name="StagingFailed" xml:space="preserve">
+    <value>Applying stopped ({0}). The server recorded what was done.</value>
+  </data>
+  <data name="StagingHelp" xml:space="preserve">
+    <value>laganor local staging apply: apply the staging folder fix of a source draft on this machine, with the rights of the account running this command.
+
+Use it when the Laganor service account may not share folders or change permissions. Run it on the machine of the Laganor server, as an administrator (Windows) or root (Linux), signed in with 'laganor login'. The steps come from the server as structured data; the commands are built on this machine, shown, and run only after you confirm. The result is recorded in the audit log.
+
+Usage:
+  laganor local staging apply --draft &lt;id&gt; [--yes] [--profile &lt;name&gt;]
+
+Options:
+  --draft &lt;id&gt;       the source draft (shown in the console and by 'laganor source-drafts get')
+  --yes              apply without asking
+  --profile &lt;name&gt;   use this profile</value>
+  </data>
+  <data name="StagingNotApplied" xml:space="preserve">
+    <value>Nothing was changed.</value>
+  </data>
+  <data name="StagingNotReported" xml:space="preserve">
+    <value>The commands ran, but the server did not accept the report; check the audit log.</value>
+  </data>
+  <data name="StagingUndo" xml:space="preserve">
+    <value>To undo them later:</value>
+  </data>
+  <data name="StateCancelled" xml:space="preserve">
+    <value>cancelled</value>
+  </data>
+  <data name="StateCompletedWithErrors" xml:space="preserve">
+    <value>completed with errors</value>
+  </data>
+  <data name="StateFailed" xml:space="preserve">
+    <value>failed</value>
+  </data>
+  <data name="StateSucceeded" xml:space="preserve">
+    <value>succeeded</value>
+  </data>
+  <data name="StatusHelp" xml:space="preserve">
+    <value>laganor status: show the server, user and role of a profile, checked with the server.
+
+Usage:
+  laganor status [--profile &lt;name&gt;]</value>
+  </data>
+  <data name="StatusLine" xml:space="preserve">
+    <value>Server:  {0}
+User:    {1}
+Role:    {2}
+Sign-in: {3}</value>
+  </data>
+  <data name="TokenPrompt" xml:space="preserve">
+    <value>API token: </value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Laganor command-line tool
+
+Usage:
+  laganor login --server &lt;address&gt; [--user &lt;name&gt;]
+  laganor &lt;group&gt; &lt;action&gt; [arguments] [options]
+  laganor inspect --in &lt;file.enc&gt;
+  laganor decrypt --in &lt;file.enc&gt; --out &lt;file&gt; (--escrow &lt;escrow.json&gt; | --key-hex-file &lt;file&gt;) [--passphrase-file &lt;file&gt;] [--force]
+  laganor local &lt;command&gt;
+
+Working with a server:
+  login, logout, status, profiles   sign in, sign out, show and choose profiles
+  sources, jobs, source-drafts      database servers, their jobs and drafts
+  storage-targets, target-drafts    where backups are stored
+  catalog, restores, runs           stored backups, restores and backup history
+  operations                        long-running tasks (use --wait to wait for one)
+  overview, keys, notifications, secret-sources
+  users, account, administration, settings, audit, configuration, network
+  system, setup, engines, schedules
+
+Without a server:
+  inspect   Show the header of an encrypted backup without decrypting it.
+  decrypt   Decrypt one encrypted backup without a server, vault or catalog.
+  local     Recovery commands on the data directory of this machine (setup token, passwords, network, catalog, staging).
+
+Global options:
+  --lang &lt;en|tr&gt;   Language of the output. Without it, LAGANOR_LANG is used, then the language of the operating system.
+  --help           Show help for laganor, a group or a command.
+
+Run 'laganor &lt;group&gt;' for its actions and 'laganor &lt;group&gt; &lt;action&gt; --help' for the options and exit codes of a command.</value>
+  </data>
+  <data name="VersionLine" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="SetupTokenHelp" xml:space="preserve">
+    <value>laganor local setup-token: show the one-time setup token of a server that has not been set up yet.
+
+Usage:
+  laganor local setup-token [--regenerate]
+
+Options:
+  --regenerate   Replace the token with a new one; the previous token stops working at once.
+
+The command reads the data directory directly (LAGANOR_HOME, laganor.json and the LAGANOR_ variables,
+like laganord), so run it on the server as the service account or as an administrator. It fails once
+the first administrator exists.</value>
+  </data>
+  <data name="ResetPasswordHelp" xml:space="preserve">
+    <value>laganor local reset-password: set a new password for a local user without the server, for recovery.
+
+Usage:
+  laganor local reset-password --user &lt;name&gt;
+  laganor local reset-second-factor --user &lt;name&gt;
+  laganor local network (show | reset)
+
+Options:
+  --user &lt;name&gt;   The user name.
+
+The new password is asked for twice on the console without echo; it is never accepted on the command
+line. Resetting also clears the account lockout and signs the user out everywhere. The command reads
+the data directory directly, so run it on the server as the service account or as an administrator.</value>
+  </data>
+  <data name="SetupTokenShown" xml:space="preserve">
+    <value>One-time setup token:
+
+    {0}
+
+It is valid until the first administrator is created. Treat it like a password.</value>
+  </data>
+  <data name="SetupTokenRegenerated" xml:space="preserve">
+    <value>A new setup token was generated; the previous one no longer works.</value>
+  </data>
+  <data name="NewPasswordPrompt" xml:space="preserve">
+    <value>New password: </value>
+  </data>
+  <data name="ConfirmPasswordPrompt" xml:space="preserve">
+    <value>Repeat the new password: </value>
+  </data>
+  <data name="PasswordReset" xml:space="preserve">
+    <value>The password of {0} was reset. The account lockout was cleared and all of the user&apos;s sessions were signed out.</value>
+  </data>
+  <data name="ErrorDataDirectoryMissing" xml:space="preserve">
+    <value>The data directory {0} has not been initialized; start laganord once first.</value>
+  </data>
+  <data name="ErrorDataDirectoryAccess" xml:space="preserve">
+    <value>The private data directory {0} cannot be used. Run this command as the service account or as an administrator, and check that the directory belongs to one of Laganor&apos;s accounts.</value>
+  </data>
+  <data name="ErrorDatabaseNotCurrent" xml:space="preserve">
+    <value>The Laganor database is missing or needs a migration; start laganord once to bring it up to date.</value>
+  </data>
+  <data name="ErrorVault" xml:space="preserve">
+    <value>The secret vault cannot be opened ({0}).</value>
+  </data>
+  <data name="ErrorSetupCompleted" xml:space="preserve">
+    <value>Setup has already been completed; there is no setup token any more.</value>
+  </data>
+  <data name="ErrorUserNotFound" xml:space="preserve">
+    <value>There is no user with this name.</value>
+  </data>
+  <data name="ErrorPasswordMismatch" xml:space="preserve">
+    <value>The two passwords do not match. Nothing was changed.</value>
+  </data>
+  <data name="ErrorPasswordRejected" xml:space="preserve">
+    <value>The password is not acceptable: {0} Nothing was changed.</value>
+  </data>
+  <data name="PasswordRuleRequired" xml:space="preserve">
+    <value>a password is required.</value>
+  </data>
+  <data name="PasswordRuleTooShort" xml:space="preserve">
+    <value>it must have at least 12 characters.</value>
+  </data>
+  <data name="PasswordRuleTooLong" xml:space="preserve">
+    <value>it must have at most 256 characters.</value>
+  </data>
+  <data name="PasswordRuleMatchesUserName" xml:space="preserve">
+    <value>it must not be the user name.</value>
+  </data>
+  <data name="PasswordRuleInvalidCharacters" xml:space="preserve">
+    <value>it contains characters that are not allowed.</value>
+  </data>
+  <data name="ErrorBootstrap" xml:space="preserve">
+    <value>The bootstrap configuration is not valid ({0}); see docs/configuration.md.</value>
+  </data>
+  <data name="CatalogHelp" xml:space="preserve">
+    <value>laganor local catalog rebuild: rebuild the backup catalog of one storage target from the manifests stored on it.
+
+Usage:
+  laganor local catalog rebuild --target &lt;id&gt;
+
+Options:
+  --target &lt;id&gt;   The id of the storage target.
+
+The command lists every object on the target, opens every manifest with the backup keys in the secret
+vault and records the artifacts and copies it finds. Existing catalog entries are updated, nothing is
+deleted. It reads the data directory directly, so run it on the server as the service account or as an
+administrator.</value>
+  </data>
+  <data name="CatalogRebuilt" xml:space="preserve">
+    <value>Catalog rebuilt from storage target {0}: {1} objects listed, {2} manifests read, {3} artifacts, {4} committed copies, {5} copies with missing data.</value>
+  </data>
+  <data name="CatalogProblem" xml:space="preserve">
+    <value>  {0}: not used ({1})</value>
+  </data>
+  <data name="CatalogProblems" xml:space="preserve">
+    <value>{0} objects could not be used; they are listed above.</value>
+  </data>
+  <data name="ErrorTargetNotFound" xml:space="preserve">
+    <value>There is no storage target with this id.</value>
+  </data>
+  <data name="ErrorStorage" xml:space="preserve">
+    <value>The storage target cannot be used ({0}).</value>
+  </data>
+  <data name="PasswordRuleCompromised" xml:space="preserve">
+    <value>it is in the list of known leaked passwords</value>
+  </data>
+  <data name="ResetSecondFactorHelp" xml:space="preserve">
+    <value>laganor local reset-second-factor: remove the authenticator app (second sign-in step) of a local user without the server, for recovery.
+
+Usage:
+  laganor local reset-second-factor --user &lt;name&gt;
+
+Options:
+  --user &lt;name&gt;   The user name.
+
+The user then signs in with the password alone and can set up the authenticator app again. The recovery
+codes of the user stop working. The command reads the data directory directly, so run it on the server
+as the service account or as an administrator.</value>
+  </data>
+  <data name="SecondFactorReset" xml:space="preserve">
+    <value>The authenticator app of {0} was removed. The user signs in with the password alone until it is set up again.</value>
+  </data>
+  <data name="SecondFactorNotEnabled" xml:space="preserve">
+    <value>{0} has no authenticator app; nothing was changed.</value>
+  </data>
+  <data name="NetworkHelp" xml:space="preserve">
+    <value>laganor local network: show or remove the network settings that the web console stored.
+
+Usage:
+  laganor local network show
+  laganor local network reset
+
+Commands:
+  show    Print the settings stored in private/network.json by the web console.
+  reset   Delete that file, so that laganor.json, the environment and the defaults apply again
+          (localhost:8443 with a certificate created by Laganor). Restart laganord afterwards.
+
+Use reset when the console can no longer be reached after a network change. Settings from laganor.json,
+LAGANOR_ variables and the command line of laganord are not touched. The command reads the data
+directory directly, so run it on the server as the service account or as an administrator.</value>
+  </data>
+  <data name="NetworkShowEmpty" xml:space="preserve">
+    <value>The web console has not stored network settings ({0} does not exist); laganor.json, the environment and the defaults apply.</value>
+  </data>
+  <data name="NetworkShowHeader" xml:space="preserve">
+    <value>Network settings stored by the web console in {0}:</value>
+  </data>
+  <data name="NetworkShowLine" xml:space="preserve">
+    <value>  {0} = {1}</value>
+  </data>
+  <data name="NetworkReset" xml:space="preserve">
+    <value>Removed {0}. Restart laganord to apply laganor.json, the environment and the defaults.</value>
+  </data>
+  <data name="NetworkResetNothing" xml:space="preserve">
+    <value>The web console has not stored network settings ({0} does not exist); nothing was changed.</value>
+  </data>
+</root>

@@ -1,0 +1,82 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <AssemblyName>laganord</AssemblyName>
+    <RootNamespace>Laganor.Server</RootNamespace>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en;tr</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
+    <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+    <PackageReference Include="Serilog.Formatting.Compact" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Laganor.Core\Laganor.Core.csproj" />
+    <ProjectReference Include="..\Laganor.Engines.MySql\Laganor.Engines.MySql.csproj" />
+    <ProjectReference Include="..\Laganor.Engines.SqlServer\Laganor.Engines.SqlServer.csproj" />
+    <ProjectReference Include="..\Laganor.Engines.PostgreSql\Laganor.Engines.PostgreSql.csproj" />
+    <ProjectReference Include="..\Laganor.Secrets.Aws\Laganor.Secrets.Aws.csproj" />
+    <ProjectReference Include="..\Laganor.Secrets.Azure\Laganor.Secrets.Azure.csproj" />
+    <ProjectReference Include="..\Laganor.Secrets.Google\Laganor.Secrets.Google.csproj" />
+    <ProjectReference Include="..\Laganor.Secrets.HashiCorp\Laganor.Secrets.HashiCorp.csproj" />
+    <ProjectReference Include="..\Laganor.Storage.FileSystem\Laganor.Storage.FileSystem.csproj" />
+    <ProjectReference Include="..\Laganor.Storage.S3\Laganor.Storage.S3.csproj" />
+    <ProjectReference Include="..\Laganor.Storage.AzureBlob\Laganor.Storage.AzureBlob.csproj" />
+    <ProjectReference Include="..\Laganor.Storage.GoogleDrive\Laganor.Storage.GoogleDrive.csproj" />
+    <ProjectReference Include="..\Laganor.Storage.Sftp\Laganor.Storage.Sftp.csproj" />
+    <ProjectReference Include="..\Laganor.Storage.GoogleDrive\Laganor.Storage.GoogleDrive.csproj" />
+    <ProjectReference Include="..\Laganor.Notifications\Laganor.Notifications.csproj" />
+    <ProjectReference Include="..\Laganor.Persistence\Laganor.Persistence.csproj" />
+    <ProjectReference Include="..\Laganor.Platform\Laganor.Platform.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <LaganorWebDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'Laganor.Web'))</LaganorWebDirectory>
+    <LaganorWebOutput>$(LaganorWebDirectory)dist</LaganorWebOutput>
+    <LaganorWebStamp>$(LaganorWebOutput)/.laganor-build</LaganorWebStamp>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <LaganorWebInput Include="$(LaganorWebDirectory)src/**/*;$(LaganorWebDirectory)public/**/*;$(LaganorWebDirectory)api/**/*;$(LaganorWebDirectory)scripts/**/*" />
+    <LaganorWebInput Include="$(LaganorWebDirectory)index.html;$(LaganorWebDirectory)package.json;$(LaganorWebDirectory)package-lock.json;$(LaganorWebDirectory)vite.config.ts;$(LaganorWebDirectory)svelte.config.js;$(LaganorWebDirectory)tsconfig.json" />
+  </ItemGroup>
+
+  <Target Name="LaganorBuildWebConsole"
+          BeforeTargets="AssignTargetPaths"
+          Condition="'$(LaganorSkipWebBuild)' != 'true' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="@(LaganorWebInput)"
+          Outputs="$(LaganorWebStamp)">
+    <Exec Command="node --version" EchoOff="true" StandardOutputImportance="low" StandardErrorImportance="low" IgnoreExitCode="true" ContinueOnError="true">
+      <Output TaskParameter="ExitCode" PropertyName="_LaganorNodeExitCode" />
+    </Exec>
+    <Error Condition="'$(_LaganorNodeExitCode)' != '0'"
+           Text="Building laganord needs Node.js 26 or later on the PATH to build the web console in src/Laganor.Web. Install Node.js from nodejs.org and build again, or pass -p:LaganorSkipWebBuild=true to build a server without the web console." />
+    <Exec Command="node scripts/build.mjs" WorkingDirectory="$(LaganorWebDirectory)" />
+  </Target>
+
+  <Target Name="LaganorEmbedWebConsole" BeforeTargets="AssignTargetPaths" DependsOnTargets="LaganorBuildWebConsole">
+    <ItemGroup>
+      <_LaganorWebFile Include="$(LaganorWebOutput)/**/*" Exclude="$(LaganorWebStamp)" />
+      <EmbeddedResource Include="@(_LaganorWebFile)" LogicalName="laganor-web/%(_LaganorWebFile.RecursiveDir)%(_LaganorWebFile.Filename)%(_LaganorWebFile.Extension)" WithCulture="false" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Laganor.Server.Tests" />
+    <InternalsVisibleTo Include="Laganor.Server.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\docs\encryption-format.md" LogicalName="laganor-reference/encryption-format.md" WithCulture="false" />
+    <EmbeddedResource Include="..\..\docs\reference\decrypt_laganor_backup.py" LogicalName="laganor-reference/decrypt_laganor_backup.py" WithCulture="false" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,46 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Laganor.Cli/Laganor.Cli.csproj" />
+    <Project Path="src/Laganor.Core/Laganor.Core.csproj" />
+    <Project Path="src/Laganor.Engines.MySql/Laganor.Engines.MySql.csproj" />
+    <Project Path="src/Laganor.Engines.PostgreSql/Laganor.Engines.PostgreSql.csproj" />
+    <Project Path="src/Laganor.Engines.SqlServer/Laganor.Engines.SqlServer.csproj" />
+    <Project Path="src/Laganor.Notifications/Laganor.Notifications.csproj" />
+    <Project Path="src/Laganor.Persistence/Laganor.Persistence.csproj" />
+    <Project Path="src/Laganor.Platform/Laganor.Platform.csproj" />
+    <Project Path="src/Laganor.Secrets.Aws/Laganor.Secrets.Aws.csproj" />
+    <Project Path="src/Laganor.Secrets.Azure/Laganor.Secrets.Azure.csproj" />
+    <Project Path="src/Laganor.Secrets.Google/Laganor.Secrets.Google.csproj" />
+    <Project Path="src/Laganor.Secrets.HashiCorp/Laganor.Secrets.HashiCorp.csproj" />
+    <Project Path="src/Laganor.Server/Laganor.Server.csproj" />
+    <Project Path="src/Laganor.Storage.AzureBlob/Laganor.Storage.AzureBlob.csproj" />
+    <Project Path="src/Laganor.Storage.FileSystem/Laganor.Storage.FileSystem.csproj" />
+    <Project Path="src/Laganor.Storage.GoogleDrive/Laganor.Storage.GoogleDrive.csproj" />
+    <Project Path="src/Laganor.Storage.S3/Laganor.Storage.S3.csproj" />
+    <Project Path="src/Laganor.Storage.Sftp/Laganor.Storage.Sftp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Laganor.Cli.Tests/Laganor.Cli.Tests.csproj" />
+    <Project Path="tests/Laganor.Core.Tests/Laganor.Core.Tests.csproj" />
+    <Project Path="tests/Laganor.Engines.MySql.IntegrationTests/Laganor.Engines.MySql.IntegrationTests.csproj" />
+    <Project Path="tests/Laganor.Engines.MySql.Tests/Laganor.Engines.MySql.Tests.csproj" />
+    <Project Path="tests/Laganor.Engines.PostgreSql.FakeTool/Laganor.Engines.PostgreSql.FakeTool.csproj" />
+    <Project Path="tests/Laganor.Engines.PostgreSql.IntegrationTests/Laganor.Engines.PostgreSql.IntegrationTests.csproj" />
+    <Project Path="tests/Laganor.Engines.PostgreSql.Tests/Laganor.Engines.PostgreSql.Tests.csproj" />
+    <Project Path="tests/Laganor.Engines.SqlServer.IntegrationTests/Laganor.Engines.SqlServer.IntegrationTests.csproj" />
+    <Project Path="tests/Laganor.Engines.SqlServer.Tests/Laganor.Engines.SqlServer.Tests.csproj" />
+    <Project Path="tests/Laganor.Notifications.Tests/Laganor.Notifications.Tests.csproj" />
+    <Project Path="tests/Laganor.Persistence.Tests/Laganor.Persistence.Tests.csproj" />
+    <Project Path="tests/Laganor.Platform.Tests/Laganor.Platform.Tests.csproj" />
+    <Project Path="tests/Laganor.Platform.TestWorker/Laganor.Platform.TestWorker.csproj" />
+    <Project Path="tests/Laganor.Secrets.Tests/Laganor.Secrets.Tests.csproj" />
+    <Project Path="tests/Laganor.Server.IntegrationTests/Laganor.Server.IntegrationTests.csproj" />
+    <Project Path="tests/Laganor.Server.Tests/Laganor.Server.Tests.csproj" />
+    <Project Path="tests/Laganor.Storage.Contract/Laganor.Storage.Contract.csproj" />
+    <Project Path="tests/Laganor.Storage.AzureBlob.Tests/Laganor.Storage.AzureBlob.Tests.csproj" />
+    <Project Path="tests/Laganor.Storage.FileSystem.Tests/Laganor.Storage.FileSystem.Tests.csproj" />
+    <Project Path="tests/Laganor.Storage.S3.Tests/Laganor.Storage.S3.Tests.csproj" />
+    <Project Path="tests/Laganor.Storage.GoogleDrive.Tests/Laganor.Storage.GoogleDrive.Tests.csproj" />
+    <Project Path="tests/Laganor.Storage.Sftp.Tests/Laganor.Storage.Sftp.Tests.csproj" />
+  </Folder>
+</Solution>

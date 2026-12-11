@@ -1,0 +1,2835 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="api.method-not-allowed" xml:space="preserve">
+    <value>Bu kaynakta bu yönteme izin verilmiyor.</value>
+  </data>
+  <data name="api.not-found" xml:space="preserve">
+    <value>Kaynak bulunamadı.</value>
+  </data>
+  <data name="api.paging-invalid" xml:space="preserve">
+    <value>offset 0 veya daha büyük, limit ise 1 ile 500 arasında olmalıdır.</value>
+  </data>
+  <data name="api.precondition-failed" xml:space="preserve">
+    <value>Kaynak başka biri tarafından değiştirildi; yeniden okuyup tekrar deneyin.</value>
+  </data>
+  <data name="api.precondition-required" xml:space="preserve">
+    <value>Bu değişiklik, okuduğunuz sürümü içeren bir If-Match başlığı gerektirir.</value>
+  </data>
+  <data name="api.rate-limited" xml:space="preserve">
+    <value>Çok fazla istek gönderildi; daha sonra tekrar deneyin.</value>
+  </data>
+  <data name="api.request-body-invalid" xml:space="preserve">
+    <value>İstek gövdesi beklenen yapıda geçerli bir JSON değil.</value>
+  </data>
+  <data name="api.request-invalid" xml:space="preserve">
+    <value>İstek geçersiz.</value>
+  </data>
+  <data name="api.request-too-large" xml:space="preserve">
+    <value>İstek çok büyük.</value>
+  </data>
+  <data name="api.unsupported-media-type" xml:space="preserve">
+    <value>İstek gövdesi JSON (application/json) olmalıdır.</value>
+  </data>
+  <data name="api.validation-failed" xml:space="preserve">
+    <value>Bir veya daha fazla değer geçersiz.</value>
+  </data>
+  <data name="auth.authentication-required" xml:space="preserve">
+    <value>Bu uç noktayı kullanmak için oturum açın veya bir API belirteci gönderin.</value>
+  </data>
+  <data name="auth.cross-site-request" xml:space="preserve">
+    <value>Başka sitelerden gelen istekler kabul edilmiyor.</value>
+  </data>
+  <data name="auth.csrf-token-invalid" xml:space="preserve">
+    <value>İstekte geçerli bir CSRF belirteci yok.</value>
+  </data>
+  <data name="auth.current-password-invalid" xml:space="preserve">
+    <value>Mevcut parola yanlış.</value>
+  </data>
+  <data name="auth.forbidden" xml:space="preserve">
+    <value>Bu işlemi yapma yetkiniz yok.</value>
+  </data>
+  <data name="auth.invalid-credentials" xml:space="preserve">
+    <value>Kullanıcı adı veya parola yanlış ya da hesap şu anda oturum açamıyor.</value>
+  </data>
+  <data name="check.sqlserver.availability-group" xml:space="preserve">
+    <value>Kullanılabilirlik grubu</value>
+  </data>
+  <data name="check.sqlserver.direct-write" xml:space="preserve">
+    <value>Depolamaya doğrudan yazma</value>
+  </data>
+  <data name="check.storage.existing-copies" xml:space="preserve">
+    <value>Mevcut yedekler</value>
+  </data>
+  <data name="core.copy-already-there" xml:space="preserve">
+    <value>Bu yedek o hedefte zaten var.</value>
+  </data>
+  <data name="core.copy-in-progress" xml:space="preserve">
+    <value>Bu yedek o hedefe zaten yazılıyor.</value>
+  </data>
+  <data name="core.copy-key-unusable" xml:space="preserve">
+    <value>Yedek kullanılabilir bir şifreleme anahtarı belirtmiyor; bu yüzden başka hedefe yazılamaz.</value>
+  </data>
+  <data name="core.copy-same-target" xml:space="preserve">
+    <value>Bir yedek, okunduğu hedefe kopyalanamaz.</value>
+  </data>
+  <data name="core.direct-write-unavailable" xml:space="preserve">
+    <value>Kaynak yedekleri doğrudan, şu an bunları alamayan bir depolama hedefine yazıyor; hiçbir şey yedeklenmedi.</value>
+  </data>
+  <data name="core.direct-write-unavailable.fix" xml:space="preserve">
+    <value>Depolama hedefinin kaynakta hâlâ bulunduğunu, HTTPS ve erişim anahtarıyla erişildiğini ve nesne kilidi olmadığını denetleyin ya da doğrudan yazmayı kapatın.</value>
+  </data>
+  <data name="core.drill-already-running" xml:space="preserve">
+    <value>Bu kaynağın bir geri yükleme tatbikatı zaten sürüyor.</value>
+  </data>
+  <data name="core.drill-already-running.fix" xml:space="preserve">
+    <value>Bitmesini bekleyin; Görevler sekmesinden izlenebilir.</value>
+  </data>
+  <data name="core.drill-blocked" xml:space="preserve">
+    <value>Engelleyen bir denetim geçmediği için tatbikatın geri yüklemesi başlayamadı.</value>
+  </data>
+  <data name="core.drill-blocked.fix" xml:space="preserve">
+    <value>Geçmeyen denetimi görmek için kaynağın geri yükleme sayfasını açıp aynı geri yüklemeyi değerlendirin.</value>
+  </data>
+  <data name="core.drill-database-not-restorable" xml:space="preserve">
+    <value>Bu veritabanının geri yüklenecek kayıtlı bir yedeği yok.</value>
+  </data>
+  <data name="core.drill-database-not-restorable.fix" xml:space="preserve">
+    <value>Veritabanını yedekleyin ya da tatbikat planının veritabanlarından çıkarın.</value>
+  </data>
+  <data name="core.drill-name-taken" xml:space="preserve">
+    <value>Tatbikat kopyasının adını taşıyan ve önceki bir tatbikattan kalmayan bir veritabanı zaten var; ona dokunulmadı.</value>
+  </data>
+  <data name="core.drill-name-taken.fix" xml:space="preserve">
+    <value>Hedef sunucudaki o veritabanını yeniden adlandırın ya da kaldırın, veya tatbikat için başka bir hedef seçin.</value>
+  </data>
+  <data name="core.drill-nothing-to-drill" xml:space="preserve">
+    <value>Bu kaynağın tatbikat yapılacak bir yedeği henüz yok.</value>
+  </data>
+  <data name="core.drill-nothing-to-drill.fix" xml:space="preserve">
+    <value>Önce bir yedek alın; tatbikat en yeni geri yükleme noktasını kullanır.</value>
+  </data>
+  <data name="core.drill-target-missing" xml:space="preserve">
+    <value>Tatbikatın geri yüklediği kaynak artık yok.</value>
+  </data>
+  <data name="core.drill-target-missing.fix" xml:space="preserve">
+    <value>Tatbikat planında başka bir hedef seçin.</value>
+  </data>
+  <data name="core.drill-timed-out" xml:space="preserve">
+    <value>Tatbikat süre sınırını aştı ve durduruldu; tatbikat kopyası kaldırıldı.</value>
+  </data>
+  <data name="core.drill-timed-out.fix" xml:space="preserve">
+    <value>Tatbikat planının süre sınırını artırın ya da bir seferde daha az veritabanında tatbikat yapın.</value>
+  </data>
+  <data name="core.secret-unavailable" xml:space="preserve">
+    <value>Kaynağın parolası ya da anahtarı sır kaynağından okunamadı; bu yüzden hiçbir şey yedeklenmedi.</value>
+  </data>
+  <data name="core.secret-unavailable.fix" xml:space="preserve">
+    <value>Yönetim, Sır kaynakları sayfasını açın: kaynağa ulaşılabildiğini ve Laganor'un sırrı hâlâ okuyabildiğini denetleyin, ardından yeniden okuyun.</value>
+  </data>
+  <data name="core.direct-write-confirmation-mismatch" xml:space="preserve">
+    <value>Onaylamak için kaynağın adını gösterildiği gibi yazın.</value>
+  </data>
+  <data name="core.direct-write-engine-unsupported" xml:space="preserve">
+    <value>Bu veritabanı motoru yedekleri doğrudan depolamaya yazamaz.</value>
+  </data>
+  <data name="core.direct-write-target-not-on-source" xml:space="preserve">
+    <value>Depolama hedefi, kaynağın depolama hedeflerinden biri olmalı.</value>
+  </data>
+  <data name="core.direct-write-target-unsupported" xml:space="preserve">
+    <value>Veritabanı sunucusu bu depolama hedefine doğrudan yazamaz. Hedef S3 uyumlu olmalı, HTTPS ile erişilmeli, anahtarı ve gizli değeri iki nokta içermeyen bir erişim anahtarıyla oturum açmalı ve nesne kilidi olmamalı.</value>
+  </data>
+  <data name="google-drive.access-denied" xml:space="preserve">
+    <value>Hesap bu Google Drive konumunu kullanamıyor.</value>
+  </data>
+  <data name="google-drive.access-denied.fix" xml:space="preserve">
+    <value>Google Cloud projesinde Google Drive API'nin açık olduğunu ve hesabın klasöre yazabildiğini denetleyin.</value>
+  </data>
+  <data name="google-drive.authorization-expired" xml:space="preserve">
+    <value>Google artık Google hesabına olan bağlantıyı kabul etmiyor.</value>
+  </data>
+  <data name="google-drive.authorization-expired.fix" xml:space="preserve">
+    <value>Hedefi düzenleyin ve Google hesabını yeniden bağlayın. OAuth uygulaması Testing durumundaysa Google bağlantıyı 7 gün sonra sonlandırır; kalıcı olması için uygulamayı yayımlayın (In production).</value>
+  </data>
+  <data name="google-drive.cannot-delete" xml:space="preserve">
+    <value>Hesap burada dosya silemiyor.</value>
+  </data>
+  <data name="google-drive.cannot-delete.fix" xml:space="preserve">
+    <value>Paylaşılan sürücüde yalnızca Manager kalıcı silebilir: hizmet hesabını Manager yapın ya da Çöp kutusuna taşı seçeneğini seçin.</value>
+  </data>
+  <data name="google-drive.client-id-required" xml:space="preserve">
+    <value>OAuth istemcisinin istemci kimliğini girin.</value>
+  </data>
+  <data name="google-drive.client-invalid" xml:space="preserve">
+    <value>Google istemci kimliğini ya da istemci sırrını kabul etmiyor.</value>
+  </data>
+  <data name="google-drive.client-invalid.fix" xml:space="preserve">
+    <value>İstemci kimliğini ve istemci sırrını Google Auth Platform, Clients altından yeniden kopyalayın.</value>
+  </data>
+  <data name="google-drive.client-secret-required" xml:space="preserve">
+    <value>Google hesabını bağlamadan önce OAuth istemcisinin istemci sırrını girin.</value>
+  </data>
+  <data name="google-drive.daily-upload-limit" xml:space="preserve">
+    <value>Günlük Google Drive yükleme sınırına (hesap başına 750 GB) ulaşıldı.</value>
+  </data>
+  <data name="google-drive.daily-upload-limit.fix" xml:space="preserve">
+    <value>Laganor daha sonra yeniden dener; büyük yedekleri birkaç güne yayın ya da onlar için başka bir hedef kullanın.</value>
+  </data>
+  <data name="google-drive.folder-invalid" xml:space="preserve">
+    <value>Klasör, Laganor/backups gibi klasör adlarından oluşan bir yol olmalı.</value>
+  </data>
+  <data name="google-drive.folder-shared" xml:space="preserve">
+    <value>Yedek klasörü hesabın dışına paylaşılmış.</value>
+  </data>
+  <data name="google-drive.folder-shared.detail" xml:space="preserve">
+    <value>Klasörü şunlar açabilir: {reasonText}.</value>
+  </data>
+  <data name="google-drive.folder-shared.fix" xml:space="preserve">
+    <value>Google Drive'da klasörün bağlantı paylaşımını kaldırın (Paylaş, Genel erişim, Kısıtlı).</value>
+  </data>
+  <data name="google-drive.not-authorized" xml:space="preserve">
+    <value>Google hesabı bağlı değil.</value>
+  </data>
+  <data name="google-drive.not-authorized.fix" xml:space="preserve">
+    <value>Google hesabını bağla düğmesini kullanın ve Google'da Laganor'a izin verin.</value>
+  </data>
+  <data name="google-drive.policy-my-drive" xml:space="preserve">
+    <value>Laganor Google'dan yalnızca kendi oluşturduğu dosyalara erişim ister (drive.file); Drive'daki diğer dosyaları göremez.</value>
+  </data>
+  <data name="google-drive.policy-shared-drive" xml:space="preserve">
+    <value>Hizmet hesabını paylaşılan sürücüye gösterilen rolle ekleyin; yedekleri kalıcı silmek için Manager gerekir.</value>
+  </data>
+  <data name="google-drive.quota-exceeded" xml:space="preserve">
+    <value>Google Drive depolama alanı dolu.</value>
+  </data>
+  <data name="google-drive.quota-exceeded.fix" xml:space="preserve">
+    <value>Google hesabında yer açın ya da ek depolama alın; çöp kutusundaki dosyalar da sayılır.</value>
+  </data>
+  <data name="google-drive.rate-limited" xml:space="preserve">
+    <value>Google Drive yavaşlamayı istedi.</value>
+  </data>
+  <data name="google-drive.reason-anyone" xml:space="preserve">
+    <value>bağlantıya sahip herkes</value>
+  </data>
+  <data name="google-drive.reason-domain" xml:space="preserve">
+    <value>kuruluştaki herkes</value>
+  </data>
+  <data name="google-drive.request-failed" xml:space="preserve">
+    <value>Google Drive isteği reddetti.</value>
+  </data>
+  <data name="google-drive.service-account-key-invalid" xml:space="preserve">
+    <value>Hizmet hesabı anahtarı eksik ya da bir Google hizmet hesabı anahtarı değil.</value>
+  </data>
+  <data name="google-drive.service-account-key-invalid.fix" xml:space="preserve">
+    <value>IAM and Admin, Service accounts, Keys altında yeni bir JSON anahtar oluşturup yapıştırın.</value>
+  </data>
+  <data name="google-drive.service-account-no-quota" xml:space="preserve">
+    <value>Hizmet hesabının kendi depolama alanı yoktur.</value>
+  </data>
+  <data name="google-drive.service-account-no-quota.fix" xml:space="preserve">
+    <value>Google Workspace'te bir paylaşılan sürücü kullanın ve hizmet hesabını ona ekleyin.</value>
+  </data>
+  <data name="google-drive.service-account-refused" xml:space="preserve">
+    <value>Google hizmet hesabı anahtarını kabul etmiyor.</value>
+  </data>
+  <data name="google-drive.service-account-refused.fix" xml:space="preserve">
+    <value>Anahtar silinmiş ya da hizmet hesabı kapatılmış olabilir; yeni bir anahtar oluşturun.</value>
+  </data>
+  <data name="google-drive.setting-invalid" xml:space="preserve">
+    <value>Değer geçerli değil.</value>
+  </data>
+  <data name="google-drive.shared-drive-not-found" xml:space="preserve">
+    <value>Paylaşılan sürücü yok ya da hizmet hesabı onun üyesi değil.</value>
+  </data>
+  <data name="google-drive.shared-drive-not-found.fix" xml:space="preserve">
+    <value>Kimliği denetleyin ve hizmet hesabını paylaşılan sürücüye Manager olarak ekleyin.</value>
+  </data>
+  <data name="google-drive.shared-drive-required" xml:space="preserve">
+    <value>Paylaşılan sürücünün kimliğini girin.</value>
+  </data>
+  <data name="google-drive.unknown-setting" xml:space="preserve">
+    <value>Bu ayar Google Drive hedefleri için tanınmıyor.</value>
+  </data>
+  <data name="google-drive.unreachable" xml:space="preserve">
+    <value>Google Drive'a ulaşılamıyor.</value>
+  </data>
+  <data name="google-drive.unreachable.fix" xml:space="preserve">
+    <value>Bu makinenin googleapis.com adresine HTTPS ile, vekil sunucu üzerinden de ulaşabildiğini denetleyin.</value>
+  </data>
+  <data name="google-drive.unsupported-key" xml:space="preserve">
+    <value>Depolama anahtarı Google Drive'da saklanamıyor.</value>
+  </data>
+  <data name="identity.display-name-invalid" xml:space="preserve">
+    <value>Görünen ad en fazla 128 karakter olabilir ve denetim karakteri içeremez.</value>
+  </data>
+  <data name="identity.last-administrator" xml:space="preserve">
+    <value>Etkin son yönetici silinemez, devre dışı bırakılamaz veya başka bir role atanamaz.</value>
+  </data>
+  <data name="identity.password-invalid-characters" xml:space="preserve">
+    <value>Parola izin verilmeyen karakterler içeriyor.</value>
+  </data>
+  <data name="identity.password-matches-user-name" xml:space="preserve">
+    <value>Parola, kullanıcı adıyla aynı olamaz.</value>
+  </data>
+  <data name="identity.password-required" xml:space="preserve">
+    <value>Parola gereklidir.</value>
+  </data>
+  <data name="identity.password-too-long" xml:space="preserve">
+    <value>Parola en fazla 256 karakter olabilir.</value>
+  </data>
+  <data name="identity.password-too-short" xml:space="preserve">
+    <value>Parola en az 12 karakter olmalıdır.</value>
+  </data>
+  <data name="identity.setup-already-completed" xml:space="preserve">
+    <value>Kurulum zaten tamamlandı.</value>
+  </data>
+  <data name="identity.too-many-tokens" xml:space="preserve">
+    <value>Bu kullanıcının etkin API belirteci sayısı üst sınıra ulaştı.</value>
+  </data>
+  <data name="identity.user-name-invalid" xml:space="preserve">
+    <value>Kullanıcı adı boşluksuzdur ve 1 ile 64 arasında harf, rakam veya . _ - @ karakterinden oluşur.</value>
+  </data>
+  <data name="identity.user-name-taken" xml:space="preserve">
+    <value>Bu kullanıcı adı başka bir kullanıcıya ait.</value>
+  </data>
+  <data name="identity.user-signs-in-with-sso" xml:space="preserve">
+    <value>Bu kullanıcı tek oturum açmayla giriyor; Laganor parolası ya da kimlik doğrulayıcı uygulaması yok, bunları kimlik sağlayıcı yönetir.</value>
+  </data>
+  <data name="job.previous-run-running" xml:space="preserve">
+    <value>Zamanlanan başlangıçta işin önceki çalışması hâlâ sürüyordu.</value>
+  </data>
+  <data name="job.previous-run-running.fix" xml:space="preserve">
+    <value>İşe daha uzun bir aralık verin ya da çalışmalarının neden bu kadar sürdüğünü inceleyin.</value>
+  </data>
+  <data name="job.start-too-late" xml:space="preserve">
+    <value>Zamanlayıcı başlangıcı çok geç gördü; servis durmuştu ya da makine uykudaydı ve iş kaçırılan başlangıçları çalıştırmıyor.</value>
+  </data>
+  <data name="job.start-too-late.fix" xml:space="preserve">
+    <value>İşi şimdi çalıştırın ya da iş için "Kaçırılan başlangıcı çalıştır" seçeneğini açın.</value>
+  </data>
+  <data name="job.unit-unsupported" xml:space="preserve">
+    <value>Bu motor bu tür yedeği bu kapsamla alamaz; öteki kapsamı seçin (her veritabanı ayrı ya da sunucunun tamamı).</value>
+  </data>
+  <data name="notify.authentication-failed" xml:space="preserve">
+    <value>Alıcı oturum açmayı reddetti.</value>
+  </data>
+  <data name="notify.authentication-failed.fix" xml:space="preserve">
+    <value>Kanalın kullanıcı adını, parolasını ya da belirtecini denetleyin.</value>
+  </data>
+  <data name="notify.event-unknown" xml:space="preserve">
+    <value>Listedeki bir olay bilinmiyor ya da iki kez yazılmış.</value>
+  </data>
+  <data name="notify.failed" xml:space="preserve">
+    <value>İleti gönderilemedi.</value>
+  </data>
+  <data name="notify.insecure-address" xml:space="preserve">
+    <value>Bu, veriyi şifrelemeden gönderir.</value>
+  </data>
+  <data name="notify.insecure-address.fix" xml:space="preserve">
+    <value>Bir https adresi ya da posta hesabıyla birlikte bağlantı güvenliği kullanın.</value>
+  </data>
+  <data name="notify.language-unknown" xml:space="preserve">
+    <value>Bu dil sunulmuyor.</value>
+  </data>
+  <data name="notify.recipient-rejected" xml:space="preserve">
+    <value>Posta sunucusu bir alıcı adresini reddetti.</value>
+  </data>
+  <data name="notify.rejected" xml:space="preserve">
+    <value>Alıcı iletiyi reddetti.</value>
+  </data>
+  <data name="notify.secret-missing" xml:space="preserve">
+    <value>Kanalın saklanan bir gizli değeri eksik.</value>
+  </data>
+  <data name="notify.secret-missing.fix" xml:space="preserve">
+    <value>Değeri kanalda yeniden girin.</value>
+  </data>
+  <data name="notify.secret-value-not-allowed" xml:space="preserve">
+    <value>Gizli değer ayar olarak değil, gizli değer olarak gönderilmelidir.</value>
+  </data>
+  <data name="notify.setting-invalid" xml:space="preserve">
+    <value>Bu değer geçerli değil.</value>
+  </data>
+  <data name="notify.setting-required" xml:space="preserve">
+    <value>Bu değer gerekli.</value>
+  </data>
+  <data name="notify.source-unknown" xml:space="preserve">
+    <value>Seçilen bir kaynak yok.</value>
+  </data>
+  <data name="notify.timed-out" xml:space="preserve">
+    <value>Alıcı zamanında yanıt vermedi.</value>
+  </data>
+  <data name="notify.tls-failed" xml:space="preserve">
+    <value>Alıcıyla güvenli bağlantı kurulamadı.</value>
+  </data>
+  <data name="notify.tls-failed.fix" xml:space="preserve">
+    <value>Bağlantı güvenliği ayarını ve alıcının sertifikasını denetleyin.</value>
+  </data>
+  <data name="notify.unknown-kind" xml:space="preserve">
+    <value>Kanalın türü bilinmiyor.</value>
+  </data>
+  <data name="notify.unreachable" xml:space="preserve">
+    <value>Alıcıya ulaşılamadı.</value>
+  </data>
+  <data name="notify.unreachable.fix" xml:space="preserve">
+    <value>Adresi ve portu, ayrıca bu sunucunun oraya bağlanabildiğini denetleyin.</value>
+  </data>
+  <data name="overview.heartbeat-failed" xml:space="preserve">
+    <value>Dış izleyiciye gönderilen son nabız isteği başarısız oldu.</value>
+  </data>
+  <data name="overview.job-start-missed" xml:space="preserve">
+    <value>Bir işin zamanlanmış başlangıcı kaçırıldı ve o zamandan beri işin başarılı bir yedeği yok.</value>
+  </data>
+  <data name="overview.source-direct-write" xml:space="preserve">
+    <value>Veritabanı sunucusu bu kaynağın yedeklerini doğrudan depolamaya yazıyor; Laganor bunları şifrelemiyor.</value>
+  </data>
+  <data name="persistence.secret-value-not-allowed" xml:space="preserve">
+    <value>Gizli değerler burada saklanamaz; gizli değeri kasada saklayıp adına başvurun.</value>
+  </data>
+  <data name="persistence.too-many-values" xml:space="preserve">
+    <value>Çok fazla değer var.</value>
+  </data>
+  <data name="persistence.value-duplicate" xml:space="preserve">
+    <value>Değer yineleniyor.</value>
+  </data>
+  <data name="persistence.value-invalid-format" xml:space="preserve">
+    <value>Değerin biçimi geçersiz.</value>
+  </data>
+  <data name="persistence.value-out-of-range" xml:space="preserve">
+    <value>Değer izin verilen aralığın dışında.</value>
+  </data>
+  <data name="persistence.value-required" xml:space="preserve">
+    <value>Bir değer gereklidir.</value>
+  </data>
+  <data name="persistence.value-too-long" xml:space="preserve">
+    <value>Değer çok uzun.</value>
+  </data>
+  <data name="secrets.access-denied" xml:space="preserve">
+    <value>Sır kaynağı erişimi reddetti.</value>
+  </data>
+  <data name="secrets.access-denied.fix" xml:space="preserve">
+    <value>Kaynağın kimlik bilgilerini ve bu kimliğin bu sırrı okuma izni olup olmadığını denetleyin.</value>
+  </data>
+  <data name="secrets.failed" xml:space="preserve">
+    <value>Sır okunamadı.</value>
+  </data>
+  <data name="secrets.field-not-found" xml:space="preserve">
+    <value>Sırda bu adda bir alan yok.</value>
+  </data>
+  <data name="secrets.field-not-found.fix" xml:space="preserve">
+    <value>Sırrın içerdiği bir alanın adını girin ya da sır tek bir değerse alanı boş bırakın.</value>
+  </data>
+  <data name="secrets.field-required" xml:space="preserve">
+    <value>Bu kaynak her sırda birden fazla değer tutar; kullanılacak alanı belirtin.</value>
+  </data>
+  <data name="secrets.insecure-address" xml:space="preserve">
+    <value>Bu adres sırları şifrelemeden taşır.</value>
+  </data>
+  <data name="secrets.insecure-address.fix" xml:space="preserve">
+    <value>Bir https adresi kullanın; şifresiz http yalnızca bu makinedeki bir adres için kabul edilir.</value>
+  </data>
+  <data name="secrets.invalid-response" xml:space="preserve">
+    <value>Sır kaynağı Laganor'ın anlamadığı bir yanıt verdi.</value>
+  </data>
+  <data name="secrets.path-invalid" xml:space="preserve">
+    <value>Bu yol bu kaynak için geçerli değil.</value>
+  </data>
+  <data name="secrets.reference-read-only" xml:space="preserve">
+    <value>Bu sır dış bir kaynaktan geliyor ve Laganor'da değiştirilemez.</value>
+  </data>
+  <data name="secrets.secret-not-found" xml:space="preserve">
+    <value>Sır kaynağında böyle bir sır yok ya da sır kapalı veya boş.</value>
+  </data>
+  <data name="secrets.secret-not-found.fix" xml:space="preserve">
+    <value>Kaynaktaki sırrın yolunu ve sürümünü denetleyin.</value>
+  </data>
+  <data name="secrets.secret-value-not-allowed" xml:space="preserve">
+    <value>Kimlik bilgileri ayarlara değil, sır alanlarına girilir.</value>
+  </data>
+  <data name="secrets.setting-invalid" xml:space="preserve">
+    <value>Bu değer geçerli değil.</value>
+  </data>
+  <data name="secrets.setting-required" xml:space="preserve">
+    <value>Bu değer gerekli.</value>
+  </data>
+  <data name="secrets.source-disabled" xml:space="preserve">
+    <value>Sır kaynağı kapalı.</value>
+  </data>
+  <data name="secrets.source-disabled.fix" xml:space="preserve">
+    <value>Kaynağı açın ya da sırrı başka bir kaynağa bağlayın.</value>
+  </data>
+  <data name="secrets.source-in-use" xml:space="preserve">
+    <value>Bu kaynaktan hâlâ sır okunuyor.</value>
+  </data>
+  <data name="secrets.source-in-use.fix" xml:space="preserve">
+    <value>Önce bu sırları başka bir kaynağa bağlayın ya da değerlerini Laganor'a girin.</value>
+  </data>
+  <data name="secrets.source-unknown" xml:space="preserve">
+    <value>Bu kimlikte bir sır kaynağı yok.</value>
+  </data>
+  <data name="secrets.source-unreachable" xml:space="preserve">
+    <value>Sır kaynağına ulaşılamıyor.</value>
+  </data>
+  <data name="secrets.source-unreachable.fix" xml:space="preserve">
+    <value>Adresi, ağ yolunu ve hizmetin çalıştığını denetleyin. Laganor, kaynağın izin verdiği süre boyunca son değeri kullanmaya devam eder.</value>
+  </data>
+  <data name="secrets.unknown-kind" xml:space="preserve">
+    <value>Bu tür sır kaynağı kullanılamıyor.</value>
+  </data>
+  <data name="secrets.value-not-text" xml:space="preserve">
+    <value>Sırrın seçilen alanı metin değil.</value>
+  </data>
+  <data name="secrets.value-too-large" xml:space="preserve">
+    <value>Sır, Laganor'ın kabul ettiği boyuttan (64 KiB) büyük.</value>
+  </data>
+  <data name="secrets.value-unavailable" xml:space="preserve">
+    <value>Dış kaynaktaki sır kullanılamıyor.</value>
+  </data>
+  <data name="secrets.value-unavailable.fix" xml:space="preserve">
+    <value>Sistem sayfasında Dış sır kaynakları bölümünü açıp bu sırrın durumunu denetleyin.</value>
+  </data>
+  <data name="server.internal-error" xml:space="preserve">
+    <value>Beklenmeyen bir hata oluştu.</value>
+  </data>
+  <data name="server.setup-required" xml:space="preserve">
+    <value>Laganor henüz kurulmadı; önce kurulumu tamamlayın.</value>
+  </data>
+  <data name="server.unavailable" xml:space="preserve">
+    <value>Sunucu meşgul; kısa bir süre sonra tekrar deneyin.</value>
+  </data>
+  <data name="setup.token-invalid" xml:space="preserve">
+    <value>Kurulum belirteci yanlış veya artık geçerli değil.</value>
+  </data>
+  <data name="api.confirmation-required" xml:space="preserve">
+    <value>Bu işlemi onaylamak için istenen değeri tekrar girin.</value>
+  </data>
+  <data name="api.secret-unknown" xml:space="preserve">
+    <value>Bu gizli değer bu tür kaynak tarafından kullanılmıyor.</value>
+  </data>
+  <data name="api.value-not-allowed" xml:space="preserve">
+    <value>Bu değere burada izin verilmiyor.</value>
+  </data>
+  <data name="catalog.copy-delete-failed" xml:space="preserve">
+    <value>Kopya depolama hedefinden silinemedi.</value>
+  </data>
+  <data name="catalog.copy-immutable" xml:space="preserve">
+    <value>Kopya, saklama tarihi geçene kadar değiştirilemez.</value>
+  </data>
+  <data name="catalog.artifact-held" xml:space="preserve">
+    <value>Bu yedek yasal saklamada; bir yönetici serbest bırakana kadar silinemez.</value>
+  </data>
+  <data name="catalog.newest-artifact-protected" xml:space="preserve">
+    <value>Bu, biriminin en yeni başarılı yedeği olduğu için silinemez.</value>
+  </data>
+  <data name="core.artifact-not-found" xml:space="preserve">
+    <value>Yedek katalogda yok.</value>
+  </data>
+  <data name="core.artifact-not-supported" xml:space="preserve">
+    <value>Bu yedek bu şekilde geri yüklenemez.</value>
+  </data>
+  <data name="core.backup-corrupted" xml:space="preserve">
+    <value>Yedek bozuk.</value>
+  </data>
+  <data name="core.backup-format-unsupported" xml:space="preserve">
+    <value>Yedek biçimi bu sürüm tarafından desteklenmiyor.</value>
+  </data>
+  <data name="core.backup-permission-denied" xml:space="preserve">
+    <value>Yedekleme hesabı seçilen bazı veritabanlarını yedekleyemez.</value>
+  </data>
+  <data name="core.backup-permission-denied.fix" xml:space="preserve">
+    <value>Yedekleme iznini verin ya da hesap hazırlama işlemini kullanın.</value>
+  </data>
+  <data name="core.backup-permission-granted" xml:space="preserve">
+    <value>Yedekleme hesabı seçilen veritabanlarını yedekleyebilir.</value>
+  </data>
+  <data name="core.backup-permission-query-failed" xml:space="preserve">
+    <value>Yedekleme izni denetlenemedi.</value>
+  </data>
+  <data name="core.backup-permission-query-failed.fix" xml:space="preserve">
+    <value>Yedekleme hesabına kendi izinlerini okuma izni verin.</value>
+  </data>
+  <data name="core.backup-permission-skipped-no-online-databases" xml:space="preserve">
+    <value>Seçilen hiçbir veritabanı çevrim içi olmadığı için yedekleme izni denetlenmedi.</value>
+  </data>
+  <data name="core.backup-truncated" xml:space="preserve">
+    <value>Yedek eksik.</value>
+  </data>
+  <data name="core.cancelled" xml:space="preserve">
+    <value>İşlem iptal edildi.</value>
+  </data>
+  <data name="core.capability-not-supported" xml:space="preserve">
+    <value>Bu veritabanı motoru istenen işlemi desteklemiyor.</value>
+  </data>
+  <data name="core.connected" xml:space="preserve">
+    <value>Laganor veritabanı sunucusuna bağlandı.</value>
+  </data>
+  <data name="core.connection-failed" xml:space="preserve">
+    <value>Laganor veritabanı sunucusuna bağlanamadı.</value>
+  </data>
+  <data name="core.connection-failed.fix" xml:space="preserve">
+    <value>Ana bilgisayarı, bağlantı noktasını, kullanıcı adını, parolayı ve ağ erişimini denetleyin.</value>
+  </data>
+  <data name="core.copy-failed" xml:space="preserve">
+    <value>Bir yedek kopyası depolanamadı.</value>
+  </data>
+  <data name="core.database-list-failed" xml:space="preserve">
+    <value>Veritabanı listesi okunamadı.</value>
+  </data>
+  <data name="core.database-list-failed.fix" xml:space="preserve">
+    <value>Yedekleme hesabına veritabanlarını listeleme izni verin.</value>
+  </data>
+  <data name="core.decryption-failed" xml:space="preserve">
+    <value>Yedeğin şifresi çözülemedi.</value>
+  </data>
+  <data name="core.decryption-unknown-key" xml:space="preserve">
+    <value>Bu yedeği şifreleyen anahtar anahtarlıkta yok.</value>
+  </data>
+  <data name="core.decryption-unknown-key.fix" xml:space="preserve">
+    <value>Anahtarın emanet kopyasını içe aktarın.</value>
+  </data>
+  <data name="core.decryption-wrong-key" xml:space="preserve">
+    <value>Yedek farklı bir anahtarla şifrelenmiş.</value>
+  </data>
+  <data name="core.disk-space-insufficient" xml:space="preserve">
+    <value>Yedekler için yeterli boş alan yok.</value>
+  </data>
+  <data name="core.disk-space-insufficient.fix" xml:space="preserve">
+    <value>Disk alanı açın ya da başka bir hazırlık dizini seçin.</value>
+  </data>
+  <data name="core.disk-space-low-for-retention" xml:space="preserve">
+    <value>Bir yedek için yeterli alan var ancak saklama süresi için yok.</value>
+  </data>
+  <data name="core.disk-space-low-for-retention.fix" xml:space="preserve">
+    <value>Disk alanı açın ya da yerel saklama süresini kısaltın.</value>
+  </data>
+  <data name="core.disk-space-ok" xml:space="preserve">
+    <value>Yedekler için yeterli boş alan var.</value>
+  </data>
+  <data name="core.disk-space-skipped-free-space-unknown" xml:space="preserve">
+    <value>Boş alan bilinmediği için disk alanı denetimi atlandı.</value>
+  </data>
+  <data name="core.disk-space-skipped-sizes-unknown" xml:space="preserve">
+    <value>Veritabanı boyutları bilinmediği için disk alanı denetimi atlandı.</value>
+  </data>
+  <data name="core.download-failed" xml:space="preserve">
+    <value>Yedek hiçbir depolama hedefinden indirilemedi.</value>
+  </data>
+  <data name="core.encryption-corrupted" xml:space="preserve">
+    <value>Şifrelenmiş veri bozuk.</value>
+  </data>
+  <data name="core.encryption-failed" xml:space="preserve">
+    <value>Şifreleme başarısız oldu.</value>
+  </data>
+  <data name="core.encryption-key-missing" xml:space="preserve">
+    <value>Şifreleme açık ancak etkin bir şifreleme anahtarı yok.</value>
+  </data>
+  <data name="core.encryption-key-missing.fix" xml:space="preserve">
+    <value>Şifreleme anahtarları bölümünde bir anahtar oluşturun.</value>
+  </data>
+  <data name="core.encryption-no-active-key" xml:space="preserve">
+    <value>Etkin bir şifreleme anahtarı yok.</value>
+  </data>
+  <data name="core.encryption-no-active-key.fix" xml:space="preserve">
+    <value>Şifreleme anahtarları bölümünde bir anahtar oluşturun.</value>
+  </data>
+  <data name="core.encryption-plaintext-too-large" xml:space="preserve">
+    <value>Veri şifrelenemeyecek kadar büyük.</value>
+  </data>
+  <data name="core.encryption-truncated" xml:space="preserve">
+    <value>Şifrelenmiş veri eksik.</value>
+  </data>
+  <data name="core.encryption-unknown-key" xml:space="preserve">
+    <value>Şifreleme anahtarı anahtarlıkta yok.</value>
+  </data>
+  <data name="core.encryption-unsupported-format" xml:space="preserve">
+    <value>Şifreli biçim desteklenmiyor.</value>
+  </data>
+  <data name="core.encryption-wrong-key" xml:space="preserve">
+    <value>Veri farklı bir anahtarla şifrelenmiş.</value>
+  </data>
+  <data name="core.environment-unreadable" xml:space="preserve">
+    <value>Sunucu ortamı okunamadı.</value>
+  </data>
+  <data name="core.environment-unreadable.fix" xml:space="preserve">
+    <value>Yedekleme hesabına sunucu özelliklerini okuma izni verin.</value>
+  </data>
+  <data name="core.hash-mismatch" xml:space="preserve">
+    <value>İndirilen yedek kayıtlı sağlama toplamıyla eşleşmiyor.</value>
+  </data>
+  <data name="core.invalid-engine-setting" xml:space="preserve">
+    <value>Bir motor ayarının değeri geçersiz.</value>
+  </data>
+  <data name="core.invalid-engine-setting.fix" xml:space="preserve">
+    <value>Kaynağın motor ayarlarını düzeltin.</value>
+  </data>
+  <data name="core.key-escrow-key-id-mismatch" xml:space="preserve">
+    <value>Emanet kopyası farklı bir anahtar içeriyor.</value>
+  </data>
+  <data name="core.key-escrow-malformed" xml:space="preserve">
+    <value>Emanet kopyası hasarlı ya da bir emanet kopyası değil.</value>
+  </data>
+  <data name="core.key-escrow-passphrase-too-short" xml:space="preserve">
+    <value>Emanet parolası en az 12 karakter olmalıdır.</value>
+  </data>
+  <data name="core.key-escrow-unsupported-version" xml:space="preserve">
+    <value>Bu emanet kopyası sürümü desteklenmiyor.</value>
+  </data>
+  <data name="core.key-escrow-wrong-passphrase" xml:space="preserve">
+    <value>Emanet kopyası bu parolayla açılamıyor.</value>
+  </data>
+  <data name="core.keyring-active-key-not-removable" xml:space="preserve">
+    <value>Etkin anahtar kaldırılamaz.</value>
+  </data>
+  <data name="core.keyring-already-initialized" xml:space="preserve">
+    <value>Anahtarlıkta zaten anahtarlar var.</value>
+  </data>
+  <data name="core.keyring-failed" xml:space="preserve">
+    <value>Anahtarlık işlemi başarısız oldu.</value>
+  </data>
+  <data name="core.keyring-key-exists" xml:space="preserve">
+    <value>Anahtar zaten anahtarlıkta var.</value>
+  </data>
+  <data name="core.keyring-key-not-found" xml:space="preserve">
+    <value>Anahtar anahtarlıkta yok.</value>
+  </data>
+  <data name="core.keyring-malformed" xml:space="preserve">
+    <value>Anahtarlık hasarlı.</value>
+  </data>
+  <data name="core.keyring-not-initialized" xml:space="preserve">
+    <value>Anahtarlıkta henüz etkin bir anahtar yok.</value>
+  </data>
+  <data name="core.keyring-removal-not-confirmed" xml:space="preserve">
+    <value>Bir anahtarı kaldırmak, anahtar kimliğiyle onaylanmalıdır.</value>
+  </data>
+  <data name="core.keyring-unsupported-version" xml:space="preserve">
+    <value>Anahtarlık sürümü desteklenmiyor.</value>
+  </data>
+  <data name="core.no-copy-available" xml:space="preserve">
+    <value>Yedeğin kullanılabilir bir kopyası yok.</value>
+  </data>
+  <data name="core.no-storage-target" xml:space="preserve">
+    <value>Bu kaynak için kullanılabilir bir depolama hedefi yapılandırılmamış.</value>
+  </data>
+  <data name="core.password-unavailable" xml:space="preserve">
+    <value>Kaynağın parolası gizli kasada yok.</value>
+  </data>
+  <data name="core.password-unavailable.fix" xml:space="preserve">
+    <value>Kaynağın parolasını yeniden girin.</value>
+  </data>
+  <data name="core.provisioning-password-required" xml:space="preserve">
+    <value>Yedekleme oturum açma hesabını oluşturmak için parola gerekli.</value>
+  </data>
+  <data name="core.restore-failed" xml:space="preserve">
+    <value>Geri yükleme başarısız oldu.</value>
+  </data>
+  <data name="core.schedule-overlaps-other-servers" xml:space="preserve">
+    <value>Diğer kaynaklar aynı zamanda zamanlanmış.</value>
+  </data>
+  <data name="core.schedule-overlaps-other-servers.fix" xml:space="preserve">
+    <value>Kaynakların zamanlamalarını dağıtın.</value>
+  </data>
+  <data name="core.scope-empty" xml:space="preserve">
+    <value>Bu kaynağın seçimiyle eşleşen veritabanı yok.</value>
+  </data>
+  <data name="core.scope-empty.fix" xml:space="preserve">
+    <value>Kaynağın veritabanı seçimini değiştirin.</value>
+  </data>
+  <data name="core.scope-has-offline-databases" xml:space="preserve">
+    <value>Seçilen bazı veritabanları çevrim dışı ve atlanacak.</value>
+  </data>
+  <data name="core.scope-has-offline-databases.fix" xml:space="preserve">
+    <value>Veritabanlarını çevrim içi yapın ya da hariç tutun.</value>
+  </data>
+  <data name="core.scope-ok" xml:space="preserve">
+    <value>Yedeklenecek veritabanları bulundu.</value>
+  </data>
+  <data name="core.scope-ok-size-unknown" xml:space="preserve">
+    <value>Yedeklenecek veritabanları bulundu ancak boyutları bilinmiyor.</value>
+  </data>
+  <data name="core.server-is-local" xml:space="preserve">
+    <value>Veritabanı sunucusu bu makinede çalışıyor.</value>
+  </data>
+  <data name="core.server-is-remote" xml:space="preserve">
+    <value>Veritabanı sunucusu başka bir makinede çalışıyor.</value>
+  </data>
+  <data name="core.server-location-unknown" xml:space="preserve">
+    <value>Veritabanı sunucusunun nerede çalıştığı bilinmiyor.</value>
+  </data>
+  <data name="core.server-location-unknown.fix" xml:space="preserve">
+    <value>Yedek dosyalarını sunucu yazıyorsa sunucu hazırlık dizinini açıkça ayarlayın.</value>
+  </data>
+  <data name="core.server-write-access-denied" xml:space="preserve">
+    <value>Veritabanı sunucusunun hazırlık dizinine erişimi reddedildi.</value>
+  </data>
+  <data name="core.server-write-access-denied.fix" xml:space="preserve">
+    <value>Veritabanı hizmet hesabına sunucu hazırlık dizinine yazma erişimi verin.</value>
+  </data>
+  <data name="core.server-write-disk-full" xml:space="preserve">
+    <value>Hazırlık dizini dolu.</value>
+  </data>
+  <data name="core.server-write-disk-full.fix" xml:space="preserve">
+    <value>Disk alanı açın ya da başka bir hazırlık dizini seçin.</value>
+  </data>
+  <data name="core.server-write-failed" xml:space="preserve">
+    <value>Sunucu yazma testi başarısız oldu.</value>
+  </data>
+  <data name="core.server-write-failed.fix" xml:space="preserve">
+    <value>Sunucu hazırlık dizinini denetleyin.</value>
+  </data>
+  <data name="core.server-write-file-not-readable" xml:space="preserve">
+    <value>Veritabanı sunucusunun yazdığı bir dosya Laganor tarafından okunamıyor.</value>
+  </data>
+  <data name="core.server-write-file-not-readable.fix" xml:space="preserve">
+    <value>Laganor hizmet hesabına hazırlık dizinini okuma erişimi verin.</value>
+  </data>
+  <data name="core.server-write-file-not-visible" xml:space="preserve">
+    <value>Veritabanı sunucusunun yazdığı bir dosya Laganor tarafından görülemiyor.</value>
+  </data>
+  <data name="core.server-write-file-not-visible.fix" xml:space="preserve">
+    <value>Her iki hazırlık dizininin de aynı depolamayı gösterdiğinden emin olun.</value>
+  </data>
+  <data name="core.server-write-local-path-on-remote-server" xml:space="preserve">
+    <value>Veritabanı sunucusu başka bir makinede çalışmasına rağmen yerel bir hazırlık yolu kullanılıyor.</value>
+  </data>
+  <data name="core.server-write-local-path-on-remote-server.fix" xml:space="preserve">
+    <value>Sunucu hazırlık dizini için bir ağ paylaşımı kullanın.</value>
+  </data>
+  <data name="core.server-write-network-path-unreachable" xml:space="preserve">
+    <value>Veritabanı sunucusu hazırlık dizininin ağ yoluna ulaşamıyor.</value>
+  </data>
+  <data name="core.server-write-network-path-unreachable.fix" xml:space="preserve">
+    <value>Paylaşımı ve veritabanı sunucusu ile paylaşım arasındaki ağı denetleyin.</value>
+  </data>
+  <data name="core.server-write-ok" xml:space="preserve">
+    <value>Veritabanı sunucusu hazırlık dizinine yazabiliyor.</value>
+  </data>
+  <data name="core.server-write-path-not-found" xml:space="preserve">
+    <value>Veritabanı sunucusu hazırlık dizinini bulamıyor.</value>
+  </data>
+  <data name="core.server-write-path-not-found.fix" xml:space="preserve">
+    <value>Sunucu hazırlık dizinini veritabanı sunucusunda var olan bir yola ayarlayın.</value>
+  </data>
+  <data name="core.server-write-share-authentication-failed" xml:space="preserve">
+    <value>Veritabanı sunucusu hazırlık paylaşımında kimlik doğrulayamadı.</value>
+  </data>
+  <data name="core.server-write-share-authentication-failed.fix" xml:space="preserve">
+    <value>Veritabanı hizmet hesabına paylaşıma erişim verin.</value>
+  </data>
+  <data name="core.server-write-skipped-no-probe-database" xml:space="preserve">
+    <value>Kullanılabilir veritabanı olmadığı için sunucu yazma testi atlandı.</value>
+  </data>
+  <data name="core.server-write-skipped-staging-not-writable" xml:space="preserve">
+    <value>Hazırlık dizini yazılabilir olmadığı için sunucu yazma testi atlandı.</value>
+  </data>
+  <data name="core.staging-file-not-visible" xml:space="preserve">
+    <value>Veritabanı sunucusu yedek dosyasını yazdı ancak Laganor bunu hazırlık dizininde göremiyor.</value>
+  </data>
+  <data name="core.staging-file-not-visible.fix" xml:space="preserve">
+    <value>Sunucu hazırlık dizini ile yerel hazırlık dizininin aynı depolamayı gösterdiğinden emin olun.</value>
+  </data>
+  <data name="core.staging-not-writable" xml:space="preserve">
+    <value>Hazırlık dizini yazılabilir değil.</value>
+  </data>
+  <data name="core.staging-not-writable.fix" xml:space="preserve">
+    <value>Laganor hizmet hesabına hazırlık dizinine yazma erişimi verin.</value>
+  </data>
+  <data name="core.staging-writable" xml:space="preserve">
+    <value>Hazırlık dizini yazılabilir.</value>
+  </data>
+  <data name="core.storage-not-configured" xml:space="preserve">
+    <value>Bu kaynak için yapılandırılmış bir depolama hedefi yok.</value>
+  </data>
+  <data name="core.storage-not-configured.fix" xml:space="preserve">
+    <value>Bir depolama hedefi oluşturun.</value>
+  </data>
+  <data name="core.target-database-exists" xml:space="preserve">
+    <value>Kaynakta bu adla bir veritabanı zaten var.</value>
+  </data>
+  <data name="core.target-database-exists.fix" xml:space="preserve">
+    <value>Yeni bir veritabanı adı seçin.</value>
+  </data>
+  <data name="core.unknown-engine" xml:space="preserve">
+    <value>Bu veritabanı motoru kullanılamıyor.</value>
+  </data>
+  <data name="core.unknown-engine.fix" xml:space="preserve">
+    <value>Kayıtlı motorlardan birini seçin.</value>
+  </data>
+  <data name="core.unspecified" xml:space="preserve">
+    <value>Veritabanı motoru bir hata bildirdi.</value>
+  </data>
+  <data name="core.verification-failed" xml:space="preserve">
+    <value>Yedek doğrulamayı geçemedi.</value>
+  </data>
+  <data name="diagnostic.unknown" xml:space="preserve">
+    <value>Denetim, bu sürümde açıklaması olmayan bir durum bildirdi.</value>
+  </data>
+  <data name="operation.already-finished" xml:space="preserve">
+    <value>İşlem zaten tamamlandı.</value>
+  </data>
+  <data name="operation.conflict" xml:space="preserve">
+    <value>Bu kaynak için aynı işlem zaten çalışıyor.</value>
+  </data>
+  <data name="overview.copies-failed" xml:space="preserve">
+    <value>Bu depolama hedefindeki bazı yedek kopyaları başarısız oldu.</value>
+  </data>
+  <data name="overview.copies-missing" xml:space="preserve">
+    <value>Bu depolama hedefinde bazı yedek kopyaları eksik.</value>
+  </data>
+  <data name="overview.escrow-unconfirmed" xml:space="preserve">
+    <value>Bu şifreleme anahtarının hiçbir emanet kopyası henüz doğrulanmadı.</value>
+  </data>
+  <data name="overview.keyring-unavailable" xml:space="preserve">
+    <value>Gizli kasa açılamadığı için şifreleme anahtarlarına erişilemiyor.</value>
+  </data>
+  <data name="overview.last-run-failed" xml:space="preserve">
+    <value>Bu kaynağın son yedekleme çalışması başarısız oldu.</value>
+  </data>
+  <data name="overview.never-succeeded" xml:space="preserve">
+    <value>Ölçülecek başarılı bir yedek yok.</value>
+  </data>
+  <data name="overview.no-active-key" xml:space="preserve">
+    <value>Şifreleme açık ancak etkin bir şifreleme anahtarı yok.</value>
+  </data>
+  <data name="overview.no-storage-target" xml:space="preserve">
+    <value>Etkin bir depolama hedefi yok.</value>
+  </data>
+  <data name="overview.not-scheduled" xml:space="preserve">
+    <value>Kaynağın zamanlanmış bir çalışması yok.</value>
+  </data>
+  <data name="overview.not-supported-by-engine" xml:space="preserve">
+    <value>Kayıtlı hiçbir motor henüz bu tür yedek üretmiyor.</value>
+  </data>
+  <data name="overview.not-tracked" xml:space="preserve">
+    <value>Bu değer henüz izlenmiyor.</value>
+  </data>
+  <data name="overview.schedule-disabled" xml:space="preserve">
+    <value>Zamanlanmış yedeklemeler kapalı.</value>
+  </data>
+  <data name="overview.source-never-succeeded" xml:space="preserve">
+    <value>Bu kaynak hiç başarıyla yedeklenmedi.</value>
+  </data>
+  <data name="overview.too-expensive" xml:space="preserve">
+    <value>Bu değeri genel bakış için hesaplamak çok maliyetli.</value>
+  </data>
+  <data name="persistence.already-exists" xml:space="preserve">
+    <value>Bu kimlikle bir kaynak zaten var.</value>
+  </data>
+  <data name="persistence.duplicate-name" xml:space="preserve">
+    <value>Bu görünen adı başka bir kaynak zaten kullanıyor.</value>
+  </data>
+  <data name="persistence.import-document-invalid" xml:space="preserve">
+    <value>Yapılandırma belgesi geçerli değil.</value>
+  </data>
+  <data name="persistence.import-target-not-empty" xml:space="preserve">
+    <value>Yapılandırma yalnızca kaynağı, depolama hedefi ve bildirim kanalı olmayan bir kuruluma içe aktarılabilir.</value>
+  </data>
+  <data name="persistence.import-version-unsupported" xml:space="preserve">
+    <value>Yapılandırma belgesinin bu sürümü desteklenmiyor.</value>
+  </data>
+  <data name="persistence.value-immutable" xml:space="preserve">
+    <value>Bu değer değiştirilemez.</value>
+  </data>
+  <data name="restore.artifact-not-restorable" xml:space="preserve">
+    <value>Bu yedek seçilen kaynakta bu şekilde geri yüklenemez.</value>
+  </data>
+  <data name="restore.globals-unsupported" xml:space="preserve">
+    <value>Bu veritabanı motoru sunucu genelindeki nesneleri geri yükleyemez.</value>
+  </data>
+  <data name="run.already-running" xml:space="preserve">
+    <value>Bu kaynağın yedeklemesi zaten çalışıyor.</value>
+  </data>
+  <data name="server.stopping" xml:space="preserve">
+    <value>Laganor kapanıyor; yeniden başladıktan sonra tekrar deneyin.</value>
+  </data>
+  <data name="sqlserver.ag-backed-up-here" xml:space="preserve">
+    <value>Bu kaynağın kullanılabilirlik grubundaki her veritabanı, grubun tercihine göre bu sunucuda yedekleniyor.</value>
+  </data>
+  <data name="sqlserver.ag-backed-up-here.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="sqlserver.ag-not-preferred-replica" xml:space="preserve">
+    <value>Kullanılabilirlik grubu bu veritabanının yedeği için başka bir sunucuyu tercih ediyor; bu yüzden burada yedeklenmez.</value>
+  </data>
+  <data name="sqlserver.ag-not-preferred-replica.fix" xml:space="preserve">
+    <value>Tercih edilen sunucu için tanımlanmış bir kaynak üzerinden yedekleyin ya da bu kaynakta FollowBackupPreference ayarını kapatın.</value>
+  </data>
+  <data name="sqlserver.ag-preference-ignored" xml:space="preserve">
+    <value>Bu kaynak, kullanılabilirlik grubu başka bir sunucuyu tercih etse de her veritabanını yedekliyor; aynı veritabanı iki kez yedeklenebilir.</value>
+  </data>
+  <data name="sqlserver.ag-preference-ignored.fix" xml:space="preserve">
+    <value>Her sunucuda yedek almak bilinçli bir tercih değilse kaynağın FollowBackupPreference ayarını yeniden açın.</value>
+  </data>
+  <data name="sqlserver.ag-secondary-no-differential" xml:space="preserve">
+    <value>SQL Server kullanılabilirlik grubunun ikincil kopyasında fark yedeği almaz.</value>
+  </data>
+  <data name="sqlserver.ag-secondary-no-differential.fix" xml:space="preserve">
+    <value>Fark işlerini birincil kopyaya karşı çalıştırın ya da ikincilde günlük yedeği kullanın.</value>
+  </data>
+  <data name="sqlserver.ag-some-elsewhere" xml:space="preserve">
+    <value>Kullanılabilirlik grubu ayrıntıda adı geçen veritabanları için başka bir sunucuyu tercih ediyor; bu yüzden onların yedeği burada atlanır ve orada alınır.</value>
+  </data>
+  <data name="sqlserver.ag-some-elsewhere.fix" xml:space="preserve">
+    <value>Bu veritabanlarının orada yedeklenmesi için tercih edilen sunucuyu da Laganor'a kaynak olarak ekleyin.</value>
+  </data>
+  <data name="sqlserver.direct-write-express" xml:space="preserve">
+    <value>SQL Server Express yedekleri S3 uyumlu depolamaya yazamaz.</value>
+  </data>
+  <data name="sqlserver.direct-write-express.fix" xml:space="preserve">
+    <value>Doğrudan yazmayı kapatın; Laganor yedekleri her zamanki gibi hazırlık klasörü üzerinden alır.</value>
+  </data>
+  <data name="sqlserver.direct-write-native-encryption" xml:space="preserve">
+    <value>SQL Server yedekleri doğrudan depolamaya yazıyor ve ayrıntıda adı geçen sertifikayla şifreliyor. Laganor bunları şifrelemiyor ve ikinci bir kopya tutmuyor. Bu sertifikanın ve özel anahtarının yedeği yoksa yedekler geri yüklenemez.</value>
+  </data>
+  <data name="sqlserver.direct-write-native-encryption.fix" xml:space="preserve">
+    <value>Sertifikayı ve özel anahtarını BACKUP CERTIFICATE ile yedekleyin, bu dosyayı ve parolasını yedeklerden ayrı saklayın ve başka bir sunucuda geri yüklemeyi deneyin.</value>
+  </data>
+  <data name="sqlserver.direct-write-needs-2022" xml:space="preserve">
+    <value>Yedekleri doğrudan S3'e yazmak için SQL Server 2022 veya sonrası gerekir.</value>
+  </data>
+  <data name="sqlserver.direct-write-needs-2022.fix" xml:space="preserve">
+    <value>Doğrudan yazmayı kapatın; Laganor yedekleri her zamanki gibi hazırlık klasörü üzerinden alır.</value>
+  </data>
+  <data name="sqlserver.direct-write-too-large" xml:space="preserve">
+    <value>Ayrıntıda adı geçen veritabanları, SQL Server'ın tek bir S3 nesnesine yazabileceğinden büyük olabilir (sıkıştırmayla yaklaşık 195 GiB, sıkıştırmasız yaklaşık 97 GiB).</value>
+  </data>
+  <data name="sqlserver.direct-write-too-large.fix" xml:space="preserve">
+    <value>Doğrudan yazmayı kapatarak bu veritabanlarını hazırlık klasörü üzerinden yedekleyin.</value>
+  </data>
+  <data name="sqlserver.direct-write-unencrypted" xml:space="preserve">
+    <value>SQL Server yedekleri doğrudan depolamaya yazıyor. Laganor bunları şifrelemiyor, ikinci bir kopya tutmuyor ve saklanmadan önce denetleyemiyor. Kovayı okuyabilen herkes veritabanlarını okuyabilir.</value>
+  </data>
+  <data name="sqlserver.direct-write-unencrypted.fix" xml:space="preserve">
+    <value>SQL Server'ın kendi yedek şifrelemesi için bir sertifika adı verin ya da yedekleri Laganor'un yeniden şifrelemesi için doğrudan yazmayı kapatın.</value>
+  </data>
+  <data name="sqlserver.direct-write-url-too-long" xml:space="preserve">
+    <value>Yedeğin kovadaki adresi SQL Server'ın kabul ettiğinden uzun.</value>
+  </data>
+  <data name="sqlserver.direct-write-url-too-long.fix" xml:space="preserve">
+    <value>Daha kısa bir depolama öneki ya da daha kısa bir kaynak kimliği kullanın.</value>
+  </data>
+  <data name="sqlserver.native-encryption-certificate-missing" xml:space="preserve">
+    <value>Ayrıntıda adı geçen sertifika sunucunun master veritabanında yok.</value>
+  </data>
+  <data name="sqlserver.native-encryption-certificate-missing.fix" xml:space="preserve">
+    <value>Sertifikayı master içinde oluşturup özel anahtarıyla yedekleyin ya da doğrudan yazma ayarlarında adını düzeltin.</value>
+  </data>
+  <data name="sqlserver.native-encryption-unavailable" xml:space="preserve">
+    <value>Bu SQL Server sürüm türü yedekleri şifreleyemez; yalnızca Enterprise, Standard ve Developer şifreleyebilir.</value>
+  </data>
+  <data name="sqlserver.native-encryption-unavailable.fix" xml:space="preserve">
+    <value>Doğrudan yazma ayarlarından sertifikayı kaldırın ya da yedekleri Laganor'un şifrelemesi için doğrudan yazmayı kapatın.</value>
+  </data>
+  <data name="sso.discovery-invalid" xml:space="preserve">
+    <value>Kimlik sağlayıcı kullanılabilir bir OpenID Connect tanımı yayımlamıyor (https uç noktaları ve imza anahtarları).</value>
+  </data>
+  <data name="sso.discovery-invalid.fix" xml:space="preserve">
+    <value>Yayımlayıcı adresinin sağlayıcının bu uygulama için verdiği adres olduğunu denetleyin; örneğin https://login.example.com/realms/corp.</value>
+  </data>
+  <data name="sso.duplicate-group" xml:space="preserve">
+    <value>Her grup yalnızca bir role eşlenebilir.</value>
+  </data>
+  <data name="sso.issuer-insecure" xml:space="preserve">
+    <value>Yayımlayıcı https kullanmalı; şifresiz http yalnızca bu makinedeki bir adres için kabul edilir.</value>
+  </data>
+  <data name="sso.issuer-invalid" xml:space="preserve">
+    <value>Yayımlayıcıyı sorgu ve parça içermeyen bir adres olarak girin; örneğin https://login.example.com/realms/corp.</value>
+  </data>
+  <data name="sso.issuer-mismatch" xml:space="preserve">
+    <value>Kimlik sağlayıcı yapılandırılandan farklı bir yayımlayıcı adı bildiriyor.</value>
+  </data>
+  <data name="sso.issuer-mismatch.fix" xml:space="preserve">
+    <value>Yayımlayıcıyı sağlayıcının gösterdiği biçimde, sondaki eğik çizgi dahil aynen kopyalayın.</value>
+  </data>
+  <data name="sso.no-role" xml:space="preserve">
+    <value>Kimlik sağlayıcıdaki gruplarınızdan hiçbiri Laganor'da bir rol vermiyor.</value>
+  </data>
+  <data name="sso.no-role.fix" xml:space="preserve">
+    <value>Yöneticiden sizi bir Laganor rolüne eşlenmiş bir gruba eklemesini isteyin.</value>
+  </data>
+  <data name="sso.not-enabled" xml:space="preserve">
+    <value>Tek oturum açma kapalı.</value>
+  </data>
+  <data name="sso.not-enabled.fix" xml:space="preserve">
+    <value>Laganor parolanızla oturum açın ya da bir yöneticiden tek oturum açmayı açmasını isteyin.</value>
+  </data>
+  <data name="sso.openid-scope-missing" xml:space="preserve">
+    <value>Kapsamlar openid içermeli.</value>
+  </data>
+  <data name="sso.provider-error" xml:space="preserve">
+    <value>Kimlik sağlayıcı oturumunuzu açmadı.</value>
+  </data>
+  <data name="sso.provider-error.fix" xml:space="preserve">
+    <value>Yeniden deneyin; tekrarlarsa kimlik sağlayıcının yöneticisine Laganor'un sizin için kullanılmasına izin verilip verilmediğini sorun.</value>
+  </data>
+  <data name="sso.provider-unreachable" xml:space="preserve">
+    <value>Kimlik sağlayıcıya ulaşılamıyor.</value>
+  </data>
+  <data name="sso.provider-unreachable.fix" xml:space="preserve">
+    <value>Yayımlayıcı adresini, bu sunucudan ağ yolunu ve sağlayıcının çalıştığını denetleyin. Yöneticiler parolayla oturum açabilir.</value>
+  </data>
+  <data name="sso.role-change-refused" xml:space="preserve">
+    <value>Kimlik sağlayıcı artık size yönetici rolü vermiyor, ama Laganor'un son yöneticisi sizsiniz.</value>
+  </data>
+  <data name="sso.role-change-refused.fix" xml:space="preserve">
+    <value>Önce başka bir kullanıcıyı yönetici yapın ya da kimlik sağlayıcıdaki grubunuzu geri verin.</value>
+  </data>
+  <data name="sso.role-mapping-required" xml:space="preserve">
+    <value>En az bir grubu bir role eşleyin ya da rolleri Laganor'un yönetmesine izin verin.</value>
+  </data>
+  <data name="sso.state-invalid" xml:space="preserve">
+    <value>Oturum açma bu tarayıcıda başlatılmadı, zaten kullanıldı ya da 10 dakikadan uzun sürdü.</value>
+  </data>
+  <data name="sso.state-invalid.fix" xml:space="preserve">
+    <value>Oturum açmayı Laganor oturum açma sayfasından yeniden başlatın.</value>
+  </data>
+  <data name="sso.token-invalid" xml:space="preserve">
+    <value>Kimlik sağlayıcıdan gelen oturum belirteci doğrulamadan geçemedi.</value>
+  </data>
+  <data name="sso.token-invalid.fix" xml:space="preserve">
+    <value>Bu sunucunun ve sağlayıcının saatlerinin doğru olduğunu ve istemci kimliğinin sağlayıcının verdiği kimlik olduğunu denetleyin.</value>
+  </data>
+  <data name="sso.token-rejected" xml:space="preserve">
+    <value>Kimlik sağlayıcı oturum belirtecini vermeyi reddetti.</value>
+  </data>
+  <data name="sso.token-rejected.fix" xml:space="preserve">
+    <value>İstemci kimliğini, istemci sırrını ve Tek oturum açma sayfasında gösterilen yönlendirme adresinin sağlayıcıda kayıtlı olduğunu denetleyin.</value>
+  </data>
+  <data name="sso.user-disabled" xml:space="preserve">
+    <value>Laganor kullanıcınız kapalı.</value>
+  </data>
+  <data name="sso.user-disabled.fix" xml:space="preserve">
+    <value>Bir Laganor yöneticisinden kullanıcınızı yeniden açmasını isteyin.</value>
+  </data>
+  <data name="sso.user-name-invalid" xml:space="preserve">
+    <value>Kimlik sağlayıcıdan gelen kullanıcı adı geçerli bir Laganor kullanıcı adı değil.</value>
+  </data>
+  <data name="sso.user-name-invalid.fix" xml:space="preserve">
+    <value>Görünen ad yerine kısa bir kullanıcı adı taşıyan alanı kullanın; örneğin preferred_username.</value>
+  </data>
+  <data name="sso.user-name-missing" xml:space="preserve">
+    <value>Kimlik sağlayıcı bir kullanıcı adı göndermedi.</value>
+  </data>
+  <data name="sso.user-name-missing.fix" xml:space="preserve">
+    <value>Tek oturum açma sayfasındaki kullanıcı adı alanını sağlayıcının gönderdiği bir alana ayarlayın ya da sağlayıcının bunu göndermesini sağlayın.</value>
+  </data>
+  <data name="sso.user-name-taken" xml:space="preserve">
+    <value>Bu kullanıcı adıyla parolayla giriş yapan bir Laganor kullanıcısı zaten var; Laganor bunları kendiliğinden bağlamaz.</value>
+  </data>
+  <data name="sso.user-name-taken.fix" xml:space="preserve">
+    <value>Bir yönetici yerel kullanıcıyı yeniden adlandırabilir ya da silebilir; böylece kişi tek oturum açmayla oluşturulur.</value>
+  </data>
+  <data name="sso.user-not-provisioned" xml:space="preserve">
+    <value>Henüz bir Laganor kullanıcınız yok ve Laganor ilk oturum açmada kullanıcı oluşturmuyor.</value>
+  </data>
+  <data name="sso.user-not-provisioned.fix" xml:space="preserve">
+    <value>Bir Laganor yöneticisinden tek oturum açmanın kullanıcı oluşturmasına izin vermesini isteyin.</value>
+  </data>
+  <data name="storage-choice.google-drive.account.my-drive" xml:space="preserve">
+    <value>Benim Drive'ım</value>
+  </data>
+  <data name="storage-choice.google-drive.account.shared-drive" xml:space="preserve">
+    <value>Paylaşılan sürücü</value>
+  </data>
+  <data name="storage-choice.google-drive.deleteMode.delete" xml:space="preserve">
+    <value>Kalıcı sil</value>
+  </data>
+  <data name="storage-choice.google-drive.deleteMode.trash" xml:space="preserve">
+    <value>Çöp kutusuna taşı</value>
+  </data>
+  <data name="storage-field.google-drive.account" xml:space="preserve">
+    <value>Nereye yazılsın</value>
+  </data>
+  <data name="storage-field.google-drive.authorizedAccount" xml:space="preserve">
+    <value>Google hesabı</value>
+  </data>
+  <data name="storage-field.google-drive.authorizedAccount.hint" xml:space="preserve">
+    <value>Google Cloud konsolunda: Google Auth Platform, Clients, istemci, Authorized redirect URIs.</value>
+  </data>
+  <data name="storage-field.google-drive.client-secret" xml:space="preserve">
+    <value>İstemci sırrı</value>
+  </data>
+  <data name="storage-field.google-drive.clientId" xml:space="preserve">
+    <value>İstemci kimliği</value>
+  </data>
+  <data name="storage-field.google-drive.clientId.hint" xml:space="preserve">
+    <value>Google Cloud projenizdeki OAuth istemcisinin (türü Web application) kimliği.</value>
+  </data>
+  <data name="storage-field.google-drive.deleteMode" xml:space="preserve">
+    <value>Silinen yedekler</value>
+  </data>
+  <data name="storage-field.google-drive.folder" xml:space="preserve">
+    <value>Klasör</value>
+  </data>
+  <data name="storage-field.google-drive.folder.hint" xml:space="preserve">
+    <value>Yoksa Laganor oluşturur; örneğin Laganor/YEKDEV.</value>
+  </data>
+  <data name="storage-field.google-drive.service-account-key" xml:space="preserve">
+    <value>Hizmet hesabı anahtarı</value>
+  </data>
+  <data name="storage-field.google-drive.service-account-key.hint" xml:space="preserve">
+    <value>Hizmet hesabının JSON anahtarını yapıştırın ya da indirilen dosyayı seçin.</value>
+  </data>
+  <data name="storage-field.google-drive.sharedDriveId" xml:space="preserve">
+    <value>Paylaşılan sürücü kimliği</value>
+  </data>
+  <data name="storage-field.google-drive.sharedDriveId.hint" xml:space="preserve">
+    <value>Paylaşılan sürücünün adresinde drive/folders/ sonrasındaki kısım.</value>
+  </data>
+  <data name="storage-kind.azure-blob.summary" xml:space="preserve">
+    <value>Bir Azure depolama hesabındaki kapsayıcı; yedekleri kilitleyebilir.</value>
+  </data>
+  <data name="storage-kind.filesystem.summary" xml:space="preserve">
+    <value>Bu makinedeki bir klasör ya da ağ paylaşımı (SMB, NFS).</value>
+  </data>
+  <data name="storage-kind.google-drive" xml:space="preserve">
+    <value>Google Drive</value>
+  </data>
+  <data name="storage-kind.google-drive.summary" xml:space="preserve">
+    <value>Kendi Google Drive'ınız ya da Google Workspace'teki bir paylaşılan sürücü.</value>
+  </data>
+  <data name="storage-kind.s3.summary" xml:space="preserve">
+    <value>AWS, MinIO, Wasabi, Backblaze ya da uyumlu başka bir hizmette S3 kovası; yedekleri kilitleyebilir.</value>
+  </data>
+  <data name="storage-kind.sftp.summary" xml:space="preserve">
+    <value>Laganor'un SSH ile ulaştığı bir sunucudaki klasör.</value>
+  </data>
+  <data name="storage-lock.google-drive.alternative" xml:space="preserve">
+    <value>Yedeklerin ikinci bir kopyasını kilitleyebilen bir hedefte (S3 Object Lock ya da Azure değiştirilemezliği) tutun ve başka hiçbir şey için kullanılmayan bir Google hesabı kullanın.</value>
+  </data>
+  <data name="storage-lock.google-drive.text" xml:space="preserve">
+    <value>Google Drive dosyaları kilitleyemez: Laganor'un kullandığı hesap onları silebilir ya da üzerine yazabilir.</value>
+  </data>
+  <data name="storage-target.has-copies" xml:space="preserve">
+    <value>Depolama hedefinde hâlâ yedek kopyaları var; önce bunları silin ya da silmeyi zorlayın.</value>
+  </data>
+  <data name="storage.access-denied" xml:space="preserve">
+    <value>Depolama hedefi erişimi reddetti.</value>
+  </data>
+  <data name="storage.access-denied.fix" xml:space="preserve">
+    <value>Yapılandırılan hesabın izinlerini denetleyin.</value>
+  </data>
+  <data name="storage.authentication-failed" xml:space="preserve">
+    <value>Depolama hedefi kimlik bilgilerini reddetti.</value>
+  </data>
+  <data name="storage.authentication-failed.fix" xml:space="preserve">
+    <value>Depolama hedefinin gizli değerlerini yeniden girin.</value>
+  </data>
+  <data name="storage.authorization-failed" xml:space="preserve">
+    <value>Sağlayıcı kalıcı bir bağlantı vermedi.</value>
+  </data>
+  <data name="storage.authorization-failed.fix" xml:space="preserve">
+    <value>Yeniden bağlayın; Laganor çevrimdışı erişim ister ve sağlayıcının buna izin vermesi gerekir.</value>
+  </data>
+  <data name="storage.authorization-not-supported" xml:space="preserve">
+    <value>Bu tür depolama hedefi bir hesap bağlamaz.</value>
+  </data>
+  <data name="storage.authorization-refused" xml:space="preserve">
+    <value>Sağlayıcının penceresinde erişim izni verilmedi.</value>
+  </data>
+  <data name="storage.authorization-refused.fix" xml:space="preserve">
+    <value>Yeniden bağlayın ve erişime izin verin; Testing durumundaki bir uygulamada hesabın test kullanıcısı olarak eklenmiş olması gerekir.</value>
+  </data>
+  <data name="storage.authorization-state-invalid" xml:space="preserve">
+    <value>Sağlayıcıdan gelen yanıt burada başlatılmış bir bağlantıya ait değil ya da 10 dakikadan uzun sürdü.</value>
+  </data>
+  <data name="storage.authorization-state-invalid.fix" xml:space="preserve">
+    <value>Hedefi yeniden açın ve bağlama düğmesini bir kez daha kullanın.</value>
+  </data>
+  <data name="storage.existing-copies-found" xml:space="preserve">
+    <value>Bu hedef için kayıtlı yedekler bu konumda bulunuyor.</value>
+  </data>
+  <data name="storage.existing-copies-found.detail" xml:space="preserve">
+    <value>Denetlenen {checked} yedeğin {found} tanesi bulundu.</value>
+  </data>
+  <data name="storage.existing-copies-missing" xml:space="preserve">
+    <value>Bu hedef için kayıtlı yedeklerin hiçbiri bu konumda bulunmuyor.</value>
+  </data>
+  <data name="storage.existing-copies-missing.detail" xml:space="preserve">
+    <value>Denetlenen {checked} yedeğin {found} tanesi bulundu.</value>
+  </data>
+  <data name="storage.existing-copies-missing.fix" xml:space="preserve">
+    <value>Hedefi yedeklerin yazıldığı konuma geri yönlendirin. Yeni bir konum kullanmak için onu ayrı bir depolama hedefi olarak ekleyin.</value>
+  </data>
+  <data name="storage.existing-copies-partial" xml:space="preserve">
+    <value>Bu hedef için kayıtlı yedeklerin yalnızca bir kısmı bu konumda bulunuyor.</value>
+  </data>
+  <data name="storage.existing-copies-partial.detail" xml:space="preserve">
+    <value>Denetlenen {checked} yedeğin {found} tanesi bulundu.</value>
+  </data>
+  <data name="storage.existing-copies-partial.fix" xml:space="preserve">
+    <value>Yedeklerin yazıldığı konumun bu olduğunu doğrulayın. Bulunamayan yedekler, katalog ile depolamanın bir sonraki karşılaştırmasında eksik olarak işaretlenir.</value>
+  </data>
+  <data name="storage.failed" xml:space="preserve">
+    <value>Depolama işlemi başarısız oldu.</value>
+  </data>
+  <data name="storage.integrity-mismatch" xml:space="preserve">
+    <value>Depolanan nesne sağlama toplamıyla eşleşmiyor.</value>
+  </data>
+  <data name="storage.invalid-key" xml:space="preserve">
+    <value>Nesne anahtarı geçerli değil.</value>
+  </data>
+  <data name="storage.invalid-settings" xml:space="preserve">
+    <value>Depolama hedefinin ayarları geçerli değil.</value>
+  </data>
+  <data name="storage.not-found" xml:space="preserve">
+    <value>Nesne depolama hedefinde yok.</value>
+  </data>
+  <data name="storage.object-immutable" xml:space="preserve">
+    <value>Nesne değişikliğe karşı kilitli; henüz değiştirilemez.</value>
+  </data>
+  <data name="storage.object-too-large" xml:space="preserve">
+    <value>Nesne bu depolama hedefi için çok büyük.</value>
+  </data>
+  <data name="storage.probe-failed" xml:space="preserve">
+    <value>Depolama denetimi başarısız oldu.</value>
+  </data>
+  <data name="storage.range-not-supported" xml:space="preserve">
+    <value>Depolama hedefi kısmi okumayı desteklemiyor.</value>
+  </data>
+  <data name="storage.secret-missing" xml:space="preserve">
+    <value>Depolama hedefinin gerekli bir gizli değeri ayarlanmamış.</value>
+  </data>
+  <data name="storage.secret-missing.fix" xml:space="preserve">
+    <value>Eksik gizli değeri girin.</value>
+  </data>
+  <data name="storage.secret-value-not-allowed" xml:space="preserve">
+    <value>Ayarlarda gizli değerlere izin verilmez; hedefin gizli değerlerini kullanın.</value>
+  </data>
+  <data name="storage.setting-invalid" xml:space="preserve">
+    <value>Bir ayarın değeri geçersiz.</value>
+  </data>
+  <data name="storage.setting-required" xml:space="preserve">
+    <value>Gerekli bir ayar eksik.</value>
+  </data>
+  <data name="storage.target-deleted" xml:space="preserve">
+    <value>Bu kopyanın depolama hedefi silindi.</value>
+  </data>
+  <data name="storage.target-disabled" xml:space="preserve">
+    <value>Depolama hedefi devre dışı.</value>
+  </data>
+  <data name="storage.target-not-found" xml:space="preserve">
+    <value>Depolama hedefi yok.</value>
+  </data>
+  <data name="storage.unavailable" xml:space="preserve">
+    <value>Depolama hedefine ulaşılamıyor.</value>
+  </data>
+  <data name="storage.unavailable.fix" xml:space="preserve">
+    <value>Ağı ve depolama hizmetini denetleyin.</value>
+  </data>
+  <data name="storage.unknown-provider" xml:space="preserve">
+    <value>Bu depolama türü kullanılamıyor.</value>
+  </data>
+  <data name="s3.endpoint-not-encrypted" xml:space="preserve">
+    <value>S3 uç noktasına şifrelenmemiş HTTP üzerinden erişiliyor.</value>
+  </data>
+  <data name="s3.endpoint-not-encrypted.fix" xml:space="preserve">
+    <value>Bir https uç noktası kullanın.</value>
+  </data>
+  <data name="s3.tls-verification-disabled" xml:space="preserve">
+    <value>Bu S3 uç noktası için TLS sertifika doğrulaması kapalı.</value>
+  </data>
+  <data name="s3.tls-verification-disabled.fix" xml:space="preserve">
+    <value>Sertifika doğrulamasını açın ya da uç nokta sertifikasına bu makinede güvenin.</value>
+  </data>
+  <data name="identity.password-compromised" xml:space="preserve">
+    <value>Bu parola bilinen sızdırılmış parolalar listesinde. Başka bir parola seçin.</value>
+  </data>
+  <data name="identity.second-factor-code-invalid" xml:space="preserve">
+    <value>Kod geçerli değil. Doğrulama uygulamasındaki güncel kodu veya kullanılmamış bir kurtarma kodunu girin.</value>
+  </data>
+  <data name="auth.second-factor-already-enabled" xml:space="preserve">
+    <value>Bu kullanıcı için doğrulama uygulaması zaten kurulu.</value>
+  </data>
+  <data name="auth.second-factor-not-enabled" xml:space="preserve">
+    <value>Bu kullanıcı için doğrulama uygulaması kurulu değil.</value>
+  </data>
+  <data name="setup.already-finished" xml:space="preserve">
+    <value>Kurulum zaten tamamlandı.</value>
+  </data>
+  <data name="setup.steps-open" xml:space="preserve">
+    <value>Gerekli adımlar açıkken kurulum tamamlanamaz.</value>
+  </data>
+  <data name="server.address-not-local" xml:space="preserve">
+    <value>Adres bu makineye ait değil.</value>
+  </data>
+  <data name="server.port-in-use" xml:space="preserve">
+    <value>Bu bağlantı noktasını başka bir program kullanıyor.</value>
+  </data>
+  <data name="server.proxy-required" xml:space="preserve">
+    <value>Ters vekil sunucu arkasında en az bir güvenilir vekil adresi veya ağı gerekir.</value>
+  </data>
+  <data name="server.value-locked" xml:space="preserve">
+    <value>Bu değer hizmetin ortamı tarafından belirleniyor ve burada değiştirilemez.</value>
+  </data>
+  <data name="server.listen-address-invalid" xml:space="preserve">
+    <value>Adres geçerli değil. localhost, *, bir IPv4 adresi veya bir IPv6 adresi kullanın.</value>
+  </data>
+  <data name="server.tls-none-not-allowed" xml:space="preserve">
+    <value>Konsol ağda hiçbir zaman şifrelemesiz sunulmaz.</value>
+  </data>
+  <data name="server.tls-certificate-missing" xml:space="preserve">
+    <value>Sertifika dosyaları eksik veya okunamıyor.</value>
+  </data>
+  <data name="server.tls-certificate-invalid" xml:space="preserve">
+    <value>Sertifika veya anahtarı yüklenemiyor, özel anahtarı yok ya da süresi dolmuş.</value>
+  </data>
+  <data name="server.proxy-address-invalid" xml:space="preserve">
+    <value>Bir vekil girdisi IP adresi veya 10.0.0.0/8 gibi bir ağ değil.</value>
+  </data>
+  <data name="server.bootstrap-value-invalid" xml:space="preserve">
+    <value>Bir ağ ayarı geçerli değil.</value>
+  </data>
+  <data name="server.tls-mode-invalid" xml:space="preserve">
+    <value>Sertifika seçimi geçerli değil.</value>
+  </data>
+  <data name="overview.clock-skewed" xml:space="preserve">
+    <value>Bu makinenin saati zaman sunucusundan birkaç saniyeden fazla farklı.</value>
+  </data>
+  <data name="filesystem.root-required" xml:space="preserve">
+    <value>Depolama hedefinin kök klasörü gerekli.</value>
+  </data>
+  <data name="filesystem.root-not-absolute" xml:space="preserve">
+    <value>Kök klasör mutlak bir yol olmalıdır.</value>
+  </data>
+  <data name="filesystem.root-missing" xml:space="preserve">
+    <value>Kök klasör yok.</value>
+  </data>
+  <data name="filesystem.setting-invalid" xml:space="preserve">
+    <value>Depolama hedefinin bir ayarı geçersiz bir değere sahip.</value>
+  </data>
+  <data name="filesystem.unknown-setting" xml:space="preserve">
+    <value>Depolama hedefinde dosya sistemi sağlayıcısının tanımadığı bir ayar var.</value>
+  </data>
+  <data name="filesystem.unsupported-key" xml:space="preserve">
+    <value>Nesne adı bu dosya sisteminde saklanamaz.</value>
+  </data>
+  <data name="filesystem.escapes-root" xml:space="preserve">
+    <value>Nesne adı kök klasörün dışını gösteriyor.</value>
+  </data>
+  <data name="filesystem.link-refused" xml:space="preserve">
+    <value>Kök klasördeki bir bağlantı reddedildi.</value>
+  </data>
+  <data name="filesystem.case-collision" xml:space="preserve">
+    <value>İki nesne adı yalnızca büyük ve küçük harf bakımından farklı.</value>
+  </data>
+  <data name="filesystem.disk-full" xml:space="preserve">
+    <value>Depolama hedefinin diski dolu.</value>
+  </data>
+  <data name="filesystem.path-too-long" xml:space="preserve">
+    <value>Yol bu dosya sistemi için çok uzun.</value>
+  </data>
+  <data name="source-draft.checks-not-run" xml:space="preserve">
+    <value>Kaynağı etkinleştirmeden önce denetimleri çalıştırın.</value>
+  </data>
+  <data name="source-draft.checks-outdated" xml:space="preserve">
+    <value>Tanım son denetimden sonra değişti. Denetimleri yeniden çalıştırın.</value>
+  </data>
+  <data name="source-draft.checks-failed" xml:space="preserve">
+    <value>Bir denetim başarısız oldu. Sorunu giderin ya da kaynağı devre dışı olarak kaydedin.</value>
+  </data>
+  <data name="source-draft.checks-unacknowledged" xml:space="preserve">
+    <value>Kaynak etkinleştirilmeden önce her uyarının onaylanması gerekir.</value>
+  </data>
+  <data name="source-draft.check-not-acknowledgeable" xml:space="preserve">
+    <value>Yalnızca son denetim çalıştırmasındaki uyarılar ve çalışmayan denetimler onaylanabilir.</value>
+  </data>
+  <data name="source-draft.staging-not-shared" xml:space="preserve">
+    <value>Bu motor paylaşılan bir hazırlık klasörüne ihtiyaç duymaz.</value>
+  </data>
+  <data name="staging.invalid-name" xml:space="preserve">
+    <value>Bir hesap, paylaşım ya da klasör adı güvenle kullanılamayacak karakterler içeriyor.</value>
+  </data>
+  <data name="staging.fix-privilege-required" xml:space="preserve">
+    <value>Laganor hizmetinin bu makinede paylaşımları ya da izinleri değiştirme yetkisi yok. Betiği indirip bir yöneticiye çalıştırtın.</value>
+  </data>
+  <data name="staging.share-name-taken" xml:space="preserve">
+    <value>Bu adla başka bir klasör için paylaşım zaten var. Bu adımda hiçbir şey değiştirilmedi.</value>
+  </data>
+  <data name="staging.account-not-found" xml:space="preserve">
+    <value>Erişim verilecek hesap bu makinede tanınmıyor.</value>
+  </data>
+  <data name="staging.tool-missing" xml:space="preserve">
+    <value>Değişiklik için gereken bir program bu makinede kurulu değil. Bunun yerine betiği kullanın.</value>
+  </data>
+  <data name="staging.command-failed" xml:space="preserve">
+    <value>Değişikliğin bir komutu başarısız oldu. Yapılanlar ve geri alma yolu denetim kaydında yer alıyor.</value>
+  </data>
+  <data name="staging.fix-not-applicable" xml:space="preserve">
+    <value>Laganor bu değişikliği bu makinede uygulayamaz. Betiği ya da gösterilen adımları kullanın.</value>
+  </data>
+  <data name="staging.nothing-to-fix" xml:space="preserve">
+    <value>Bu makinede değiştirilecek bir şey yok.</value>
+  </data>
+  <data name="check.core.engine" xml:space="preserve">
+    <value>Motor</value>
+  </data>
+  <data name="check.core.connection" xml:space="preserve">
+    <value>Bağlantı</value>
+  </data>
+  <data name="check.core.version" xml:space="preserve">
+    <value>Sürüm ve sürüm türü</value>
+  </data>
+  <data name="check.core.server-location" xml:space="preserve">
+    <value>{engine} nerede çalışıyor</value>
+  </data>
+  <data name="check.core.scope" xml:space="preserve">
+    <value>Yedeklenecek veritabanları</value>
+  </data>
+  <data name="check.core.backup-permission" xml:space="preserve">
+    <value>Yedekleme izni</value>
+  </data>
+  <data name="check.core.staging" xml:space="preserve">
+    <value>Laganor hazırlık klasörüne yazabiliyor</value>
+  </data>
+  <data name="check.core.server-write-access" xml:space="preserve">
+    <value>{engine} hazırlık klasörüne yazabiliyor</value>
+  </data>
+  <data name="check.core.server-file-readable" xml:space="preserve">
+    <value>Laganor, {engine} tarafından yazılanı okuyabiliyor</value>
+  </data>
+  <data name="check.core.disk-space" xml:space="preserve">
+    <value>Hazırlık için boş alan</value>
+  </data>
+  <data name="check.core.encryption-key" xml:space="preserve">
+    <value>Şifreleme anahtarı</value>
+  </data>
+  <data name="check.core.storage" xml:space="preserve">
+    <value>Depolama hedefleri</value>
+  </data>
+  <data name="check.core.schedule" xml:space="preserve">
+    <value>Zamanlama çakışması</value>
+  </data>
+  <data name="check.sqlserver.compression" xml:space="preserve">
+    <value>Yedek sıkıştırma</value>
+  </data>
+  <data name="core.version-reported" xml:space="preserve">
+    <value>Sunucu sürümünü bildirdi.</value>
+  </data>
+  <data name="core.version-reported.detail" xml:space="preserve">
+    <value>{productName} {productVersion}.</value>
+  </data>
+  <data name="core.server-file-readable-ok" xml:space="preserve">
+    <value>Laganor, veritabanı sunucusunun yazdığı dosyaları okuyabiliyor.</value>
+  </data>
+  <data name="core.server-file-readable-ok.detail" xml:space="preserve">
+    <value>Laganor deneme yedeğini {agentPath} konumunda okudu.</value>
+  </data>
+  <data name="core.server-file-read-skipped" xml:space="preserve">
+    <value>Önceki denetime bağlı.</value>
+  </data>
+  <data name="sqlserver.version-compression-available" xml:space="preserve">
+    <value>Yedek sıkıştırma kullanılabilir.</value>
+  </data>
+  <data name="sqlserver.version-compression-available.detail" xml:space="preserve">
+    <value>{productName} {productVersion}. Yedek sıkıştırma kullanılabilir.</value>
+  </data>
+  <data name="sqlserver.version-compression-unavailable" xml:space="preserve">
+    <value>Bu sürüm türü yedekleri sıkıştırmaz.</value>
+  </data>
+  <data name="sqlserver.version-compression-unavailable.detail" xml:space="preserve">
+    <value>{productName} {productVersion}. Bu sürüm türü yedekleri sıkıştırmaz.</value>
+  </data>
+  <data name="sqlserver.compression-unsupported" xml:space="preserve">
+    <value>Bu SQL Server sürüm türü yedekleri sıkıştıramaz; bu yüzden Laganor onları şifrelemeden önce zstd ile sıkıştırır.</value>
+  </data>
+  <data name="sqlserver.compression-unsupported.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="sqlserver.backup-permission-granted-sysadmin" xml:space="preserve">
+    <value>Oturum açma hesabı sysadmin üyesi ve her veritabanını yedekleyebilir.</value>
+  </data>
+  <data name="sqlserver.backup-permission-granted-sysadmin.detail" xml:space="preserve">
+    <value>{loginName} sysadmin üyesi ve her veritabanını yedekleyebilir.</value>
+  </data>
+  <data name="sqlserver.admin-not-sysadmin" xml:space="preserve">
+    <value>Yönetici oturum açma hesabı sysadmin üyesi değil.</value>
+  </data>
+  <data name="core.connected.detail" xml:space="preserve">
+    <value>{machineName} üzerinde {loginName} olarak oturum açıldı.</value>
+  </data>
+  <data name="core.server-is-local.detail" xml:space="preserve">
+    <value>Bu makinede ({machineName}).</value>
+  </data>
+  <data name="core.server-is-remote.detail" xml:space="preserve">
+    <value>Başka bir makinede, {machineName}.</value>
+  </data>
+  <data name="core.scope-ok.detail" xml:space="preserve">
+    <value>{databaseCount} veritabanı, toplam {totalBytes}.</value>
+  </data>
+  <data name="core.scope-ok.detail.one" xml:space="preserve">
+    <value>{databaseCount} veritabanı, toplam {totalBytes}.</value>
+  </data>
+  <data name="core.scope-ok-size-unknown.detail" xml:space="preserve">
+    <value>{databaseCount} veritabanı; boyutları bilinmiyor.</value>
+  </data>
+  <data name="core.scope-ok-size-unknown.detail.one" xml:space="preserve">
+    <value>{databaseCount} veritabanı; boyutu bilinmiyor.</value>
+  </data>
+  <data name="core.scope-has-offline-databases.detail" xml:space="preserve">
+    <value>{databaseCount} veritabanı; çevrim içi olmayanlar: {databases}.</value>
+  </data>
+  <data name="core.scope-has-offline-databases.detail.one" xml:space="preserve">
+    <value>{databaseCount} veritabanı; çevrim içi olmayan: {databases}.</value>
+  </data>
+  <data name="core.backup-permission-granted.detail" xml:space="preserve">
+    <value>{loginName} {databaseCount} veritabanının tümünü yedekleyebilir.</value>
+  </data>
+  <data name="core.backup-permission-granted.detail.one" xml:space="preserve">
+    <value>{loginName} tek veritabanını yedekleyebilir.</value>
+  </data>
+  <data name="core.backup-permission-denied.detail" xml:space="preserve">
+    <value>{loginName}, {databases} veritabanlarını yedekleyemez.</value>
+  </data>
+  <data name="core.staging-writable.detail" xml:space="preserve">
+    <value>Laganor {agentPath} içinde bir deneme dosyası yazıp sildi.</value>
+  </data>
+  <data name="core.staging-not-writable.detail" xml:space="preserve">
+    <value>Laganor {agentPath} konumuna yazamıyor.</value>
+  </data>
+  <data name="core.server-write-ok.detail" xml:space="preserve">
+    <value>{database} için deneme yedeği {serverPath} konumuna ulaştı.</value>
+  </data>
+  <data name="core.server-write-access-denied.detail" xml:space="preserve">
+    <value>{serverPath} konumunda {networkAccount} için erişim reddedildi.</value>
+  </data>
+  <data name="core.server-write-path-not-found.detail" xml:space="preserve">
+    <value>{engine}, {serverPath} konumunu bulamıyor.</value>
+  </data>
+  <data name="core.server-write-network-path-unreachable.detail" xml:space="preserve">
+    <value>{engine}, {serverPath} ağ yoluna ulaşamıyor.</value>
+  </data>
+  <data name="core.server-write-share-authentication-failed.detail" xml:space="preserve">
+    <value>Paylaşım, {serverPath} için {networkAccount} oturum açmasını reddetti.</value>
+  </data>
+  <data name="core.server-write-local-path-on-remote-server.detail" xml:space="preserve">
+    <value>{engine} başka bir makinede çalıştığından {serverPath} yerel yolu o makinedeki bir klasörü gösterir.</value>
+  </data>
+  <data name="core.server-write-file-not-visible.detail" xml:space="preserve">
+    <value>{engine} {serverPath} dosyasını yazdı, ancak Laganor onu {agentPath} konumunda görmüyor.</value>
+  </data>
+  <data name="core.server-write-file-not-readable.detail" xml:space="preserve">
+    <value>Laganor {agentPath} dosyasını görüyor ama okuyamıyor.</value>
+  </data>
+  <data name="core.disk-space-ok.detail" xml:space="preserve">
+    <value>{freeBytes} boş; yedekler bu makinede {retentionDays} gün tutulduğunda yaklaşık {requiredBytes} gerekir.</value>
+  </data>
+  <data name="core.disk-space-ok.detail.one" xml:space="preserve">
+    <value>{freeBytes} boş; yedekler bu makinede {retentionDays} gün tutulduğunda yaklaşık {requiredBytes} gerekir.</value>
+  </data>
+  <data name="core.disk-space-low-for-retention.detail" xml:space="preserve">
+    <value>{freeBytes} boş; yedekler bu makinede {retentionDays} gün tutulduğunda yaklaşık {requiredBytes} gerekir.</value>
+  </data>
+  <data name="core.disk-space-low-for-retention.detail.one" xml:space="preserve">
+    <value>{freeBytes} boş; yedekler bu makinede {retentionDays} gün tutulduğunda yaklaşık {requiredBytes} gerekir.</value>
+  </data>
+  <data name="core.disk-space-insufficient.detail" xml:space="preserve">
+    <value>{freeBytes} boş; bir yedekleme çalıştırması yaklaşık {requiredBytes} gerektirir.</value>
+  </data>
+  <data name="core.schedule-overlaps-other-servers.detail" xml:space="preserve">
+    <value>Aynı zamanlama {servers} tarafından da kullanılıyor.</value>
+  </data>
+  <data name="sqlserver.recovery-model" xml:space="preserve">
+    <value>Kurtarma modeli</value>
+  </data>
+  <data name="sqlserver.recovery-model.full" xml:space="preserve">
+    <value>Tam</value>
+  </data>
+  <data name="sqlserver.recovery-model.simple" xml:space="preserve">
+    <value>Basit</value>
+  </data>
+  <data name="sqlserver.recovery-model.bulk-logged" xml:space="preserve">
+    <value>Toplu günlüklü</value>
+  </data>
+  <data name="staging.fix.share-and-grant" xml:space="preserve">
+    <value>Laganor {sharePath} klasörünü {share} adıyla paylaşacak ve {account} hesabına {leaf} içindeki dosyaları değiştirme izni verecek. Başka hiçbir şey değişmez. Değişiklik, onu geri alan komutla birlikte denetim kaydına yazılır.</value>
+  </data>
+  <data name="staging.fix.grant-folder" xml:space="preserve">
+    <value>Laganor {account} hesabına {folder} içindeki dosyaları değiştirme izni verecek. Veritabanı sunucusu bu makinede çalıştığından paylaşım gerekmez. Başka hiçbir şey değişmez. Değişiklik, onu geri alan komutla birlikte denetim kaydına yazılır.</value>
+  </data>
+  <data name="staging.fix.grant-unix" xml:space="preserve">
+    <value>Laganor, {folder} klasöründeki erişim denetimi girdileriyle {account} hesabının bu klasöre yazmasını ve yazdığı dosyaların Laganor tarafından okunabilmesini sağlayacak. Başka hiçbir şey değişmez. Değişiklik, onu geri alan komutla birlikte denetim kaydına yazılır.</value>
+  </data>
+  <data name="staging.fix.linux-agent-windows-server" xml:space="preserve">
+    <value>{server} her yedeği kendi diskine yazar ve o klasörü paylaşır; bu makine paylaşımı bağlayıp oradan okur. İki bölüm de her makinede bir yönetici gerektirdiğinden Laganor bunları sizin yerinize uygulayamaz.</value>
+  </data>
+  <data name="staging.fix.linux-server" xml:space="preserve">
+    <value>Veritabanı sunucusu başka bir Linux makinesinde çalışıyor. İki makinenin de erişebildiği bir klasör gerekir, örneğin bir NFS ya da SMB paylaşımı.</value>
+  </data>
+  <data name="staging.fix.container" xml:space="preserve">
+    <value>Veritabanı sunucusu bir konteynerde çalışıyor. Bu makinenin hazırlık klasörü konteynere bağlanmalı ve yollar buna göre ayarlanmalı.</value>
+  </data>
+  <data name="staging.fix.workgroup" xml:space="preserve">
+    <value>İki makine de bir etki alanında değil. Laganor {sharePath} klasörünü {share} adıyla paylaşacak ve veritabanı sunucusunun hizmet hesabıyla aynı ad ve parolaya sahip yerel hesap olan {account} hesabına {leaf} içindeki dosyaları değiştirme izni verecek. Başka hiçbir şey değişmez. Değişiklik, onu geri alan komutla birlikte denetim kaydına yazılır.</value>
+  </data>
+  <data name="staging.fix.mixed" xml:space="preserve">
+    <value>İki makineden yalnızca biri bir etki alanında. Laganor {sharePath} klasörünü {share} adıyla paylaşacak ve veritabanı sunucusunun hizmet hesabıyla aynı ad ve parolaya sahip yerel hesap olan {account} hesabına {leaf} içindeki dosyaları değiştirme izni verecek. Başka hiçbir şey değişmez. Değişiklik, onu geri alan komutla birlikte denetim kaydına yazılır.</value>
+  </data>
+  <data name="staging.fix.no-network-identity" xml:space="preserve">
+    <value>{account} hizmet hesabının ağda bir kimliği yok, bu yüzden bu makinede verilecek bir izin ona ulaşamaz.</value>
+  </data>
+  <data name="staging.fix.unknown" xml:space="preserve">
+    <value>Laganor veritabanı sunucusunun nerede çalıştığını bulamadı. Önce bağlantıyı sınayın.</value>
+  </data>
+  <data name="staging.apply-blocked.other-machine" xml:space="preserve">
+    <value>Değişiklik başka bir makinede ya da root tarafından yapılmalı. Betiği bir yönetici için indirin ya da aşağıdaki adımları izleyin.</value>
+  </data>
+  <data name="staging.apply-blocked.no-identity" xml:space="preserve">
+    <value>Bu makinede verilecek hiçbir izin o hesaba ulaşamaz. Aşağıdaki adımları izleyin.</value>
+  </data>
+  <data name="staging.apply-blocked.unknown" xml:space="preserve">
+    <value>Laganor'un veritabanı sunucusunun nerede çalıştığını bulabilmesi için bağlantıyı sınayın.</value>
+  </data>
+  <data name="staging.apply-blocked.mirrored-account" xml:space="preserve">
+    <value>Bu makine bir etki alanı denetleyicisi ve yerel hesabı yok; bu yüzden eşleşen bir yerel hesap burada bulunamaz. Aşağıdaki adımları izleyin.</value>
+  </data>
+  <data name="staging.check.run-on-server" xml:space="preserve">
+    <value>{server} üzerinde betiğin sunucu bölümünü yönetici olarak çalıştırın. Betik {serverRoot} klasörünü oluşturur, {share} adıyla paylaşır ve {account} hesabının içindeki dosyaları değiştirmesine izin verir.</value>
+  </data>
+  <data name="staging.check.mount-share" xml:space="preserve">
+    <value>Bu makinede root olarak {remote} paylaşımını {agentRoot} konumuna bağlayın. Betik /etc/laganor/cifs-credentials kimlik bilgisi dosyasını kullanır; içindeki hesabın paylaşımı okuma izni olmalı.</value>
+  </data>
+  <data name="staging.check.use-paths" xml:space="preserve">
+    <value>Hazırlık klasörünü Laganor tarafından görülen yol olarak {agentPath}, veritabanı sunucusu tarafından görülen yol olarak {serverPath} şeklinde ayarlayın.</value>
+  </data>
+  <data name="staging.check.bind-mount" xml:space="preserve">
+    <value>Konteyneri bu makinedeki {agentRoot} klasörü {serverRoot} konumuna bağlanmış olarak başlatın, örneğin Docker -v seçeneğiyle.</value>
+  </data>
+  <data name="staging.check.mirror-account" xml:space="preserve">
+    <value>Bu makinede, {server} üzerindeki {serviceAccount} ile aynı parolaya sahip {account} yerel hesabını oluşturun.</value>
+  </data>
+  <data name="staging.check.change-service-account" xml:space="preserve">
+    <value>{server} üzerindeki veritabanı hizmetini {serviceAccount} yerine bir etki alanı hesabıyla ya da grup yönetilen hizmet hesabıyla çalıştırın.</value>
+  </data>
+  <data name="staging.check.install-on-server" xml:space="preserve">
+    <value>Ya da Laganor'u {server} üzerine kurun; o zaman paylaşılan klasör gerekmez.</value>
+  </data>
+  <data name="staging.check.domain-controller-policy" xml:space="preserve">
+    <value>Bu makine bir etki alanı denetleyicisi: yerel kullanıcı ya da grup yoktur, bu yüzden erişim {account} etki alanı hesabına verilir. Hizmet olarak oturum açma hakkı yerel bir ayardan değil, Grup İlkesi'nden gelir.</value>
+  </data>
+  <data name="staging.check.linux-server-share" xml:space="preserve">
+    <value>{server} üzerindeki {account} hesabına bu makinenin de erişebildiği bir klasöre yazma izni verin ve klasörü iki makineye de bağlayın.</value>
+  </data>
+  <data name="staging.script.done" xml:space="preserve">
+    <value>Tamamlandı. Bu değişiklikleri geri almak için şunları çalıştırın:</value>
+  </data>
+  <data name="staging.script.share-taken" xml:space="preserve">
+    <value>Paylaşım adı başka bir klasör için kullanılıyor. Bu adımda hiçbir şey değiştirilmedi.</value>
+  </data>
+  <data name="staging.script.command-failed" xml:space="preserve">
+    <value>Bir komut başarısız oldu. Ondan sonraki komutlar çalıştırılmadı.</value>
+  </data>
+  <data name="sqlserver.sql-login" xml:space="preserve">
+    <value>SQL oturumu</value>
+  </data>
+  <data name="core.schedule-no-overlap" xml:space="preserve">
+    <value>Başka hiçbir kaynak aynı zamanlamayı kullanmıyor.</value>
+  </data>
+  <data name="core.schedule-no-overlap.detail" xml:space="preserve">
+    <value>Etkin başka hiçbir kaynak {schedule} zamanlamasıyla çalışmıyor.</value>
+  </data>
+  <data name="storage-kind.filesystem" xml:space="preserve">
+    <value>Klasör veya ağ paylaşımı</value>
+  </data>
+  <data name="storage-kind.s3" xml:space="preserve">
+    <value>S3 uyumlu</value>
+  </data>
+  <data name="storage-kind.azure-blob" xml:space="preserve">
+    <value>Azure Blob</value>
+  </data>
+  <data name="storage-kind.sftp" xml:space="preserve">
+    <value>SFTP</value>
+  </data>
+  <data name="storage-field.filesystem.root" xml:space="preserve">
+    <value>Klasör</value>
+  </data>
+  <data name="storage-field.filesystem.root.hint" xml:space="preserve">
+    <value>Bu makinede mutlak bir yol ya da \\sunucu\paylasim\laganor gibi bir ağ paylaşımı.</value>
+  </data>
+  <data name="storage-field.filesystem.verifyReadBack" xml:space="preserve">
+    <value>Her yedeği yazdıktan sonra geri oku</value>
+  </data>
+  <data name="storage-field.s3.endpoint" xml:space="preserve">
+    <value>Uç nokta</value>
+  </data>
+  <data name="storage-field.s3.endpoint.hint" xml:space="preserve">
+    <value>Amazon S3 için boş bırakın; MinIO veya başka bir S3 uyumlu hizmetin adresini girin.</value>
+  </data>
+  <data name="storage-field.s3.region" xml:space="preserve">
+    <value>Bölge</value>
+  </data>
+  <data name="storage-field.s3.bucket" xml:space="preserve">
+    <value>Kova</value>
+  </data>
+  <data name="storage-field.s3.prefix" xml:space="preserve">
+    <value>Kova içindeki klasör</value>
+  </data>
+  <data name="storage-field.s3.accessKeyId" xml:space="preserve">
+    <value>Erişim anahtarı kimliği</value>
+  </data>
+  <data name="storage-field.s3.secret-access-key" xml:space="preserve">
+    <value>Gizli erişim anahtarı</value>
+  </data>
+  <data name="storage-field.s3.verifyTls" xml:space="preserve">
+    <value>Sunucu sertifikasını doğrula</value>
+  </data>
+  <data name="storage-field.s3.forcePathStyle" xml:space="preserve">
+    <value>Yol biçimli adresler (MinIO ve bazı cihazlar)</value>
+  </data>
+  <data name="storage-field.azure-blob.accountName" xml:space="preserve">
+    <value>Depolama hesabı</value>
+  </data>
+  <data name="storage-field.azure-blob.container" xml:space="preserve">
+    <value>Kapsayıcı</value>
+  </data>
+  <data name="storage-field.azure-blob.prefix" xml:space="preserve">
+    <value>Kapsayıcı içindeki klasör</value>
+  </data>
+  <data name="storage-field.azure-blob.authentication" xml:space="preserve">
+    <value>Oturum açma</value>
+  </data>
+  <data name="storage-field.azure-blob.tenantId" xml:space="preserve">
+    <value>Kiracı kimliği</value>
+  </data>
+  <data name="storage-field.azure-blob.clientId" xml:space="preserve">
+    <value>İstemci kimliği</value>
+  </data>
+  <data name="storage-field.azure-blob.account-key" xml:space="preserve">
+    <value>Hesap anahtarı</value>
+  </data>
+  <data name="storage-field.azure-blob.sas-token" xml:space="preserve">
+    <value>Paylaşılan erişim imzası</value>
+  </data>
+  <data name="storage-field.azure-blob.client-secret" xml:space="preserve">
+    <value>İstemci sırrı</value>
+  </data>
+  <data name="storage-field.azure-blob.serviceUrl" xml:space="preserve">
+    <value>Hizmet adresi</value>
+  </data>
+  <data name="storage-field.azure-blob.serviceUrl.hint" xml:space="preserve">
+    <value>Yalnızca bağımsız bir bulut veya yerel bir öykünücü için; aksi halde boş bırakın.</value>
+  </data>
+  <data name="storage-field.sftp.host" xml:space="preserve">
+    <value>Sunucu</value>
+  </data>
+  <data name="storage-field.sftp.port" xml:space="preserve">
+    <value>Bağlantı noktası</value>
+  </data>
+  <data name="storage-field.sftp.userName" xml:space="preserve">
+    <value>Kullanıcı adı</value>
+  </data>
+  <data name="storage-field.sftp.authentication" xml:space="preserve">
+    <value>Oturum açma</value>
+  </data>
+  <data name="storage-field.sftp.password" xml:space="preserve">
+    <value>Parola</value>
+  </data>
+  <data name="storage-field.sftp.private-key" xml:space="preserve">
+    <value>Özel anahtar</value>
+  </data>
+  <data name="storage-field.sftp.private-key.hint" xml:space="preserve">
+    <value>Anahtarı OpenSSH veya PEM biçiminde yapıştırın.</value>
+  </data>
+  <data name="storage-field.sftp.passphrase" xml:space="preserve">
+    <value>Anahtar parolası</value>
+  </data>
+  <data name="storage-field.sftp.root" xml:space="preserve">
+    <value>Sunucudaki klasör</value>
+  </data>
+  <data name="storage-field.sftp.root.hint" xml:space="preserve">
+    <value>/backups/laganor gibi mutlak bir yol.</value>
+  </data>
+  <data name="storage-field.sftp.hostKeyFingerprint" xml:space="preserve">
+    <value>Sunucu anahtarı</value>
+  </data>
+  <data name="storage-choice.azure-blob.authentication.shared-key" xml:space="preserve">
+    <value>Hesap anahtarı</value>
+  </data>
+  <data name="storage-choice.azure-blob.authentication.sas" xml:space="preserve">
+    <value>Paylaşılan erişim imzası</value>
+  </data>
+  <data name="storage-choice.azure-blob.authentication.managed-identity" xml:space="preserve">
+    <value>Yönetilen kimlik</value>
+  </data>
+  <data name="storage-choice.azure-blob.authentication.client-secret" xml:space="preserve">
+    <value>Sırlı uygulama</value>
+  </data>
+  <data name="storage-choice.azure-blob.authentication.workload-identity" xml:space="preserve">
+    <value>İş yükü kimliği</value>
+  </data>
+  <data name="storage-choice.sftp.authentication.password" xml:space="preserve">
+    <value>Parola</value>
+  </data>
+  <data name="storage-choice.sftp.authentication.private-key" xml:space="preserve">
+    <value>Özel anahtar</value>
+  </data>
+  <data name="storage-lock.s3" xml:space="preserve">
+    <value>Buraya yazılan her yedeği kilitle (S3 Object Lock)</value>
+  </data>
+  <data name="storage-lock.s3.compliance" xml:space="preserve">
+    <value>Uyumluluk</value>
+  </data>
+  <data name="storage-lock.s3.governance" xml:space="preserve">
+    <value>Yönetişim</value>
+  </data>
+  <data name="storage-lock.azure-blob" xml:space="preserve">
+    <value>Buraya yazılan her yedeği kilitle (değiştirilemezlik ilkesi)</value>
+  </data>
+  <data name="storage-lock.azure-blob.locked" xml:space="preserve">
+    <value>Kilitli ilke</value>
+  </data>
+  <data name="storage-lock.azure-blob.unlocked" xml:space="preserve">
+    <value>Kilitsiz ilke</value>
+  </data>
+  <data name="storage-class.s3.default" xml:space="preserve">
+    <value>Standart</value>
+  </data>
+  <data name="storage-class.s3.STANDARD_IA" xml:space="preserve">
+    <value>Standard-IA</value>
+  </data>
+  <data name="storage-class.s3.INTELLIGENT_TIERING" xml:space="preserve">
+    <value>Intelligent-Tiering</value>
+  </data>
+  <data name="storage-class.s3.ONEZONE_IA" xml:space="preserve">
+    <value>One Zone-IA</value>
+  </data>
+  <data name="storage-class.s3.GLACIER_IR" xml:space="preserve">
+    <value>Glacier Instant Retrieval</value>
+  </data>
+  <data name="storage-class.azure-blob.default" xml:space="preserve">
+    <value>Hesap varsayılanı</value>
+  </data>
+  <data name="storage-class.azure-blob.hot" xml:space="preserve">
+    <value>Sıcak</value>
+  </data>
+  <data name="storage-class.azure-blob.cool" xml:space="preserve">
+    <value>Serin</value>
+  </data>
+  <data name="storage-class.azure-blob.cold" xml:space="preserve">
+    <value>Soğuk</value>
+  </data>
+  <data name="check.storage.endpoint" xml:space="preserve">
+    <value>Uç nokta</value>
+  </data>
+  <data name="check.storage.sign-in" xml:space="preserve">
+    <value>Oturum açma</value>
+  </data>
+  <data name="check.storage.write-read-delete" xml:space="preserve">
+    <value>Yazma, geri okuma, silme</value>
+  </data>
+  <data name="check.storage.free-space" xml:space="preserve">
+    <value>Boş alan</value>
+  </data>
+  <data name="check.storage.large-uploads" xml:space="preserve">
+    <value>Büyük yüklemeler</value>
+  </data>
+  <data name="check.storage.protection" xml:space="preserve">
+    <value>Silinmeye karşı koruma</value>
+  </data>
+  <data name="check.storage.lock-test" xml:space="preserve">
+    <value>Kilit</value>
+  </data>
+  <data name="check.storage.clock" xml:space="preserve">
+    <value>Saat farkı</value>
+  </data>
+  <data name="check.storage.permissions" xml:space="preserve">
+    <value>Erişim gereğinden geniş değil</value>
+  </data>
+  <data name="check.storage.host-key" xml:space="preserve">
+    <value>Sunucu anahtarı</value>
+  </data>
+  <data name="storage.endpoint-reachable" xml:space="preserve">
+    <value>Hizmet yanıt verdi.</value>
+  </data>
+  <data name="storage.endpoint-reachable.detail" xml:space="preserve">
+    <value>Hizmet yanıt verdi.</value>
+  </data>
+  <data name="storage.endpoint-unreachable" xml:space="preserve">
+    <value>Hizmet yanıt vermedi.</value>
+  </data>
+  <data name="storage.endpoint-unreachable.detail" xml:space="preserve">
+    <value>{codeText}</value>
+  </data>
+  <data name="storage.endpoint-unreachable.fix" xml:space="preserve">
+    <value>Adresi, bağlantı noktasını, güvenlik duvarını ve bu makine ile hizmet arasındaki ağı denetleyin.</value>
+  </data>
+  <data name="storage.signed-in" xml:space="preserve">
+    <value>Oturum açıldı.</value>
+  </data>
+  <data name="storage.signed-in.detail" xml:space="preserve">
+    <value>Kimlik bilgileri kabul edildi.</value>
+  </data>
+  <data name="storage.sign-in-failed" xml:space="preserve">
+    <value>Oturum açılamadı.</value>
+  </data>
+  <data name="storage.sign-in-failed.detail" xml:space="preserve">
+    <value>{codeText}</value>
+  </data>
+  <data name="storage.sign-in-failed.fix" xml:space="preserve">
+    <value>Kullanıcı adını, anahtarı ve sırrı denetleyin; sır değiştiyse yeniden girin.</value>
+  </data>
+  <data name="storage.sign-in-skipped" xml:space="preserve">
+    <value>Hizmet yanıt vermediği için denetlenmedi.</value>
+  </data>
+  <data name="storage.round-trip-ok" xml:space="preserve">
+    <value>Yazıldı, geri okundu ve silindi.</value>
+  </data>
+  <data name="storage.round-trip-ok.detail" xml:space="preserve">
+    <value>{probeBytes} deneme nesnesi, sağlama toplamları eşleşiyor, {elapsedMilliseconds}&#160;ms.</value>
+  </data>
+  <data name="storage.round-trip-failed" xml:space="preserve">
+    <value>Bir deneme nesnesini yazmak, geri okumak veya silmek başarısız oldu.</value>
+  </data>
+  <data name="storage.round-trip-failed.detail" xml:space="preserve">
+    <value>{codeText}</value>
+  </data>
+  <data name="storage.round-trip-failed.fix" xml:space="preserve">
+    <value>Hesabın bu konumda dosya veya nesne yazmasına, okumasına ve silmesine izin verin.</value>
+  </data>
+  <data name="storage.round-trip-skipped" xml:space="preserve">
+    <value>Denetlenmedi.</value>
+  </data>
+  <data name="storage.free-space-ok" xml:space="preserve">
+    <value>Boş alan biliniyor.</value>
+  </data>
+  <data name="storage.free-space-ok.detail" xml:space="preserve">
+    <value>{freeBytes} boş.</value>
+  </data>
+  <data name="storage.free-space-low" xml:space="preserve">
+    <value>Az boş alan kaldı.</value>
+  </data>
+  <data name="storage.free-space-low.detail" xml:space="preserve">
+    <value>{freeBytes} boş; şimdiye kadarki en büyük yedek {largestBytes} gerektiriyor.</value>
+  </data>
+  <data name="storage.free-space-low.fix" xml:space="preserve">
+    <value>Yer açın veya daha büyük bir konum seçin.</value>
+  </data>
+  <data name="storage.clock-ok" xml:space="preserve">
+    <value>Saatler uyuşuyor.</value>
+  </data>
+  <data name="storage.clock-ok.detail" xml:space="preserve">
+    <value>Bu makine ile hizmet arasında {skewSeconds} sn fark var. Fark {limitMinutes} dakikayı aşarsa istekler başarısız olur.</value>
+  </data>
+  <data name="storage.clock-skewed" xml:space="preserve">
+    <value>Saatler arasında çok fark var.</value>
+  </data>
+  <data name="storage.clock-skewed.detail" xml:space="preserve">
+    <value>Bu makine ile hizmet arasında {skewSeconds} sn fark var; bu {limitMinutes} dakikadan fazla.</value>
+  </data>
+  <data name="storage.clock-skewed.fix" xml:space="preserve">
+    <value>Bu makinenin saatini bir zaman sunucusuyla eşitleyin.</value>
+  </data>
+  <data name="storage.permissions-ok" xml:space="preserve">
+    <value>Gerekenden geniş bir yetki bulunmadı.</value>
+  </data>
+  <data name="storage.permissions-ok.detail" xml:space="preserve">
+    <value>Gerekenden geniş bir yetki bulunmadı.</value>
+  </data>
+  <data name="storage.permissions-broad" xml:space="preserve">
+    <value>Erişim gerekenden geniş.</value>
+  </data>
+  <data name="storage.protection-off" xml:space="preserve">
+    <value>Buradaki yedekler kilitli değil.</value>
+  </data>
+  <data name="storage.protection-off.detail" xml:space="preserve">
+    <value>Buradaki yedekler kilitli değil; buraya yazabilen herkes onları silebilir.</value>
+  </data>
+  <data name="storage.protection-not-supported" xml:space="preserve">
+    <value>Bu tür depolama yedekleri kilitleyemez.</value>
+  </data>
+  <data name="storage.protection-not-supported.detail" xml:space="preserve">
+    <value>Bu tür depolama yedekleri kilitleyemez; konumu başka yollarla, örneğin sunucudaki anlık görüntülerle koruyun.</value>
+  </data>
+  <data name="storage.lock-not-enabled" xml:space="preserve">
+    <value>Kilitleme açık, ancak kova veya kapsayıcı bunu desteklemiyor.</value>
+  </data>
+  <data name="storage.lock-not-enabled.detail" xml:space="preserve">
+    <value>Kilitleme açık, ancak kova veya kapsayıcı bunu desteklemiyor.</value>
+  </data>
+  <data name="storage.lock-not-enabled.fix" xml:space="preserve">
+    <value>Kovayı Object Lock ile oluşturun, kapsayıcıda sürüm düzeyinde değiştirilemezliği etkinleştirin veya kilitlemeyi kapatın.</value>
+  </data>
+  <data name="storage.lock-holds" xml:space="preserve">
+    <value>Kilit tutuyor.</value>
+  </data>
+  <data name="storage.lock-holds.detail" xml:space="preserve">
+    <value>{lockSeconds} sn kilitlenen bir deneme nesnesi silinemedi.</value>
+  </data>
+  <data name="storage.lock-not-held" xml:space="preserve">
+    <value>Kilit tutmuyor.</value>
+  </data>
+  <data name="storage.lock-not-held.detail" xml:space="preserve">
+    <value>Deneme nesnesi kilitlenemedi ya da kilidine rağmen silinebildi.</value>
+  </data>
+  <data name="storage.lock-not-held.fix" xml:space="preserve">
+    <value>Kova veya kapsayıcının kilit ayarlarını ve anahtarın yetkilerini denetleyin.</value>
+  </data>
+  <data name="storage.large-uploads-ok" xml:space="preserve">
+    <value>Parçalı yükleme çalışıyor.</value>
+  </data>
+  <data name="storage.large-uploads-ok.detail" xml:space="preserve">
+    <value>Parçalı yükleme çalışıyor; bir yedek en fazla {maxParts} parçadan oluşabilir.</value>
+  </data>
+  <data name="storage.large-uploads-fits" xml:space="preserve">
+    <value>Parçalı yükleme çalışıyor.</value>
+  </data>
+  <data name="storage.large-uploads-fits.detail" xml:space="preserve">
+    <value>Parçalı yükleme çalışıyor. Şimdiye kadarki en büyük yedek, {largestBytes}, {parts} parçaya sığıyor.</value>
+  </data>
+  <data name="storage.large-uploads-fits.detail.one" xml:space="preserve">
+    <value>Parçalı yükleme çalışıyor. Şimdiye kadarki en büyük yedek, {largestBytes}, {parts} parçaya sığıyor.</value>
+  </data>
+  <data name="storage.large-uploads-failed" xml:space="preserve">
+    <value>Parçalı yükleme başarısız oldu.</value>
+  </data>
+  <data name="storage.large-uploads-failed.detail" xml:space="preserve">
+    <value>{codeText}</value>
+  </data>
+  <data name="storage.large-uploads-failed.fix" xml:space="preserve">
+    <value>Bu anahtar için çok parçalı veya blok yüklemeye izin verin.</value>
+  </data>
+  <data name="storage.large-uploads-too-large" xml:space="preserve">
+    <value>En büyük yedek sığmıyor.</value>
+  </data>
+  <data name="storage.large-uploads-too-large.detail" xml:space="preserve">
+    <value>Şimdiye kadarki en büyük yedek, {largestBytes}, {maxParts} parçadan fazlasını gerektiriyor.</value>
+  </data>
+  <data name="storage.large-uploads-too-large.fix" xml:space="preserve">
+    <value>Bu hedefin parça boyutunu artırın.</value>
+  </data>
+  <data name="storage.host-key-pinned" xml:space="preserve">
+    <value>Sunucu anahtarı eşleşiyor.</value>
+  </data>
+  <data name="storage.host-key-pinned.detail" xml:space="preserve">
+    <value>Sunucu, sabitlenen {fingerprint} anahtarına sahip olduğunu kanıtladı.</value>
+  </data>
+  <data name="storage.checks-skipped" xml:space="preserve">
+    <value>Bazı denetimler çalışamadı.</value>
+  </data>
+  <data name="storage.checks-skipped.detail" xml:space="preserve">
+    <value>{codeText}</value>
+  </data>
+  <data name="s3.lock-enabled" xml:space="preserve">
+    <value>Kovada Object Lock etkin.</value>
+  </data>
+  <data name="s3.lock-enabled.detail" xml:space="preserve">
+    <value>Kovada Object Lock etkin.</value>
+  </data>
+  <data name="s3.permissions-broad" xml:space="preserve">
+    <value>Bu erişim anahtarı gerekenden fazlasını yapabiliyor.</value>
+  </data>
+  <data name="s3.permissions-broad.detail" xml:space="preserve">
+    <value>Bu anahtar ayrıca şunları yapabiliyor: {reasonText}. Bu yetkilere sahip bir anahtar genellikle kovanın kilit ayarlarını da değiştirebilir veya kovayı silebilir.</value>
+  </data>
+  <data name="s3.permissions-broad.fix" xml:space="preserve">
+    <value>Yalnızca bu kovadaki nesneleri okumak, yazmak, listelemek ve silmekle sınırlı bir anahtar kullanın. Tam yetkiler için en az erişim ilkesini gösterin.</value>
+  </data>
+  <data name="s3.reason-list-buckets" xml:space="preserve">
+    <value>hesaptaki tüm kovaları listelemek</value>
+  </data>
+  <data name="s3.reason-bucket-policy" xml:space="preserve">
+    <value>kova ilkesini okumak</value>
+  </data>
+  <data name="s3.reason-bucket-acl" xml:space="preserve">
+    <value>kovanın erişim listesini okumak</value>
+  </data>
+  <data name="azure-blob.immutability-enabled" xml:space="preserve">
+    <value>Kapsayıcıda sürüm düzeyinde değiştirilemezlik etkin.</value>
+  </data>
+  <data name="azure-blob.immutability-enabled.detail" xml:space="preserve">
+    <value>Kapsayıcıda sürüm düzeyinde değiştirilemezlik etkin.</value>
+  </data>
+  <data name="azure-blob.permissions-broad" xml:space="preserve">
+    <value>Bu oturum açma gerekenden fazlasını yapabiliyor.</value>
+  </data>
+  <data name="azure-blob.permissions-broad.detail" xml:space="preserve">
+    <value>Bu oturum açma ayrıca şunları yapabiliyor: {reasonText}.</value>
+  </data>
+  <data name="azure-blob.permissions-broad.fix" xml:space="preserve">
+    <value>Bu kapsayıcıyla sınırlı bir kapsayıcı SAS&apos;ı veya rol kullanın. Tam yetkiler için en az erişim ilkesini gösterin.</value>
+  </data>
+  <data name="azure-blob.reason-account-key" xml:space="preserve">
+    <value>tüm depolama hesabını yönetmek (hesap anahtarı)</value>
+  </data>
+  <data name="azure-blob.reason-account-sas" xml:space="preserve">
+    <value>hesabın tüm kapsayıcılarına erişmek (hesap SAS&apos;ı)</value>
+  </data>
+  <data name="azure-blob.reason-sas-extra" xml:space="preserve">
+    <value>blob okumak, yazmak, listelemek ve silmekten fazlasını yapmak</value>
+  </data>
+  <data name="azure-blob.reason-list-containers" xml:space="preserve">
+    <value>hesaptaki tüm kapsayıcıları listelemek</value>
+  </data>
+  <data name="sftp.permissions-broad" xml:space="preserve">
+    <value>Başka hesaplar klasörü değiştirebiliyor.</value>
+  </data>
+  <data name="sftp.permissions-broad.detail" xml:space="preserve">
+    <value>Sunucudaki klasörü şunlar da değiştirebiliyor: {reasonText}.</value>
+  </data>
+  <data name="sftp.permissions-broad.fix" xml:space="preserve">
+    <value>Klasörü yalnızca SFTP hesabının yazabileceği hale getirin, örneğin chmod 700 ile.</value>
+  </data>
+  <data name="sftp.reason-others-write" xml:space="preserve">
+    <value>sunucudaki tüm hesaplar</value>
+  </data>
+  <data name="sftp.reason-group-write" xml:space="preserve">
+    <value>klasörün grubundaki üyeler</value>
+  </data>
+  <data name="filesystem.permissions-broad" xml:space="preserve">
+    <value>Başka hesaplar klasöre yazabiliyor.</value>
+  </data>
+  <data name="filesystem.permissions-broad.detail" xml:space="preserve">
+    <value>Şu hesaplar da klasöre yazabiliyor: {reasons}.</value>
+  </data>
+  <data name="filesystem.permissions-broad.fix" xml:space="preserve">
+    <value>Bu hesapların yazma erişimini kaldırın; yalnızca Laganor&apos;un çalıştığı hesabın buna ihtiyacı var.</value>
+  </data>
+  <data name="filesystem.policy-windows" xml:space="preserve">
+    <value>Komutu klasörün bulunduğu makinede yönetici olarak çalıştırın. SYSTEM ve Administrators için tam denetimi korur, Laganor hesabına değiştirme yetkisi verir ve devralınan yetkileri kaldırır.</value>
+  </data>
+  <data name="filesystem.policy-posix" xml:space="preserve">
+    <value>Komutları root olarak çalıştırın. Ardından klasörü yalnızca Laganor&apos;un çalıştığı hesap okuyup yazabilir.</value>
+  </data>
+  <data name="filesystem.policy-share" xml:space="preserve">
+    <value>Dosya sunucusunda aynı hesaba paylaşım üzerinde Değiştirme yetkisi verin, başka hiçbir hesaba yazma yetkisi vermeyin.</value>
+  </data>
+  <data name="s3.policy-attach" xml:space="preserve">
+    <value>Bu ilkeyi erişim anahtarının kullanıcısına veya rolüne bağlayın ve ondan diğer tüm ilkeleri kaldırın.</value>
+  </data>
+  <data name="s3.policy-lock" xml:space="preserve">
+    <value>İlke yeni yedeklere kilit koymaya izin verir, ancak kovanın kilit ayarlarını değiştirmeye izin vermez.</value>
+  </data>
+  <data name="s3.policy-no-bypass" xml:space="preserve">
+    <value>s3:BypassGovernanceRetention içermez; bu yüzden anahtar yönetişim kilidini kaldıramaz.</value>
+  </data>
+  <data name="azure-blob.policy-sas" xml:space="preserve">
+    <value>Tam olarak bu izinlerle bir kapsayıcı SAS&apos;ı oluşturun ve paylaşılan erişim imzası olarak girin. Yenilemeyi unutmayacağınız bir bitiş tarihi verin.</value>
+  </data>
+  <data name="azure-blob.policy-role" xml:space="preserve">
+    <value>Rolü yalnızca kapsayıcıya atayın; depolama hesabına veya aboneliğe atamayın.</value>
+  </data>
+  <data name="azure-blob.policy-account-key" xml:space="preserve">
+    <value>Hesap anahtarı tüm depolama hesabını yönetir. Bunun yerine bir kapsayıcı SAS&apos;ı kullanın.</value>
+  </data>
+  <data name="azure-blob.policy-immutability" xml:space="preserve">
+    <value>Yeni yedeklere kilit koymak, değiştirilemezlik ilkesi koyma iznini gerektirir (SAS&apos;ta i).</value>
+  </data>
+  <data name="sftp.policy-server" xml:space="preserve">
+    <value>İlk komutu SFTP sunucusunda root olarak çalıştırın ve Match bloğunu sshd_config dosyasına ekleyip sshd&apos;yi yeniden yükleyin. Hesap bundan sonra yalnızca SFTP kullanabilir ve yalnızca kendi klasörüne yazabilir.</value>
+  </data>
+  <data name="sftp.unknown-setting" xml:space="preserve">
+    <value>Bu ayar SFTP hedefleri için tanınmıyor.</value>
+  </data>
+  <data name="sftp.setting-invalid" xml:space="preserve">
+    <value>Değer geçerli değil.</value>
+  </data>
+  <data name="sftp.host-required" xml:space="preserve">
+    <value>SFTP sunucusunu girin.</value>
+  </data>
+  <data name="sftp.user-name-required" xml:space="preserve">
+    <value>Kullanıcı adını girin.</value>
+  </data>
+  <data name="sftp.root-required" xml:space="preserve">
+    <value>Sunucudaki klasörü girin.</value>
+  </data>
+  <data name="sftp.root-not-absolute" xml:space="preserve">
+    <value>Klasör, eğik çizgiyle başlayan mutlak bir yol olmalıdır.</value>
+  </data>
+  <data name="sftp.host-key-not-pinned" xml:space="preserve">
+    <value>Sunucunun anahtarı henüz onaylanmadı.</value>
+  </data>
+  <data name="sftp.host-key-not-pinned.fix" xml:space="preserve">
+    <value>Bağlantıyı sınayın, parmak izini sunucu yöneticisinin verdiğiyle karşılaştırın ve onaylayın.</value>
+  </data>
+  <data name="sftp.host-key-invalid" xml:space="preserve">
+    <value>Sunucu anahtarı parmak izi bir SHA256 parmak izi değil.</value>
+  </data>
+  <data name="sftp.host-key-mismatch" xml:space="preserve">
+    <value>Sunucu, onaylanandan farklı bir anahtar sundu.</value>
+  </data>
+  <data name="sftp.host-key-mismatch.fix" xml:space="preserve">
+    <value>Sunucu yöneticisi anahtarın bilerek değiştirildiğini doğrulayana kadar devam etmeyin; ardından yeni parmak izini onaylayın.</value>
+  </data>
+  <data name="sftp.authentication-failed" xml:space="preserve">
+    <value>SFTP sunucusu kullanıcı adını, parolayı veya anahtarı reddetti.</value>
+  </data>
+  <data name="sftp.authentication-failed.fix" xml:space="preserve">
+    <value>Kullanıcı adını denetleyin ve parolayı veya özel anahtarı yeniden girin.</value>
+  </data>
+  <data name="sftp.private-key-invalid" xml:space="preserve">
+    <value>Özel anahtar okunamıyor; biçimini ve parolasını denetleyin.</value>
+  </data>
+  <data name="sftp.unreachable" xml:space="preserve">
+    <value>SFTP sunucusuna ulaşılamıyor.</value>
+  </data>
+  <data name="sftp.unreachable.fix" xml:space="preserve">
+    <value>Sunucu adını, bağlantı noktasını ve güvenlik duvarını denetleyin.</value>
+  </data>
+  <data name="sftp.root-missing" xml:space="preserve">
+    <value>Klasör sunucuda yok.</value>
+  </data>
+  <data name="sftp.root-missing.fix" xml:space="preserve">
+    <value>Önce klasörü sunucuda oluşturun; en az erişim ilkesi komutu gösterir.</value>
+  </data>
+  <data name="sftp.unsupported-key" xml:space="preserve">
+    <value>Depolama anahtarı bu sunucuda saklanamıyor.</value>
+  </data>
+  <data name="sftp.request-failed" xml:space="preserve">
+    <value>SFTP sunucusu isteği reddetti.</value>
+  </data>
+  <data name="s3.unknown-setting" xml:space="preserve">
+    <value>Bu ayar S3 hedefleri için tanınmıyor.</value>
+  </data>
+  <data name="s3.setting-invalid" xml:space="preserve">
+    <value>Değer geçerli değil.</value>
+  </data>
+  <data name="s3.bucket-required" xml:space="preserve">
+    <value>Kovayı girin.</value>
+  </data>
+  <data name="s3.region-required" xml:space="preserve">
+    <value>Bölgeyi girin.</value>
+  </data>
+  <data name="s3.access-key-id-required" xml:space="preserve">
+    <value>Erişim anahtarı kimliğini girin.</value>
+  </data>
+  <data name="s3.access-key-id-not-allowed" xml:space="preserve">
+    <value>Bu oturum açma ile erişim anahtarı kimliği kullanılmaz.</value>
+  </data>
+  <data name="s3.kms-key-id-required" xml:space="preserve">
+    <value>KMS anahtar kimliğini girin.</value>
+  </data>
+  <data name="s3.kms-key-id-not-allowed" xml:space="preserve">
+    <value>KMS anahtar kimliği yalnızca KMS şifrelemesiyle kullanılır.</value>
+  </data>
+  <data name="s3.object-lock-days-required" xml:space="preserve">
+    <value>Yedeklerin ne kadar süre kilitli kalacağını seçin.</value>
+  </data>
+  <data name="s3.object-lock-days-not-allowed" xml:space="preserve">
+    <value>Kilit süresi bir kilit modu gerektirir.</value>
+  </data>
+  <data name="s3.bucket-not-found" xml:space="preserve">
+    <value>Kova yok.</value>
+  </data>
+  <data name="s3.bucket-not-found.fix" xml:space="preserve">
+    <value>Kova adını ve bölgeyi denetleyin veya kovayı oluşturun.</value>
+  </data>
+  <data name="s3.request-failed" xml:space="preserve">
+    <value>S3 hizmeti isteği reddetti.</value>
+  </data>
+  <data name="s3.invalid-request" xml:space="preserve">
+    <value>S3 hizmeti isteği kabul etmedi.</value>
+  </data>
+  <data name="s3.throttled" xml:space="preserve">
+    <value>S3 hizmeti istekleri sınırlıyor.</value>
+  </data>
+  <data name="s3.credentials-unavailable" xml:space="preserve">
+    <value>S3 hizmeti için kimlik bilgisi yok.</value>
+  </data>
+  <data name="s3.object-lock-not-enabled" xml:space="preserve">
+    <value>Kovada Object Lock etkin değil.</value>
+  </data>
+  <data name="s3.object-lock-not-enabled.fix" xml:space="preserve">
+    <value>Object Lock yalnızca kova oluşturulurken etkinleştirilebilir; Object Lock ile yeni bir kova oluşturun veya kilitlemeyi kapatın.</value>
+  </data>
+  <data name="s3.clock-skew" xml:space="preserve">
+    <value>Bu makinenin saati S3 hizmetinden çok farklı.</value>
+  </data>
+  <data name="s3.clock-skew.fix" xml:space="preserve">
+    <value>Bu makinenin saatini bir zaman sunucusuyla eşitleyin.</value>
+  </data>
+  <data name="s3.too-many-parts" xml:space="preserve">
+    <value>Yedek, S3&apos;ün izin verdiğinden fazla parça gerektiriyor.</value>
+  </data>
+  <data name="azure-blob.unknown-setting" xml:space="preserve">
+    <value>Bu ayar Azure Blob hedefleri için tanınmıyor.</value>
+  </data>
+  <data name="azure-blob.connection-string-not-allowed" xml:space="preserve">
+    <value>Bağlantı dizesine izin verilmez; hesabı ve sırrı ayrı ayrı girin.</value>
+  </data>
+  <data name="azure-blob.setting-invalid" xml:space="preserve">
+    <value>Değer geçerli değil.</value>
+  </data>
+  <data name="azure-blob.account-required" xml:space="preserve">
+    <value>Depolama hesabını girin.</value>
+  </data>
+  <data name="azure-blob.account-invalid" xml:space="preserve">
+    <value>Depolama hesabı adı 3 ile 24 arasında küçük harf ve rakamdan oluşur.</value>
+  </data>
+  <data name="azure-blob.endpoint-suffix-invalid" xml:space="preserve">
+    <value>Uç nokta soneki geçerli değil.</value>
+  </data>
+  <data name="azure-blob.service-url-invalid" xml:space="preserve">
+    <value>Hizmet adresi geçerli değil.</value>
+  </data>
+  <data name="azure-blob.service-url-has-credentials" xml:space="preserve">
+    <value>Hizmet adresi SAS veya başka kimlik bilgileri içermemelidir.</value>
+  </data>
+  <data name="azure-blob.insecure-endpoint" xml:space="preserve">
+    <value>Hizmet adresi HTTPS kullanmıyor.</value>
+  </data>
+  <data name="azure-blob.container-required" xml:space="preserve">
+    <value>Kapsayıcıyı girin.</value>
+  </data>
+  <data name="azure-blob.container-invalid" xml:space="preserve">
+    <value>Kapsayıcı adı 3 ile 63 arasında küçük harf, rakam ve kısa çizgiden oluşur.</value>
+  </data>
+  <data name="azure-blob.prefix-invalid" xml:space="preserve">
+    <value>Kapsayıcı içindeki klasör geçerli değil.</value>
+  </data>
+  <data name="azure-blob.authentication-required" xml:space="preserve">
+    <value>Laganor&apos;un nasıl oturum açacağını seçin.</value>
+  </data>
+  <data name="azure-blob.authentication-invalid" xml:space="preserve">
+    <value>Oturum açma yöntemi tanınmıyor.</value>
+  </data>
+  <data name="azure-blob.tenant-required" xml:space="preserve">
+    <value>Kiracı kimliğini girin.</value>
+  </data>
+  <data name="azure-blob.tenant-invalid" xml:space="preserve">
+    <value>Kiracı kimliği geçerli değil.</value>
+  </data>
+  <data name="azure-blob.client-id-required" xml:space="preserve">
+    <value>İstemci kimliğini girin.</value>
+  </data>
+  <data name="azure-blob.client-id-invalid" xml:space="preserve">
+    <value>İstemci kimliği bir GUID değil.</value>
+  </data>
+  <data name="azure-blob.client-id-not-applicable" xml:space="preserve">
+    <value>Bu oturum açma ile kiracı veya istemci kimliği kullanılmaz.</value>
+  </data>
+  <data name="azure-blob.authority-host-invalid" xml:space="preserve">
+    <value>Yetkili sunucu geçerli değil.</value>
+  </data>
+  <data name="azure-blob.access-tier-invalid" xml:space="preserve">
+    <value>Erişim katmanı tanınmıyor.</value>
+  </data>
+  <data name="azure-blob.block-size-invalid" xml:space="preserve">
+    <value>Blok boyutu aralık dışında.</value>
+  </data>
+  <data name="azure-blob.upload-concurrency-invalid" xml:space="preserve">
+    <value>Paralel yükleme sayısı aralık dışında.</value>
+  </data>
+  <data name="azure-blob.request-timeout-invalid" xml:space="preserve">
+    <value>İstek zaman aşımı aralık dışında.</value>
+  </data>
+  <data name="azure-blob.immutability-invalid" xml:space="preserve">
+    <value>Kilit modu tanınmıyor.</value>
+  </data>
+  <data name="azure-blob.immutability-days-required" xml:space="preserve">
+    <value>Yedeklerin ne kadar süre kilitli kalacağını seçin.</value>
+  </data>
+  <data name="azure-blob.immutability-days-invalid" xml:space="preserve">
+    <value>Kilit süresi aralık dışında veya bir kilit modu gerektiriyor.</value>
+  </data>
+  <data name="azure-blob.encryption-scope-invalid" xml:space="preserve">
+    <value>Şifreleme kapsamı geçerli değil.</value>
+  </data>
+  <data name="azure-blob.container-not-found" xml:space="preserve">
+    <value>Kapsayıcı yok.</value>
+  </data>
+  <data name="azure-blob.container-not-found.fix" xml:space="preserve">
+    <value>Kapsayıcı adını denetleyin veya kapsayıcıyı oluşturun.</value>
+  </data>
+  <data name="azure-blob.blob-archived" xml:space="preserve">
+    <value>Yedek arşiv katmanında; önce yeniden etkinleştirilmesi gerekir.</value>
+  </data>
+  <data name="azure-blob.throttled" xml:space="preserve">
+    <value>Azure Depolama istekleri sınırlıyor.</value>
+  </data>
+  <data name="azure-blob.block-list-conflict" xml:space="preserve">
+    <value>Başka bir yazıcı blobu aynı anda değiştirdi.</value>
+  </data>
+  <data name="azure-blob.name-too-long" xml:space="preserve">
+    <value>Blob adı çok uzun olurdu.</value>
+  </data>
+  <data name="azure-blob.unsupported-key" xml:space="preserve">
+    <value>Depolama anahtarı Azure Blob Depolama&apos;da güvenilir biçimde tutulamıyor.</value>
+  </data>
+  <data name="azure-blob.immutability-not-enabled" xml:space="preserve">
+    <value>Kapsayıcıda sürüm düzeyinde değiştirilemezlik etkin değil.</value>
+  </data>
+  <data name="azure-blob.immutability-not-enabled.fix" xml:space="preserve">
+    <value>Kapsayıcıda sürüm düzeyinde değiştirilemezliği etkinleştirin veya kilitlemeyi kapatın.</value>
+  </data>
+  <data name="azure-blob.encryption-scope-unavailable" xml:space="preserve">
+    <value>Şifreleme kapsamı yok veya kullanılamıyor.</value>
+  </data>
+  <data name="azure-blob.clock-skew" xml:space="preserve">
+    <value>Bu makinenin saati Azure Depolama&apos;dan çok farklı.</value>
+  </data>
+  <data name="azure-blob.clock-skew.fix" xml:space="preserve">
+    <value>Bu makinenin saatini bir zaman sunucusuyla eşitleyin.</value>
+  </data>
+  <data name="azure-blob.request-refused" xml:space="preserve">
+    <value>Azure Depolama isteği reddetti.</value>
+  </data>
+  <data name="target-draft.checks-not-run" xml:space="preserve">
+    <value>Depolama hedefini etkinleştirmeden önce denetimleri çalıştırın.</value>
+  </data>
+  <data name="target-draft.checks-outdated" xml:space="preserve">
+    <value>Tanım son denetimden sonra değişti; denetimleri yeniden çalıştırın.</value>
+  </data>
+  <data name="target-draft.checks-failed" xml:space="preserve">
+    <value>Bir denetim başarısız oldu; depolama hedefini etkinleştirmeden önce düzeltin.</value>
+  </data>
+  <data name="target-draft.checks-unacknowledged" xml:space="preserve">
+    <value>Depolama hedefini etkinleştirmeden önce uyarıları okuyup onaylayın.</value>
+  </data>
+  <data name="target-draft.nothing-to-acknowledge" xml:space="preserve">
+    <value>Geçerli denetimde onaylanacak uyarı yok.</value>
+  </data>
+  <data name="target-draft.host-key-not-supported" xml:space="preserve">
+    <value>Bu tür depolamanın sunucu anahtarı yok.</value>
+  </data>
+  <data name="target-draft.access-policy-not-supported" xml:space="preserve">
+    <value>Bu tür depolama için gösterilecek erişim ilkesi yok.</value>
+  </data>
+  <data name="storage-lock.filesystem.text" xml:space="preserve">
+    <value>Bir klasör veya ağ paylaşımı yedekleri kilitleyemez: klasöre yazabilen herkes onları silebilir veya üzerine yazabilir.</value>
+  </data>
+  <data name="storage-lock.filesystem.alternative" xml:space="preserve">
+    <value>Yazma erişimini yalnızca Laganor&apos;un çalıştığı hesaba verin (En az erişim ilkesini göster) ve klasörü salt okunur anlık görüntü alan bir makinede veya NAS&apos;ta tutun.</value>
+  </data>
+  <data name="storage-lock.sftp.text" xml:space="preserve">
+    <value>Bir SFTP sunucusu dosyaları kilitleyemez: Laganor&apos;un oturum açtığı hesap onları silebilir veya üzerine yazabilir.</value>
+  </data>
+  <data name="storage-lock.sftp.alternative" xml:space="preserve">
+    <value>Hesabı SFTP ve kendi klasörüyle sınırlayın (En az erişim ilkesini göster) ve sunucuda klasörün salt okunur anlık görüntülerini alın.</value>
+  </data>
+  <data name="storage-lock.s3.compliance.hint" xml:space="preserve">
+    <value>Uyumluluk kilidini sona erene kadar hiç kimse, kova sahibinin kök hesabı bile kısaltamaz veya kaldıramaz.</value>
+  </data>
+  <data name="storage-lock.s3.governance.hint" xml:space="preserve">
+    <value>s3:BypassGovernanceRetention yetkisine sahip hesaplar yönetişim kilidini yine de kaldırabilir; Laganor&apos;un anahtarı bu yetkiye ihtiyaç duymaz.</value>
+  </data>
+  <data name="storage-lock.azure-blob.locked.hint" xml:space="preserve">
+    <value>Kilitli bir ilke sona erene kadar hesap sahibi tarafından bile kısaltılamaz veya kaldırılamaz.</value>
+  </data>
+  <data name="storage-lock.azure-blob.unlocked.hint" xml:space="preserve">
+    <value>Kilitsiz bir ilke, değiştirilemezlik ilkesi koyma yetkisine sahip biri tarafından yine de kaldırılabilir.</value>
+  </data>
+  <data name="core.nothing-selected" xml:space="preserve">
+    <value>Bu kaynağın seçiminde yedeklenecek veritabanı yok.</value>
+  </data>
+  <data name="core.nothing-selected.fix" xml:space="preserve">
+    <value>Kaynağın Veritabanları sekmesini açın ve en az bir veritabanını seçime ekleyin.</value>
+  </data>
+  <data name="core.retention-failed" xml:space="preserve">
+    <value>Süresi dolan bazı yedekler silinemedi. Saklama kuralları bir sonraki yedeklemeden sonra yeniden uygulanır.</value>
+  </data>
+  <data name="source.storage-target-unknown" xml:space="preserve">
+    <value>Bu tanımlayıcıya sahip bir depolama hedefi yok.</value>
+  </data>
+  <data name="source.check-not-acknowledgeable" xml:space="preserve">
+    <value>Yalnızca son denetim çalışmasındaki bir uyarı veya çalışmayan bir denetim onaylanabilir.</value>
+  </data>
+  <data name="job.outside-window" xml:space="preserve">
+    <value>İş yalnızca kaynağının yedekleme penceresi içinde başlayabilir ve pencere kapalıydı.</value>
+  </data>
+  <data name="job.kind-unsupported" xml:space="preserve">
+    <value>Bu kaynağın veritabanı motoru bu türde yedek alamaz.</value>
+  </data>
+  <data name="job.copy-only-unsupported" xml:space="preserve">
+    <value>Bu kaynağın veritabanı motorunda yalnızca kopya yedeği yoktur.</value>
+  </data>
+  <data name="job.copy-only-full-only" xml:space="preserve">
+    <value>Yalnızca kopya seçeneği sadece tam yedeklerde geçerlidir.</value>
+  </data>
+  <data name="job.target-unknown" xml:space="preserve">
+    <value>Bu kimlikte bir depolama hedefi yok.</value>
+  </data>
+  <data name="job.no-recent-success" xml:space="preserve">
+    <value>İş, uyarı eşiği içinde başarıyla tamamlanmadı.</value>
+  </data>
+  <data name="job.no-job-covers" xml:space="preserve">
+    <value>Bu veritabanını yedekleyen etkin bir iş yok.</value>
+  </data>
+  <data name="job.schedule-too-sparse" xml:space="preserve">
+    <value>Bu veritabanını kapsayan işler hedefin izin verdiğinden daha seyrek çalışıyor.</value>
+  </data>
+  <data name="job.no-full-base" xml:space="preserve">
+    <value>Bu veritabanının fark ve günlük yedekleri bir tam yedek işi gerektirir; onu kapsayan bir tam yedek işi yok.</value>
+  </data>
+  <data name="job.no-restore-drill" xml:space="preserve">
+    <value>Bir geri yüklemenin ne kadar sürdüğünü henüz hiçbir geri yükleme tatbikatı ölçmedi.</value>
+  </data>
+  <data name="job.pause-in-past" xml:space="preserve">
+    <value>Duraklatma gelecekte bir zamanda bitmelidir.</value>
+  </data>
+  <data name="job.kind-meaning-full" xml:space="preserve">
+    <value>Veritabanının tek başına geri yüklenebilen eksiksiz bir kopyası.</value>
+  </data>
+  <data name="job.kind-meaning-differential" xml:space="preserve">
+    <value>Yalnızca kopya olmayan son tam yedekten bu yana yapılan değişiklikler; geri yükleme o tam yedeği gerektirir.</value>
+  </data>
+  <data name="job.kind-meaning-log" xml:space="preserve">
+    <value>Önceki günlük yedeğinden bu yana tutulan değişiklik günlüğü; herhangi bir ana geri dönmeyi sağlar ve bir tam yedeğe kadar kesintisiz bir zincir gerektirir.</value>
+  </data>
+  <data name="job.scope-all" xml:space="preserve">
+    <value>Bu kaynağın tüm veritabanları.</value>
+  </data>
+  <data name="chain.unit-not-found" xml:space="preserve">
+    <value>Katalogda bu kaynağın bu veritabanına ait yedek yok.</value>
+  </data>
+  <data name="core.chain-broken" xml:space="preserve">
+    <value>Bu veritabanının yedek zinciri kırık ve iş önce tam yedek almıyor.</value>
+  </data>
+  <data name="core.chain-broken.fix" xml:space="preserve">
+    <value>Bu kaynağın tam yedek işini çalıştırın ya da "Zincir kırıksa önce tam yedek al" kuralını açın.</value>
+  </data>
+  <data name="core.chain-no-base" xml:space="preserve">
+    <value>Katalogda zincirin başlayacağı bir tam yedek yok.</value>
+  </data>
+  <data name="core.chain-no-base.fix" xml:space="preserve">
+    <value>Önce bu veritabanının tam yedeğini alın.</value>
+  </data>
+  <data name="core.chain-base-failed" xml:space="preserve">
+    <value>Zincirin dayandığı tam yedek alındı ancak hiçbir hedefe kaydedilemedi.</value>
+  </data>
+  <data name="core.chain-base-failed.fix" xml:space="preserve">
+    <value>Depolama hedeflerini düzeltin ve yeni bir tam yedek alın.</value>
+  </data>
+  <data name="core.chain-base-missing" xml:space="preserve">
+    <value>Bu zincirin dayandığı bir yedek artık katalogda yok.</value>
+  </data>
+  <data name="core.chain-base-missing-on-target" xml:space="preserve">
+    <value>Bu zincirin gerektirdiği bir yedek bu hedefte bulunmuyor; veritabanı yalnızca bu hedeften en son ana geri yüklenemez.</value>
+  </data>
+  <data name="core.chain-log-gap" xml:space="preserve">
+    <value>Günlük yedekleri kesintisiz değil: tutulan iki günlük yedeği arasında en az bir yedek eksik.</value>
+  </data>
+  <data name="core.chain-log-gap.fix" xml:space="preserve">
+    <value>Yeni bir zincir başlatmak için tam yedek alın.</value>
+  </data>
+  <data name="core.chain-foreign-backup" xml:space="preserve">
+    <value>Laganor dışında bir yedek alınmış; bir sonraki yedek Laganor'da olmayan bir yedeğe dayanacaktı.</value>
+  </data>
+  <data name="core.chain-foreign-backup.fix" xml:space="preserve">
+    <value>Laganor ile tam yedek alın. Diğer araçların zinciri bozmaması için yalnızca kopya yedeği almasını sağlayın.</value>
+  </data>
+  <data name="core.chain-not-eligible" xml:space="preserve">
+    <value>Bu veritabanı bu tür yedekle yedeklenemez.</value>
+  </data>
+  <data name="core.chain-full-taken" xml:space="preserve">
+    <value>Zincir kırık olduğu için bunun yerine tam yedek alındı.</value>
+  </data>
+  <data name="core.no-restore-point" xml:space="preserve">
+    <value>Katalogda bu veritabanını o ana geri yükleyebilecek yedek yok.</value>
+  </data>
+  <data name="core.chain-invalid" xml:space="preserve">
+    <value>Geri yükleme için verilen yedekler tam yedekle başlayan bir zincir oluşturmuyor.</value>
+  </data>
+  <data name="core.stop-after-reached" xml:space="preserve">
+    <value>Çalışma, işin izin verdiğinden uzun sürdüğü için durduruldu.</value>
+  </data>
+  <data name="core.kind-not-eligible" xml:space="preserve">
+    <value>Bu veritabanı bu tür yedekle yedeklenemez.</value>
+  </data>
+  <data name="core.backup-kind-not-declared" xml:space="preserve">
+    <value>Veritabanı motoru bu yedek türünü bildirmiyor.</value>
+  </data>
+  <data name="sqlserver.recovery-model-simple" xml:space="preserve">
+    <value>Veritabanı basit kurtarma modelini kullanıyor; günlük yedekleri mümkün değil.</value>
+  </data>
+  <data name="sqlserver.recovery-model-simple.fix" xml:space="preserve">
+    <value>Veritabanını tam kurtarma modeline geçirip tam yedek alın ya da günlük işlerinin dışında bırakın.</value>
+  </data>
+  <data name="sqlserver.master-full-only" xml:space="preserve">
+    <value>SQL Server master veritabanı için yalnızca tam yedeğe izin verir.</value>
+  </data>
+  <data name="sqlserver.recovery-model-changed" xml:space="preserve">
+    <value>Günlük zinciri sıfırlandı, örneğin kurtarma modeli değiştirildi; günlük yedekleri önce yeni bir tam yedek gerektirir.</value>
+  </data>
+  <data name="sqlserver.log-chain-not-started" xml:space="preserve">
+    <value>Veritabanı tam kurtarma modeline geçtiğinden beri tam yedeği alınmadı; günlük yedekleri henüz başlayamaz.</value>
+  </data>
+  <data name="sqlserver.eligible-log" xml:space="preserve">
+    <value>Yalnızca tam veya toplu günlüklü kurtarma modelindeki veritabanları</value>
+  </data>
+  <data name="sqlserver.eligible-differential" xml:space="preserve">
+    <value>master dışındaki tüm veritabanları</value>
+  </data>
+  <data name="sqlserver.chain-metadata-unavailable" xml:space="preserve">
+    <value>SQL Server yedeği aldı ancak günlük sıra numaraları okunamadı; yedek bir zincire yerleştirilemez.</value>
+  </data>
+  <data name="sqlserver.chain-metadata-unavailable.fix" xml:space="preserve">
+    <value>Yedekleme oturumunun msdb yedek geçmişini veya yedek başlığını okumasına izin verin.</value>
+  </data>
+  <data name="overview.no-job-of-kind" xml:space="preserve">
+    <value>Bu kaynağın hiçbir işi bu türde yedek almıyor.</value>
+  </data>
+  <data name="overview.job-no-recent-success" xml:space="preserve">
+    <value>Bir iş, uyarı eşiği içinde başarıyla tamamlanmadı.</value>
+  </data>
+  <data name="overview.source-paused" xml:space="preserve">
+    <value>Bu kaynağın zamanlanmış yedekleri duraklatıldı.</value>
+  </data>
+  <data name="restore.blocked" xml:space="preserve">
+    <value>Geri yükleme başlatılamaz: başlamadan önceki denetimlerden biri başarısız oldu.</value>
+  </data>
+  <data name="restore.acknowledgement-required" xml:space="preserve">
+    <value>Geri yükleme başlamadan önce her uyarıyı onaylamanız gerekir.</value>
+  </data>
+  <data name="restore.replace-needs-administrator" xml:space="preserve">
+    <value>Var olan bir veritabanının yerine geri yüklemeyi yalnızca yöneticiler yapabilir.</value>
+  </data>
+  <data name="restore.target-busy" xml:space="preserve">
+    <value>Bu veritabanına başka bir geri yükleme çalışıyor.</value>
+  </data>
+  <data name="restore.not-possible" xml:space="preserve">
+    <value>Bu geri yüklemeyi mümkün kılan yedek yok.</value>
+  </data>
+  <data name="restore.folder-missing" xml:space="preserve">
+    <value>Bu klasör veritabanı sunucusunda yok.</value>
+  </data>
+  <data name="restore.folder-required" xml:space="preserve">
+    <value>Veri dosyaları için klasörü girin.</value>
+  </data>
+  <data name="restore.check-while-restoring" xml:space="preserve">
+    <value>Geri yükleme durumunda bırakılan bir veritabanı denetlenemez.</value>
+  </data>
+  <data name="restore.drill-needs-new-database" xml:space="preserve">
+    <value>Geri yükleme tatbikatı kullanılabilir yeni bir veritabanına geri yükler, onu denetler ve kaldırır.</value>
+  </data>
+  <data name="restore.option-unsupported" xml:space="preserve">
+    <value>Bu veritabanı motoru bu seçeneği sunmuyor.</value>
+  </data>
+  <data name="core.restore-option-not-declared" xml:space="preserve">
+    <value>Veritabanı motoru bu seçeneği sunup sunmadığını belirtmiyor.</value>
+  </data>
+  <data name="core.restore-name-required" xml:space="preserve">
+    <value>Yeni veritabanı için bir ad girin.</value>
+  </data>
+  <data name="core.restore-name-invalid" xml:space="preserve">
+    <value>Bu geçerli bir veritabanı adı değil: harf, rakam, boşluk ve _ - . $ # @ kullanın; başta ve sonda boşluk olmasın.</value>
+  </data>
+  <data name="core.restore-name-exists" xml:space="preserve">
+    <value>Hedef sunucuda bu adda bir veritabanı zaten var.</value>
+  </data>
+  <data name="core.restore-name-exists.fix" xml:space="preserve">
+    <value>Başka bir ad seçin ya da var olan veritabanının yerine geri yükleyin.</value>
+  </data>
+  <data name="core.restore-database-missing" xml:space="preserve">
+    <value>Yerine geri yüklenecek veritabanı hedef sunucuda yok.</value>
+  </data>
+  <data name="core.restore-no-backups" xml:space="preserve">
+    <value>Bu veritabanının saklanan bir yedeği yok.</value>
+  </data>
+  <data name="core.restore-no-log-backups" xml:space="preserve">
+    <value>Bu veritabanının günlük yedeği yok; bu nedenle yalnızca yedeklerinden birinin alındığı ana geri yüklenebilir.</value>
+  </data>
+  <data name="core.restore-no-log-backups.fix" xml:space="preserve">
+    <value>İşler sekmesinde bu veritabanı için bir günlük yedeği işi ekleyin.</value>
+  </data>
+  <data name="core.restore-point-before-earliest" xml:space="preserve">
+    <value>Bu zaman, saklanan yedeklerin geri yükleyebileceği en erken andan önce.</value>
+  </data>
+  <data name="core.restore-point-after-latest" xml:space="preserve">
+    <value>Bu zaman, saklanan yedeklerin geri yükleyebileceği en son andan sonra.</value>
+  </data>
+  <data name="core.restore-point-in-gap" xml:space="preserve">
+    <value>Saklanan yedekler bu zamana ulaşmıyor: aradaki bir günlük yedeği eksik.</value>
+  </data>
+  <data name="core.restore-backup-not-restorable" xml:space="preserve">
+    <value>Bu yedek geri yüklenemez: hiçbir depolama hedefinde saklanmıyor ya da eksik yedeklere ihtiyaç duyuyor.</value>
+  </data>
+  <data name="core.restore-target-incomplete" xml:space="preserve">
+    <value>Bu depolama hedefi, bu geri yüklemenin ihtiyaç duyduğu yedeklerin hepsini tutmuyor.</value>
+  </data>
+  <data name="core.restore-base-failed" xml:space="preserve">
+    <value>Daha yeni tam yedek başarısız oldu ve saklanmadı.</value>
+  </data>
+  <data name="core.restore-base-missing" xml:space="preserve">
+    <value>Daha yeni tam yedek artık hiçbir depolama hedefinde yok.</value>
+  </data>
+  <data name="core.restore-base-not-on-target" xml:space="preserve">
+    <value>Daha yeni tam yedek seçilen depolama hedefinde yok.</value>
+  </data>
+  <data name="core.restore-base-chain-gap" xml:space="preserve">
+    <value>Daha yeni tam yedekten sonraki yedekler seçilen ana bağlanmıyor.</value>
+  </data>
+  <data name="core.restore-target-unreachable" xml:space="preserve">
+    <value>Hedef sunucuya ulaşılamadı.</value>
+  </data>
+  <data name="core.restore-target-unreachable.fix" xml:space="preserve">
+    <value>Sunucunun çalıştığını ve kaynağın bağlantısının çalıştığını denetleyin (kaynakta Denetimleri çalıştır).</value>
+  </data>
+  <data name="core.restore-permission-missing" xml:space="preserve">
+    <value>Hedef sunucudaki oturum açma hesabının bu veritabanını geri yükleme izni yok.</value>
+  </data>
+  <data name="core.restore-permission-missing.fix" xml:space="preserve">
+    <value>Oturum açma hesabına veritabanı oluşturma ve geri yükleme izni verin ya da başka bir sunucuya geri yükleyin.</value>
+  </data>
+  <data name="core.restore-check-failed" xml:space="preserve">
+    <value>Geri yüklenen veritabanının tutarlılık denetimi hatalar buldu.</value>
+  </data>
+  <data name="core.restore-drill-drop-failed" xml:space="preserve">
+    <value>Tatbikatın geri yüklenen kopyası kaldırılamadı.</value>
+  </data>
+  <data name="core.restore-drill-drop-failed.fix" xml:space="preserve">
+    <value>Veritabanını hedef sunucuda elle kaldırın.</value>
+  </data>
+  <data name="core.restore-interrupted" xml:space="preserve">
+    <value>Geri yükleme çalışırken hizmet durdu.</value>
+  </data>
+  <data name="core.restore-engine-unsupported" xml:space="preserve">
+    <value>Bu veritabanı motoru konsoldan geri yükleme yapamaz.</value>
+  </data>
+  <data name="core.restore-engine-mismatch" xml:space="preserve">
+    <value>Hedef sunucu başka bir veritabanı motoru çalıştırıyor.</value>
+  </data>
+  <data name="core.restore-cancelled" xml:space="preserve">
+    <value>Geri yükleme iptal edildi.</value>
+  </data>
+  <data name="sqlserver.restore-name-reserved" xml:space="preserve">
+    <value>Bu ad SQL Server'ın bir sistem veritabanına aittir.</value>
+  </data>
+  <data name="sqlserver.restore-name-reserved.fix" xml:space="preserve">
+    <value>Başka bir ad seçin.</value>
+  </data>
+  <data name="sqlserver.restore-create-permission-missing" xml:space="preserve">
+    <value>Oturum açma hesabının veritabanı oluşturma izni yok (CREATE ANY DATABASE).</value>
+  </data>
+  <data name="sqlserver.restore-create-permission-missing.fix" xml:space="preserve">
+    <value>Oturum açma hesabını dbcreator sunucu rolüne ekleyin ya da bu role sahip olduğu bir sunucuya geri yükleyin.</value>
+  </data>
+  <data name="sqlserver.restore-replace-permission-missing" xml:space="preserve">
+    <value>Bir veritabanının yerine geri yüklemek için oturum açma hesabı sysadmin ya da dbcreator rolünün üyesi veya veritabanının sahibi olmalıdır.</value>
+  </data>
+  <data name="sqlserver.restore-replace-permission-missing.fix" xml:space="preserve">
+    <value>Oturum açma hesabını dbcreator sunucu rolüne ekleyin ya da yeni bir veritabanı olarak geri yükleyin.</value>
+  </data>
+  <data name="auth.password-change-required" xml:space="preserve">
+    <value>Devam etmeden önce parolanızı değiştirin.</value>
+  </data>
+  <data name="auth.second-factor-enrolment-required" xml:space="preserve">
+    <value>Devam etmeden önce doğrulayıcı uygulamayı kurun. Bu sunucunun oturum açma kuralları ikinci bir adım istiyor.</value>
+  </data>
+  <data name="identity.console-sign-in-disabled" xml:space="preserve">
+    <value>Bu kullanıcı yalnızca API belirteçleriyle oturum açar ve parolası yoktur.</value>
+  </data>
+  <data name="identity.token-lifetime-too-long" xml:space="preserve">
+    <value>Bitiş tarihi, oturum açma kurallarının izin verdiği en uzun belirteç ömründen sonra.</value>
+  </data>
+  <data name="identity.token-expiry-required" xml:space="preserve">
+    <value>Oturum açma kuralları her API belirteci için bir bitiş tarihi istiyor.</value>
+  </data>
+  <data name="identity.token-owner-invalid" xml:space="preserve">
+    <value>Sahip etkin bir kullanıcı olmalıdır. Başka kullanıcılar için belirteci yalnızca yöneticiler oluşturabilir.</value>
+  </data>
+  <data name="key.still-needed" xml:space="preserve">
+    <value>Bu anahtarla alınmış yedekler hâlâ duruyor. Bir yedeğin ihtiyaç duyduğu anahtar silinemez.</value>
+  </data>
+  <data name="overview.escrow-confirmation-due" xml:space="preserve">
+    <value>Bu şifreleme anahtarının emanet kopyasının yeniden doğrulanma zamanı geldi.</value>
+  </data>
+</root>

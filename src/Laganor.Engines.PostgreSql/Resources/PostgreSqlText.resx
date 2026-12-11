@@ -1,0 +1,513 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="check.postgresql.physical-backup" xml:space="preserve">
+    <value>Cluster and WAL backups</value>
+  </data>
+  <data name="check.postgresql.recovery-runtime" xml:space="preserve">
+    <value>Temporary instance for point-in-time restores</value>
+  </data>
+  <data name="postgresql.physical-backup-damaged" xml:space="preserve">
+    <value>The cluster or WAL backup is incomplete or does not match its manifest.</value>
+  </data>
+  <data name="postgresql.physical-backup-damaged.fix" xml:space="preserve">
+    <value>Take a new full backup of the cluster; the detail names the files that differ.</value>
+  </data>
+  <data name="postgresql.physical-ready" xml:space="preserve">
+    <value>Cluster and WAL backups can run: wal_level, WAL senders, the replication privilege, the pg_hba.conf entry and the tools are in place.</value>
+  </data>
+  <data name="postgresql.physical-ready.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.physical-tools-not-found" xml:space="preserve">
+    <value>The PostgreSQL client tools were found without pg_basebackup and pg_receivewal, which cluster and WAL backups need.</value>
+  </data>
+  <data name="postgresql.physical-tools-not-found.fix" xml:space="preserve">
+    <value>Install the full PostgreSQL client package of the server's major version or newer, or set the client tools path of the source.</value>
+  </data>
+  <data name="postgresql.recovery-container-ready" xml:space="preserve">
+    <value>The container command runs; the temporary instance uses the image named in the check.</value>
+  </data>
+  <data name="postgresql.recovery-container-ready.fix" xml:space="preserve">
+    <value>No action needed. The first restore pulls the image if the container runtime does not have it yet.</value>
+  </data>
+  <data name="postgresql.recovery-container-unavailable" xml:space="preserve">
+    <value>The container for the temporary instance could not be started.</value>
+  </data>
+  <data name="postgresql.recovery-container-unavailable.fix" xml:space="preserve">
+    <value>Check that the container command (docker or podman) runs for the Laganor account and that the image can be pulled; the detail gives the reason.</value>
+  </data>
+  <data name="postgresql.recovery-database-missing" xml:space="preserve">
+    <value>The database did not exist at the chosen point in time.</value>
+  </data>
+  <data name="postgresql.recovery-database-missing.fix" xml:space="preserve">
+    <value>Choose a later point in time.</value>
+  </data>
+  <data name="postgresql.recovery-failed" xml:space="preserve">
+    <value>The temporary PostgreSQL instance did not finish recovery.</value>
+  </data>
+  <data name="postgresql.recovery-failed.fix" xml:space="preserve">
+    <value>The detail quotes the instance's log. A cluster backup only opens with PostgreSQL programs of the same operating system family as the source server; use the container runtime when they differ.</value>
+  </data>
+  <data name="postgresql.recovery-local-ready" xml:space="preserve">
+    <value>The PostgreSQL server programs of the server's major version are installed on the Laganor computer for the temporary instance.</value>
+  </data>
+  <data name="postgresql.recovery-local-ready.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.recovery-programs-not-found" xml:space="preserve">
+    <value>The PostgreSQL server programs of the backup's major version are not installed on the Laganor computer, so the temporary instance cannot start.</value>
+  </data>
+  <data name="postgresql.recovery-programs-not-found.fix" xml:space="preserve">
+    <value>Install the PostgreSQL server of that major version on the Laganor computer, or set the recovery runtime of the source to container.</value>
+  </data>
+  <data name="postgresql.recovery-target-not-reached" xml:space="preserve">
+    <value>The WAL in the stored backups ends before the chosen point in time.</value>
+  </data>
+  <data name="postgresql.recovery-target-not-reached.fix" xml:space="preserve">
+    <value>Choose an earlier point, or run the log job and try again.</value>
+  </data>
+  <data name="postgresql.replication-not-allowed" xml:space="preserve">
+    <value>The server refuses replication connections from Laganor: pg_hba.conf has no replication entry for this account and address.</value>
+  </data>
+  <data name="postgresql.replication-not-allowed.fix" xml:space="preserve">
+    <value>Add a line such as 'host replication &lt;account&gt; &lt;Laganor address&gt;/32 scram-sha-256' to pg_hba.conf and reload the server.</value>
+  </data>
+  <data name="postgresql.replication-privilege-missing" xml:space="preserve">
+    <value>The backup account may not start a replication connection.</value>
+  </data>
+  <data name="postgresql.replication-privilege-missing.fix" xml:space="preserve">
+    <value>Give the account the REPLICATION attribute: ALTER ROLE &lt;account&gt; REPLICATION.</value>
+  </data>
+  <data name="postgresql.slot-not-yet-created" xml:space="preserve">
+    <value>The replication slot for the WAL backups does not exist yet; the next full backup of the cluster creates it.</value>
+  </data>
+  <data name="postgresql.slot-not-yet-created.fix" xml:space="preserve">
+    <value>Run the full job of the cluster once before the first log job.</value>
+  </data>
+  <data name="postgresql.slot-unbounded" xml:space="preserve">
+    <value>The replication slot keeps WAL without limit: if the log job stops running, WAL grows on the server until its disk is full.</value>
+  </data>
+  <data name="postgresql.slot-unbounded.fix" xml:space="preserve">
+    <value>Set max_slot_wal_keep_size on the server to a size the disk can hold, for example several times the WAL of one log interval.</value>
+  </data>
+  <data name="postgresql.tls-verified" xml:space="preserve">
+    <value>The connection is encrypted and the server certificate is verified.</value>
+  </data>
+  <data name="postgresql.tls-verified.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.tls-unverified" xml:space="preserve">
+    <value>The connection is encrypted, but the server certificate is not verified.</value>
+  </data>
+  <data name="postgresql.tls-unverified.fix" xml:space="preserve">
+    <value>Set SslMode to verify-full and RootCertificatePath to the CA certificate that signed the server certificate.</value>
+  </data>
+  <data name="postgresql.tls-not-used" xml:space="preserve">
+    <value>The connection is not encrypted.</value>
+  </data>
+  <data name="postgresql.tls-not-used.fix" xml:space="preserve">
+    <value>Enable ssl on the server and set SslMode to require, or better verify-full with RootCertificatePath.</value>
+  </data>
+  <data name="postgresql.server-version-supported" xml:space="preserve">
+    <value>The PostgreSQL version is supported.</value>
+  </data>
+  <data name="postgresql.server-version-supported.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.server-version-unsupported" xml:space="preserve">
+    <value>This PostgreSQL version is older than the oldest supported version.</value>
+  </data>
+  <data name="postgresql.server-version-unsupported.fix" xml:space="preserve">
+    <value>Upgrade the server to a supported PostgreSQL version (see the supported range).</value>
+  </data>
+  <data name="postgresql.server-version-untested" xml:space="preserve">
+    <value>This PostgreSQL version is newer than the versions Laganor was tested with.</value>
+  </data>
+  <data name="postgresql.server-version-untested.fix" xml:space="preserve">
+    <value>Backups will probably work; install client tools of the same major version and test a restore.</value>
+  </data>
+  <data name="postgresql.client-tools-ok" xml:space="preserve">
+    <value>Compatible PostgreSQL client tools were found.</value>
+  </data>
+  <data name="postgresql.client-tools-ok.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.client-tools-not-found" xml:space="preserve">
+    <value>No PostgreSQL client tools (pg_dump, pg_dumpall, pg_restore, psql) were found.</value>
+  </data>
+  <data name="postgresql.client-tools-not-found.fix" xml:space="preserve">
+    <value>Install the PostgreSQL client tools of the server's major version or newer, or set ClientToolsPath to their directory.</value>
+  </data>
+  <data name="postgresql.client-tools-too-old" xml:space="preserve">
+    <value>The installed PostgreSQL client tools are older than the server.</value>
+  </data>
+  <data name="postgresql.client-tools-too-old.fix" xml:space="preserve">
+    <value>pg_dump must be at least the server's major version. Install the client tools of that major version or newer.</value>
+  </data>
+  <data name="postgresql.backup-permission-superuser" xml:space="preserve">
+    <value>The backup role is a superuser and can read everything.</value>
+  </data>
+  <data name="postgresql.backup-permission-superuser.fix" xml:space="preserve">
+    <value>Consider a dedicated least-privilege backup role (see the role SQL in the PostgreSQL engine documentation).</value>
+  </data>
+  <data name="postgresql.backup-permission-read-all-data" xml:space="preserve">
+    <value>The backup role is a member of pg_read_all_data and can read all tables.</value>
+  </data>
+  <data name="postgresql.backup-permission-read-all-data.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.tables-not-readable" xml:space="preserve">
+    <value>The backup role cannot read some tables, sequences or schemas; the dump would fail.</value>
+  </data>
+  <data name="postgresql.tables-not-readable.fix" xml:space="preserve">
+    <value>Grant pg_read_all_data (PostgreSQL 14 and later) or USAGE on the schemas and SELECT on the listed objects to the backup role.</value>
+  </data>
+  <data name="postgresql.database-connect-denied" xml:space="preserve">
+    <value>The backup role cannot connect to some databases.</value>
+  </data>
+  <data name="postgresql.database-connect-denied.fix" xml:space="preserve">
+    <value>Grant CONNECT on these databases to the backup role and check pg_hba.conf.</value>
+  </data>
+  <data name="postgresql.row-level-security-none" xml:space="preserve">
+    <value>No table uses row-level security.</value>
+  </data>
+  <data name="postgresql.row-level-security-none.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.row-level-security-bypassed" xml:space="preserve">
+    <value>Some tables use row-level security; the backup role bypasses it, so every row is dumped.</value>
+  </data>
+  <data name="postgresql.row-level-security-bypassed.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.row-level-security-blocks-dump" xml:space="preserve">
+    <value>Some tables use row-level security that applies to the backup role; pg_dump refuses to dump them rather than dump a filtered subset.</value>
+  </data>
+  <data name="postgresql.row-level-security-blocks-dump.fix" xml:space="preserve">
+    <value>Give the backup role BYPASSRLS (ALTER ROLE &lt;role&gt; BYPASSRLS, run by a superuser).</value>
+  </data>
+  <data name="postgresql.large-objects-none" xml:space="preserve">
+    <value>The selected databases contain no large objects.</value>
+  </data>
+  <data name="postgresql.large-objects-none.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.large-objects-readable" xml:space="preserve">
+    <value>The selected databases contain large objects and the backup role can read them.</value>
+  </data>
+  <data name="postgresql.large-objects-readable.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.large-objects-not-readable" xml:space="preserve">
+    <value>The backup role cannot read some large objects; the dump would fail.</value>
+  </data>
+  <data name="postgresql.large-objects-not-readable.fix" xml:space="preserve">
+    <value>Grant SELECT on the large objects to the backup role (GRANT SELECT ON LARGE OBJECT &lt;oid&gt; TO &lt;role&gt;) or use a superuser for these databases.</value>
+  </data>
+  <data name="postgresql.primary" xml:space="preserve">
+    <value>The server is a primary.</value>
+  </data>
+  <data name="postgresql.primary.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.standby-protected" xml:space="preserve">
+    <value>The server is a standby; replay will not cancel long dumps.</value>
+  </data>
+  <data name="postgresql.standby-protected.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.standby-conflicts-possible" xml:space="preserve">
+    <value>The server is a standby without hot_standby_feedback; WAL replay can cancel a long dump.</value>
+  </data>
+  <data name="postgresql.standby-conflicts-possible.fix" xml:space="preserve">
+    <value>Turn on hot_standby_feedback, set max_standby_streaming_delay to -1 or to longer than a dump takes, or back up from the primary.</value>
+  </data>
+  <data name="postgresql.globals-with-role-passwords" xml:space="preserve">
+    <value>Roles and tablespaces are backed up with role passwords.</value>
+  </data>
+  <data name="postgresql.globals-with-role-passwords.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.globals-without-role-passwords" xml:space="preserve">
+    <value>Roles and tablespaces are backed up without role passwords, because the backup role cannot read password hashes.</value>
+  </data>
+  <data name="postgresql.globals-without-role-passwords.fix" xml:space="preserve">
+    <value>After restoring globals, set the role passwords again; or back up globals with a superuser if the server allows it.</value>
+  </data>
+  <data name="postgresql.self-managed" xml:space="preserve">
+    <value>The server is not a managed cloud service.</value>
+  </data>
+  <data name="postgresql.self-managed.fix" xml:space="preserve">
+    <value>No action needed.</value>
+  </data>
+  <data name="postgresql.managed-service-detected" xml:space="preserve">
+    <value>The server is a managed cloud service without a real superuser.</value>
+  </data>
+  <data name="postgresql.managed-service-detected.fix" xml:space="preserve">
+    <value>Logical backups work; role passwords and physical backups are not available. Keep the provider's own snapshots as a second line of defence.</value>
+  </data>
+  <data name="postgresql.connection-failed" xml:space="preserve">
+    <value>The PostgreSQL server could not be reached.</value>
+  </data>
+  <data name="postgresql.connection-failed.fix" xml:space="preserve">
+    <value>Check the host, port, firewall and that the server listens on that address (listen_addresses).</value>
+  </data>
+  <data name="postgresql.authentication-failed" xml:space="preserve">
+    <value>The server rejected the user name or password.</value>
+  </data>
+  <data name="postgresql.authentication-failed.fix" xml:space="preserve">
+    <value>Check the user name and the password stored in the vault.</value>
+  </data>
+  <data name="postgresql.tls-failed" xml:space="preserve">
+    <value>The TLS connection could not be established or the server certificate was not accepted.</value>
+  </data>
+  <data name="postgresql.tls-failed.fix" xml:space="preserve">
+    <value>Check SslMode, RootCertificatePath and that the certificate's name matches the host.</value>
+  </data>
+  <data name="postgresql.connection-rejected" xml:space="preserve">
+    <value>pg_hba.conf does not allow this connection.</value>
+  </data>
+  <data name="postgresql.connection-rejected.fix" xml:space="preserve">
+    <value>Add a pg_hba.conf entry for this host, user and database and reload the server.</value>
+  </data>
+  <data name="postgresql.database-not-found" xml:space="preserve">
+    <value>The database does not exist.</value>
+  </data>
+  <data name="postgresql.database-not-found.fix" xml:space="preserve">
+    <value>Check the database name and the database selection of the source.</value>
+  </data>
+  <data name="postgresql.permission-denied" xml:space="preserve">
+    <value>The backup role lacks a privilege the operation needs.</value>
+  </data>
+  <data name="postgresql.permission-denied.fix" xml:space="preserve">
+    <value>Run the preflight and grant what it lists; the PostgreSQL engine documentation has the role SQL.</value>
+  </data>
+  <data name="postgresql.row-level-security" xml:space="preserve">
+    <value>pg_dump stopped because row-level security would have filtered rows.</value>
+  </data>
+  <data name="postgresql.row-level-security.fix" xml:space="preserve">
+    <value>Give the backup role BYPASSRLS.</value>
+  </data>
+  <data name="postgresql.lock-timeout" xml:space="preserve">
+    <value>pg_dump could not lock a table in time because another session holds a conflicting lock.</value>
+  </data>
+  <data name="postgresql.lock-timeout.fix" xml:space="preserve">
+    <value>Find the session holding the lock (pg_locks), schedule the backup outside maintenance windows or raise LockWaitTimeoutSeconds.</value>
+  </data>
+  <data name="postgresql.standby-conflict" xml:space="preserve">
+    <value>The standby cancelled the dump because of a conflict with WAL replay.</value>
+  </data>
+  <data name="postgresql.standby-conflict.fix" xml:space="preserve">
+    <value>Turn on hot_standby_feedback or raise max_standby_streaming_delay, or back up from the primary.</value>
+  </data>
+  <data name="postgresql.tool-failed" xml:space="preserve">
+    <value>A PostgreSQL client tool failed.</value>
+  </data>
+  <data name="postgresql.tool-failed.fix" xml:space="preserve">
+    <value>Read the error detail; it contains the tool's own message.</value>
+  </data>
+  <data name="postgresql.tool-timeout" xml:space="preserve">
+    <value>A PostgreSQL client tool ran longer than the configured limit and was stopped.</value>
+  </data>
+  <data name="postgresql.tool-timeout.fix" xml:space="preserve">
+    <value>Raise BackupTimeoutSeconds or find out why the dump is slow.</value>
+  </data>
+  <data name="postgresql.tool-version-mismatch" xml:space="preserve">
+    <value>The client tool is older than the server or the archive.</value>
+  </data>
+  <data name="postgresql.tool-version-mismatch.fix" xml:space="preserve">
+    <value>Install client tools of the same or a newer major version.</value>
+  </data>
+  <data name="postgresql.compression-unsupported" xml:space="preserve">
+    <value>The selected pg_dump cannot use this compression method.</value>
+  </data>
+  <data name="postgresql.compression-unsupported.fix" xml:space="preserve">
+    <value>Use gzip, or install PostgreSQL 16 or later client tools built with lz4 and zstd.</value>
+  </data>
+  <data name="postgresql.staging-write-failed" xml:space="preserve">
+    <value>The dump could not be written to the staging directory.</value>
+  </data>
+  <data name="postgresql.staging-write-failed.fix" xml:space="preserve">
+    <value>Check free space and permissions of the staging directory.</value>
+  </data>
+  <data name="postgresql.archive-unreadable" xml:space="preserve">
+    <value>pg_restore could not read the archive.</value>
+  </data>
+  <data name="postgresql.archive-unreadable.fix" xml:space="preserve">
+    <value>The file is damaged or not a custom-format dump; restore another copy.</value>
+  </data>
+  <data name="postgresql.unsupported-value" xml:space="preserve">
+    <value>A connection value contains a line break or surrounding white space that the client tools cannot accept.</value>
+  </data>
+  <data name="postgresql.unsupported-value.fix" xml:space="preserve">
+    <value>Rename the database or role, or change the password.</value>
+  </data>
+  <data name="postgresql.globals-not-a-database" xml:space="preserve">
+    <value>This artifact holds the roles and tablespaces of the cluster, not a database.</value>
+  </data>
+  <data name="postgresql.globals-not-a-database.fix" xml:space="preserve">
+    <value>Restore it with the separate globals restore.</value>
+  </data>
+  <data name="postgresql.globals-script-unsafe" xml:space="preserve">
+    <value>The globals script contains psql meta-commands that Laganor does not run.</value>
+  </data>
+  <data name="postgresql.globals-script-unsafe.fix" xml:space="preserve">
+    <value>Inspect the file; a script written by pg_dumpall contains none of them.</value>
+  </data>
+  <data name="postgresql.extensions-missing" xml:space="preserve">
+    <value>The backup uses extensions that are not installed on the target server.</value>
+  </data>
+  <data name="postgresql.extensions-missing.fix" xml:space="preserve">
+    <value>Install the listed extensions on the target server, then restore again.</value>
+  </data>
+  <data name="postgresql.restore-failed" xml:space="preserve">
+    <value>The restore failed and the new database was removed.</value>
+  </data>
+  <data name="postgresql.restore-failed.fix" xml:space="preserve">
+    <value>Read the error detail; set RestoreExitOnError to false to restore as much as possible and collect every error.</value>
+  </data>
+  <data name="postgresql.restore-completed-with-errors" xml:space="preserve">
+    <value>The database was restored, but pg_restore reported errors.</value>
+  </data>
+  <data name="postgresql.restore-completed-with-errors.fix" xml:space="preserve">
+    <value>Review the collected errors; missing roles are a common cause (restore globals first or restore without owners).</value>
+  </data>
+  <data name="postgresql.locale-unavailable" xml:space="preserve">
+    <value>The target server does not have the encoding or locale of the backed-up database.</value>
+  </data>
+  <data name="postgresql.locale-unavailable.fix" xml:space="preserve">
+    <value>Install the locale on the target server's operating system or restore on a server that has it.</value>
+  </data>
+  <data name="postgresql.admin-cannot-create-roles" xml:space="preserve">
+    <value>The administrative role can neither create roles nor is it a superuser.</value>
+  </data>
+  <data name="postgresql.admin-cannot-create-roles.fix" xml:space="preserve">
+    <value>Use a role with CREATEROLE (or the managed service's administrator role) for provisioning.</value>
+  </data>
+  <data name="check.postgresql.tls" xml:space="preserve">
+    <value>Encrypted connection</value>
+  </data>
+  <data name="check.postgresql.server-version" xml:space="preserve">
+    <value>Server version</value>
+  </data>
+  <data name="check.postgresql.client-tools" xml:space="preserve">
+    <value>Client tools (pg_dump, pg_restore)</value>
+  </data>
+  <data name="check.postgresql.row-level-security" xml:space="preserve">
+    <value>Row-level security</value>
+  </data>
+  <data name="check.postgresql.large-objects" xml:space="preserve">
+    <value>Large objects</value>
+  </data>
+  <data name="check.postgresql.standby" xml:space="preserve">
+    <value>Primary or standby</value>
+  </data>
+  <data name="check.postgresql.globals" xml:space="preserve">
+    <value>Roles and tablespaces</value>
+  </data>
+  <data name="check.postgresql.managed-service" xml:space="preserve">
+    <value>Managed service</value>
+  </data>
+  <data name="postgresql.differential-not-supported" xml:space="preserve">
+    <value>pg_dump writes complete logical backups. PostgreSQL has no differential form of them, so this source can only have full backup jobs.</value>
+  </data>
+  <data name="postgresql.differential-not-supported.fix" xml:space="preserve">
+    <value>Use full backup jobs for this source; schedule them as often as the data loss you can accept.</value>
+  </data>
+  <data name="postgresql.no-restoring-state" xml:space="preserve">
+    <value>PostgreSQL has no restoring state for a single database: a restored database is usable at once and cannot take further backups on top.</value>
+  </data>
+  <data name="postgresql.consistency-check-not-built-in" xml:space="preserve">
+    <value>PostgreSQL has no built-in consistency check for a whole database. pg_restore already stops the restore when an object cannot be created.</value>
+  </data>
+  <data name="postgresql.no-file-placement" xml:space="preserve">
+    <value>PostgreSQL keeps the files of a database in its data directory or its tablespaces, so there are no files to place.</value>
+  </data>
+  <data name="postgresql.disk-space-not-reported" xml:space="preserve">
+    <value>PostgreSQL does not report the free disk space of its server to a client, so Laganor cannot tell whether the restored database fits.</value>
+  </data>
+  <data name="postgresql.restore-name-reserved" xml:space="preserve">
+    <value>This name belongs to a database PostgreSQL itself needs.</value>
+  </data>
+  <data name="postgresql.restore-name-reserved.fix" xml:space="preserve">
+    <value>Choose another name.</value>
+  </data>
+  <data name="postgresql.restore-create-permission-missing" xml:space="preserve">
+    <value>The sign-in is neither a superuser nor allowed to create databases (CREATEDB).</value>
+  </data>
+  <data name="postgresql.restore-create-permission-missing.fix" xml:space="preserve">
+    <value>Give the role CREATEDB (ALTER ROLE ... CREATEDB) or restore to a source that signs in with such a role.</value>
+  </data>
+  <data name="postgresql.restore-replace-permission-missing" xml:space="preserve">
+    <value>To replace a database the sign-in must be a superuser, or own the database and be allowed to create databases (CREATEDB).</value>
+  </data>
+  <data name="postgresql.restore-replace-permission-missing.fix" xml:space="preserve">
+    <value>Restore as a new database, or sign in with the owner of the database that also has CREATEDB.</value>
+  </data>
+  <data name="postgresql.no-restoring-state.fix" xml:space="preserve">
+    <value>Restore the backup you need directly; there is nothing to apply afterwards.</value>
+  </data>
+  <data name="postgresql.consistency-check-not-built-in.fix" xml:space="preserve">
+    <value>After the restore, run the checks your application needs, or the amcheck extension where it is installed.</value>
+  </data>
+  <data name="postgresql.no-file-placement.fix" xml:space="preserve">
+    <value>Choose the tablespace on the server itself if the database has to live elsewhere.</value>
+  </data>
+  <data name="postgresql.disk-space-not-reported.fix" xml:space="preserve">
+    <value>Check the free space of the PostgreSQL data directory on the server before a large restore.</value>
+  </data>
+  <data name="postgresql.wal-level-too-low" xml:space="preserve">
+    <value>wal_level is minimal, so the server writes no WAL that a backup can replay.</value>
+  </data>
+  <data name="postgresql.wal-level-too-low.fix" xml:space="preserve">
+    <value>Set wal_level to replica (or logical) and restart the server.</value>
+  </data>
+  <data name="postgresql.wal-lost" xml:space="preserve">
+    <value>The server removed WAL that the chain still needs, so the chain cannot continue.</value>
+  </data>
+  <data name="postgresql.wal-lost.fix" xml:space="preserve">
+    <value>Take a full backup of the cluster, and run the log job more often or raise max_slot_wal_keep_size.</value>
+  </data>
+  <data name="postgresql.wal-senders-exhausted" xml:space="preserve">
+    <value>The server has no free WAL sender for Laganor; a cluster backup needs two and a WAL backup one.</value>
+  </data>
+  <data name="postgresql.wal-senders-exhausted.fix" xml:space="preserve">
+    <value>Raise max_wal_senders on the server and restart it.</value>
+  </data>
+  <data name="postgresql.wal-server-changed" xml:space="preserve">
+    <value>The server's system identifier changed since the previous backup, so its WAL belongs to another cluster.</value>
+  </data>
+  <data name="postgresql.wal-server-changed.fix" xml:space="preserve">
+    <value>Take a full backup of the cluster to start a new chain.</value>
+  </data>
+  <data name="postgresql.wal-slot-busy" xml:space="preserve">
+    <value>Another connection is using Laganor's replication slot.</value>
+  </data>
+  <data name="postgresql.wal-slot-busy.fix" xml:space="preserve">
+    <value>Stop the other pg_receivewal or standby that uses the slot; the slot belongs to Laganor.</value>
+  </data>
+  <data name="postgresql.wal-slot-missing" xml:space="preserve">
+    <value>The replication slot that keeps the WAL for Laganor does not exist, so the WAL since the previous backup may be gone.</value>
+  </data>
+  <data name="postgresql.wal-slot-missing.fix" xml:space="preserve">
+    <value>Take a full backup of the cluster; it creates the slot again while a log job is enabled.</value>
+  </data>
+  <data name="postgresql.wal-timeline-changed" xml:space="preserve">
+    <value>The server moved to a new timeline (for example after a failover), so the WAL does not continue the chain.</value>
+  </data>
+  <data name="postgresql.wal-timeline-changed.fix" xml:space="preserve">
+    <value>Take a full backup of the cluster to start a new chain.</value>
+  </data>
+</root>
