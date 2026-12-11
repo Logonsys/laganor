@@ -33,7 +33,7 @@ and run, in the folder with the downloads:
 cosign verify-blob SHA256SUMS \
   --bundle SHA256SUMS.sigstore.json \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp '^https://github\.com/logonsys/laganor/\.github/workflows/release\.yml@refs/tags/v'
+  --certificate-identity-regexp '^https://github\.com/Logonsys/laganor/\.github/workflows/release\.yml@refs/tags/v'
 ```
 
 `Verified OK` means the list was signed by the release workflow of the
@@ -71,7 +71,7 @@ gh attestation verify oci://ghcr.io/logonsys/laganor:<version> --repo logonsys/l
 ```sh
 cosign verify ghcr.io/logonsys/laganor:<version> \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp '^https://github\.com/logonsys/laganor/\.github/workflows/release\.yml@refs/tags/v'
+  --certificate-identity-regexp '^https://github\.com/Logonsys/laganor/\.github/workflows/release\.yml@refs/tags/v'
 ```
 
 Then run the image by the digest that command printed
