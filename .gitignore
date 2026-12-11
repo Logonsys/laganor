@@ -1,0 +1,53 @@
+# .NET build output
+bin/
+obj/
+*.user
+*.suo
+*.binlog
+
+# Test results and coverage
+TestResults/
+coverage/
+*.coverage
+*.trx
+
+# Publish output
+publish/
+.publish/
+artifacts/
+*.zip
+
+# Secrets and local config: never commit
+.env
+.env.*
+*.secret
+secrets/
+appsettings.*.Local.json
+appsettings.Local.json
+*.pfx
+*.key
+*.pem
+*-service-account*.json
+google-*.json
+
+# Logs and staging
+logs/
+*.log
+staging/
+*.bak
+
+# Source folders that share a name with the runtime folders above
+!src/**/Secrets/
+!src/**/Staging/
+!tests/**/Secrets/
+!tests/**/Staging/
+*.bak.enc
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vs/
+.idea/
+.vscode/

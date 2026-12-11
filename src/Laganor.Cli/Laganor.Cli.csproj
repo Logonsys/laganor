@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>laganor</AssemblyName>
+    <RootNamespace>Laganor.Cli</RootNamespace>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en;tr</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Laganor.Core\Laganor.Core.csproj" />
+    <ProjectReference Include="..\Laganor.Engines.MySql\Laganor.Engines.MySql.csproj" />
+    <ProjectReference Include="..\Laganor.Engines.PostgreSql\Laganor.Engines.PostgreSql.csproj" />
+    <ProjectReference Include="..\Laganor.Persistence\Laganor.Persistence.csproj" />
+    <ProjectReference Include="..\Laganor.Platform\Laganor.Platform.csproj" />
+    <ProjectReference Include="..\Laganor.Secrets.Aws\Laganor.Secrets.Aws.csproj" />
+    <ProjectReference Include="..\Laganor.Secrets.Azure\Laganor.Secrets.Azure.csproj" />
+    <ProjectReference Include="..\Laganor.Secrets.Google\Laganor.Secrets.Google.csproj" />
+    <ProjectReference Include="..\Laganor.Secrets.HashiCorp\Laganor.Secrets.HashiCorp.csproj" />
+    <ProjectReference Include="..\Laganor.Storage.AzureBlob\Laganor.Storage.AzureBlob.csproj" />
+    <ProjectReference Include="..\Laganor.Storage.FileSystem\Laganor.Storage.FileSystem.csproj" />
+    <ProjectReference Include="..\Laganor.Storage.S3\Laganor.Storage.S3.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../Laganor.Web/api/openapi.json" LogicalName="Laganor.Cli.openapi.json" Link="Remote/openapi.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Laganor.Cli.Tests" />
+    <InternalsVisibleTo Include="Laganor.Server.Tests" />
+  </ItemGroup>
+
+</Project>

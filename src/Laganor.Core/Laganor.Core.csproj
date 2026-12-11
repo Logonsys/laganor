@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Quartz" />
+    <PackageReference Include="ZstdSharp.Port" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Identity\leaked-passwords.bin" LogicalName="Laganor.Core.Identity.leaked-passwords.bin" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Laganor.Core.Tests" />
+    <InternalsVisibleTo Include="Laganor.Server.Tests" />
+  </ItemGroup>
+
+</Project>

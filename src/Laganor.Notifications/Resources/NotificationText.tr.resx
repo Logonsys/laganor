@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="footer" xml:space="preserve">
+    <value>Laganor {0} tarafından {1} üzerinden gönderildi. Bu iletileri kimin alacağı konsolda Bildirimler bölümünde ayarlanır.</value>
+  </data>
+  <data name="kind.differential" xml:space="preserve">
+    <value>fark</value>
+  </data>
+  <data name="kind.full" xml:space="preserve">
+    <value>tam</value>
+  </data>
+  <data name="kind.incremental" xml:space="preserve">
+    <value>artımlı</value>
+  </data>
+  <data name="kind.log" xml:space="preserve">
+    <value>günlük</value>
+  </data>
+  <data name="label.database" xml:space="preserve">
+    <value>Veritabanı</value>
+  </data>
+  <data name="label.duration" xml:space="preserve">
+    <value>Süre</value>
+  </data>
+  <data name="label.job" xml:space="preserve">
+    <value>İş</value>
+  </data>
+  <data name="label.lastSuccess" xml:space="preserve">
+    <value>Son başarılı yedek</value>
+  </data>
+  <data name="label.reason" xml:space="preserve">
+    <value>Neden</value>
+  </data>
+  <data name="label.restoredTo" xml:space="preserve">
+    <value>Geri yüklenen yer</value>
+  </data>
+  <data name="label.scheduled" xml:space="preserve">
+    <value>Zamanlanan başlangıç</value>
+  </data>
+  <data name="label.server" xml:space="preserve">
+    <value>Laganor sunucusu</value>
+  </data>
+  <data name="label.size" xml:space="preserve">
+    <value>Yedek boyutu</value>
+  </data>
+  <data name="label.source" xml:space="preserve">
+    <value>Kaynak</value>
+  </data>
+  <data name="label.started" xml:space="preserve">
+    <value>Başlangıç</value>
+  </data>
+  <data name="label.threshold" xml:space="preserve">
+    <value>Alarm eşiği</value>
+  </data>
+  <data name="label.trigger" xml:space="preserve">
+    <value>Başlatan</value>
+  </data>
+  <data name="reason.withCode" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="severity.critical" xml:space="preserve">
+    <value>Kritik</value>
+  </data>
+  <data name="severity.information" xml:space="preserve">
+    <value>Bilgi</value>
+  </data>
+  <data name="severity.warning" xml:space="preserve">
+    <value>Uyarı</value>
+  </data>
+  <data name="subject.backup.completed-with-errors" xml:space="preserve">
+    <value>Yedekleme hatalarla tamamlandı: {0}</value>
+  </data>
+  <data name="subject.backup.failed" xml:space="preserve">
+    <value>Yedekleme başarısız: {0}</value>
+  </data>
+  <data name="subject.backup.missed" xml:space="preserve">
+    <value>Yedekleme başlangıcı kaçırıldı: {0}</value>
+  </data>
+  <data name="subject.backup.overdue" xml:space="preserve">
+    <value>Yakın zamanda yedek yok: {0}</value>
+  </data>
+  <data name="subject.backup.succeeded" xml:space="preserve">
+    <value>Yedekleme başarılı: {0}</value>
+  </data>
+  <data name="subject.restore.completed-with-errors" xml:space="preserve">
+    <value>Geri yükleme hatalarla tamamlandı: {0}</value>
+  </data>
+  <data name="subject.restore.failed" xml:space="preserve">
+    <value>Geri yükleme başarısız: {0}</value>
+  </data>
+  <data name="subject.restore.succeeded" xml:space="preserve">
+    <value>Geri yükleme başarılı: {0}</value>
+  </data>
+  <data name="subject.test" xml:space="preserve">
+    <value>{0} üzerindeki Laganor'dan deneme iletisi</value>
+  </data>
+  <data name="summary.backup.failed" xml:space="preserve">
+    <value>Hiçbir yedek depolanmadı.</value>
+  </data>
+  <data name="summary.backup.failed.run" xml:space="preserve">
+    <value>Çalışma, hiçbir yedek alınmadan durdu.</value>
+  </data>
+  <data name="summary.backup.missed" xml:space="preserve">
+    <value>Zamanlanmış bir yedekleme başlamadı. İş bir sonraki başlangıcını bekliyor.</value>
+  </data>
+  <data name="summary.backup.overdue" xml:space="preserve">
+    <value>İşin, alarm eşiğinden uzun süredir başarılı bir yedeği yok.</value>
+  </data>
+  <data name="summary.backup.partial" xml:space="preserve">
+    <value>{1} yedekten {0} tanesi başarısız oldu ya da yalnızca kısmen depolandı.</value>
+  </data>
+  <data name="summary.backup.retention" xml:space="preserve">
+    <value>Her yedek depolandı, ancak saklama kuralları uygulanamadı.</value>
+  </data>
+  <data name="summary.backup.skipped" xml:space="preserve">
+    <value>Burada hiçbir şey yedeklenmedi: kullanılabilirlik grubunun tercihine göre her veritabanı başka bir sunucuda yedekleniyor.</value>
+  </data>
+  <data name="summary.backup.succeeded.one" xml:space="preserve">
+    <value>Yedek alındı ve depolandı.</value>
+  </data>
+  <data name="summary.backup.succeeded.other" xml:space="preserve">
+    <value>{0} yedeğin tümü alındı ve depolandı.</value>
+  </data>
+  <data name="summary.backup.succeeded.skipped" xml:space="preserve">
+    <value>{0} yedek alınıp saklandı; {1} veritabanı başka bir sunucuda yedekleniyor.</value>
+  </data>
+  <data name="summary.restore.completed-with-errors" xml:space="preserve">
+    <value>Geri yükleme tamamlandı, ancak hatalar var.</value>
+  </data>
+  <data name="summary.restore.failed" xml:space="preserve">
+    <value>Geri yükleme başarısız oldu.</value>
+  </data>
+  <data name="summary.restore.succeeded" xml:space="preserve">
+    <value>Geri yükleme tamamlandı.</value>
+  </data>
+  <data name="summary.test" xml:space="preserve">
+    <value>Bu bir denemedir. Okuyabiliyorsanız bu kanal çalışıyor.</value>
+  </data>
+  <data name="trigger.manual" xml:space="preserve">
+    <value>bir kullanıcı</value>
+  </data>
+  <data name="trigger.missed" xml:space="preserve">
+    <value>zamanlama, kaçırılan çalışmayı telafi ediyor</value>
+  </data>
+  <data name="trigger.scheduled" xml:space="preserve">
+    <value>zamanlama</value>
+  </data>
+  <data name="unit.failed" xml:space="preserve">
+    <value>başarısız</value>
+  </data>
+  <data name="unit.partial" xml:space="preserve">
+    <value>yalnızca kısmen depolandı</value>
+  </data>
+  <data name="unit.skipped" xml:space="preserve">
+    <value>atlandı</value>
+  </data>
+  <data name="unit.succeeded" xml:space="preserve">
+    <value>depolandı</value>
+  </data>
+  <data name="units.heading" xml:space="preserve">
+    <value>Yedekler</value>
+  </data>
+  <data name="units.more.one" xml:space="preserve">
+    <value>ve {0} tane daha</value>
+  </data>
+  <data name="units.more.other" xml:space="preserve">
+    <value>ve {0} tane daha</value>
+  </data>
+  <data name="value.never" xml:space="preserve">
+    <value>hiç</value>
+  </data>
+</root>

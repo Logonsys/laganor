@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="footer" xml:space="preserve">
+    <value>Sent by Laganor {0} on {1}. Who receives these messages is set in the console under Notifications.</value>
+  </data>
+  <data name="kind.differential" xml:space="preserve">
+    <value>differential</value>
+  </data>
+  <data name="kind.full" xml:space="preserve">
+    <value>full</value>
+  </data>
+  <data name="kind.incremental" xml:space="preserve">
+    <value>incremental</value>
+  </data>
+  <data name="kind.log" xml:space="preserve">
+    <value>log</value>
+  </data>
+  <data name="label.database" xml:space="preserve">
+    <value>Database</value>
+  </data>
+  <data name="label.duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="label.job" xml:space="preserve">
+    <value>Job</value>
+  </data>
+  <data name="label.lastSuccess" xml:space="preserve">
+    <value>Last successful backup</value>
+  </data>
+  <data name="label.reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="label.restoredTo" xml:space="preserve">
+    <value>Restored to</value>
+  </data>
+  <data name="label.scheduled" xml:space="preserve">
+    <value>Scheduled start</value>
+  </data>
+  <data name="label.server" xml:space="preserve">
+    <value>Laganor server</value>
+  </data>
+  <data name="label.size" xml:space="preserve">
+    <value>Backup size</value>
+  </data>
+  <data name="label.source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="label.started" xml:space="preserve">
+    <value>Started</value>
+  </data>
+  <data name="label.threshold" xml:space="preserve">
+    <value>Alarm after</value>
+  </data>
+  <data name="label.trigger" xml:space="preserve">
+    <value>Started by</value>
+  </data>
+  <data name="reason.withCode" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="severity.critical" xml:space="preserve">
+    <value>Critical</value>
+  </data>
+  <data name="severity.information" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="severity.warning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="subject.backup.completed-with-errors" xml:space="preserve">
+    <value>Backup completed with errors: {0}</value>
+  </data>
+  <data name="subject.backup.failed" xml:space="preserve">
+    <value>Backup failed: {0}</value>
+  </data>
+  <data name="subject.backup.missed" xml:space="preserve">
+    <value>Backup start missed: {0}</value>
+  </data>
+  <data name="subject.backup.overdue" xml:space="preserve">
+    <value>No recent backup: {0}</value>
+  </data>
+  <data name="subject.backup.succeeded" xml:space="preserve">
+    <value>Backup succeeded: {0}</value>
+  </data>
+  <data name="subject.restore.completed-with-errors" xml:space="preserve">
+    <value>Restore completed with errors: {0}</value>
+  </data>
+  <data name="subject.restore.failed" xml:space="preserve">
+    <value>Restore failed: {0}</value>
+  </data>
+  <data name="subject.restore.succeeded" xml:space="preserve">
+    <value>Restore succeeded: {0}</value>
+  </data>
+  <data name="subject.test" xml:space="preserve">
+    <value>Test message from Laganor on {0}</value>
+  </data>
+  <data name="summary.backup.failed" xml:space="preserve">
+    <value>No backup was stored.</value>
+  </data>
+  <data name="summary.backup.failed.run" xml:space="preserve">
+    <value>The run stopped before any backup was taken.</value>
+  </data>
+  <data name="summary.backup.missed" xml:space="preserve">
+    <value>A scheduled backup did not start. The job waits for its next start.</value>
+  </data>
+  <data name="summary.backup.overdue" xml:space="preserve">
+    <value>The job has had no successful backup for longer than its alarm threshold.</value>
+  </data>
+  <data name="summary.backup.partial" xml:space="preserve">
+    <value>{0} of {1} backups failed or were stored only in part.</value>
+  </data>
+  <data name="summary.backup.retention" xml:space="preserve">
+    <value>Every backup was stored, but applying the retention rules failed.</value>
+  </data>
+  <data name="summary.backup.skipped" xml:space="preserve">
+    <value>Nothing was backed up here: every database is backed up on another server, as the availability group prefers.</value>
+  </data>
+  <data name="summary.backup.succeeded.one" xml:space="preserve">
+    <value>The backup was taken and stored.</value>
+  </data>
+  <data name="summary.backup.succeeded.other" xml:space="preserve">
+    <value>All {0} backups were taken and stored.</value>
+  </data>
+  <data name="summary.backup.succeeded.skipped" xml:space="preserve">
+    <value>{0} backups were taken and stored; {1} databases are backed up on another server.</value>
+  </data>
+  <data name="summary.restore.completed-with-errors" xml:space="preserve">
+    <value>The restore finished, but with errors.</value>
+  </data>
+  <data name="summary.restore.failed" xml:space="preserve">
+    <value>The restore failed.</value>
+  </data>
+  <data name="summary.restore.succeeded" xml:space="preserve">
+    <value>The restore finished.</value>
+  </data>
+  <data name="summary.test" xml:space="preserve">
+    <value>This is a test. If you can read it, this channel works.</value>
+  </data>
+  <data name="trigger.manual" xml:space="preserve">
+    <value>a user</value>
+  </data>
+  <data name="trigger.missed" xml:space="preserve">
+    <value>the schedule, catching up a missed run</value>
+  </data>
+  <data name="trigger.scheduled" xml:space="preserve">
+    <value>the schedule</value>
+  </data>
+  <data name="unit.failed" xml:space="preserve">
+    <value>failed</value>
+  </data>
+  <data name="unit.partial" xml:space="preserve">
+    <value>stored only in part</value>
+  </data>
+  <data name="unit.skipped" xml:space="preserve">
+    <value>skipped</value>
+  </data>
+  <data name="unit.succeeded" xml:space="preserve">
+    <value>stored</value>
+  </data>
+  <data name="units.heading" xml:space="preserve">
+    <value>Backups</value>
+  </data>
+  <data name="units.more.one" xml:space="preserve">
+    <value>and {0} more</value>
+  </data>
+  <data name="units.more.other" xml:space="preserve">
+    <value>and {0} more</value>
+  </data>
+  <data name="value.never" xml:space="preserve">
+    <value>never</value>
+  </data>
+</root>

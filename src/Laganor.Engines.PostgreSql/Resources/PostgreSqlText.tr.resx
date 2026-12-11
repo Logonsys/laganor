@@ -1,0 +1,513 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="check.postgresql.physical-backup" xml:space="preserve">
+    <value>Küme ve WAL yedekleri</value>
+  </data>
+  <data name="check.postgresql.recovery-runtime" xml:space="preserve">
+    <value>Belirli bir ana geri yükleme için geçici örnek</value>
+  </data>
+  <data name="postgresql.physical-backup-damaged" xml:space="preserve">
+    <value>Küme ya da WAL yedeği eksik veya manifestosuyla uyuşmuyor.</value>
+  </data>
+  <data name="postgresql.physical-backup-damaged.fix" xml:space="preserve">
+    <value>Kümenin yeni bir tam yedeğini alın; ayrıntı farklı olan dosyaları söyler.</value>
+  </data>
+  <data name="postgresql.physical-ready" xml:space="preserve">
+    <value>Küme ve WAL yedekleri çalışabilir: wal_level, WAL göndericileri, replikasyon yetkisi, pg_hba.conf satırı ve araçlar hazır.</value>
+  </data>
+  <data name="postgresql.physical-ready.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.physical-tools-not-found" xml:space="preserve">
+    <value>PostgreSQL istemci araçları bulundu, ama küme ve WAL yedeklerinin gerektirdiği pg_basebackup ile pg_receivewal yok.</value>
+  </data>
+  <data name="postgresql.physical-tools-not-found.fix" xml:space="preserve">
+    <value>Sunucunun ana sürümünün ya da daha yenisinin tam PostgreSQL istemci paketini kurun veya kaynağın istemci araçları yolunu ayarlayın.</value>
+  </data>
+  <data name="postgresql.recovery-container-ready" xml:space="preserve">
+    <value>Konteyner komutu çalışıyor; geçici örnek denetimde adı geçen imajı kullanır.</value>
+  </data>
+  <data name="postgresql.recovery-container-ready.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor. Konteyner çalışma yerinde imaj yoksa ilk geri yükleme onu indirir.</value>
+  </data>
+  <data name="postgresql.recovery-container-unavailable" xml:space="preserve">
+    <value>Geçici örneğin konteyneri başlatılamadı.</value>
+  </data>
+  <data name="postgresql.recovery-container-unavailable.fix" xml:space="preserve">
+    <value>Konteyner komutunun (docker ya da podman) Laganor hesabıyla çalıştığını ve imajın çekilebildiğini denetleyin; ayrıntı nedeni söyler.</value>
+  </data>
+  <data name="postgresql.recovery-database-missing" xml:space="preserve">
+    <value>Veritabanı seçilen anda yoktu.</value>
+  </data>
+  <data name="postgresql.recovery-database-missing.fix" xml:space="preserve">
+    <value>Daha geç bir an seçin.</value>
+  </data>
+  <data name="postgresql.recovery-failed" xml:space="preserve">
+    <value>Geçici PostgreSQL örneği kurtarmayı bitiremedi.</value>
+  </data>
+  <data name="postgresql.recovery-failed.fix" xml:space="preserve">
+    <value>Ayrıntı örneğin günlüğünden alıntı yapar. Küme yedeği yalnızca kaynak sunucuyla aynı işletim sistemi ailesindeki PostgreSQL programlarıyla açılır; farklıysa konteyner çalışma yerini kullanın.</value>
+  </data>
+  <data name="postgresql.recovery-local-ready" xml:space="preserve">
+    <value>Geçici örnek için sunucunun ana sürümündeki PostgreSQL sunucu programları Laganor bilgisayarında kurulu.</value>
+  </data>
+  <data name="postgresql.recovery-local-ready.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.recovery-programs-not-found" xml:space="preserve">
+    <value>Yedeğin ana sürümündeki PostgreSQL sunucu programları Laganor bilgisayarında kurulu değil; geçici örnek başlatılamaz.</value>
+  </data>
+  <data name="postgresql.recovery-programs-not-found.fix" xml:space="preserve">
+    <value>Bu ana sürümün PostgreSQL sunucusunu Laganor bilgisayarına kurun ya da kaynağın kurtarma çalışma yerini konteyner yapın.</value>
+  </data>
+  <data name="postgresql.recovery-target-not-reached" xml:space="preserve">
+    <value>Saklanan yedeklerdeki WAL seçilen andan önce bitiyor.</value>
+  </data>
+  <data name="postgresql.recovery-target-not-reached.fix" xml:space="preserve">
+    <value>Daha erken bir an seçin ya da günlük işini çalıştırıp yeniden deneyin.</value>
+  </data>
+  <data name="postgresql.replication-not-allowed" xml:space="preserve">
+    <value>Sunucu Laganor'dan gelen replikasyon bağlantılarını reddediyor: pg_hba.conf'ta bu hesap ve adres için replication satırı yok.</value>
+  </data>
+  <data name="postgresql.replication-not-allowed.fix" xml:space="preserve">
+    <value>pg_hba.conf'a 'host replication &lt;hesap&gt; &lt;Laganor adresi&gt;/32 scram-sha-256' gibi bir satır ekleyin ve sunucuyu yeniden yükleyin.</value>
+  </data>
+  <data name="postgresql.replication-privilege-missing" xml:space="preserve">
+    <value>Yedekleme hesabı replikasyon bağlantısı başlatamıyor.</value>
+  </data>
+  <data name="postgresql.replication-privilege-missing.fix" xml:space="preserve">
+    <value>Hesaba REPLICATION özniteliğini verin: ALTER ROLE &lt;hesap&gt; REPLICATION.</value>
+  </data>
+  <data name="postgresql.slot-not-yet-created" xml:space="preserve">
+    <value>WAL yedekleri için replikasyon yuvası henüz yok; kümenin bir sonraki tam yedeği onu oluşturur.</value>
+  </data>
+  <data name="postgresql.slot-not-yet-created.fix" xml:space="preserve">
+    <value>İlk günlük işinden önce kümenin tam işini bir kez çalıştırın.</value>
+  </data>
+  <data name="postgresql.slot-unbounded" xml:space="preserve">
+    <value>Replikasyon yuvası WAL'ı sınırsız tutuyor: günlük işi çalışmayı bırakırsa WAL sunucuda diski dolana kadar büyür.</value>
+  </data>
+  <data name="postgresql.slot-unbounded.fix" xml:space="preserve">
+    <value>Sunucuda max_slot_wal_keep_size değerini diskin taşıyabileceği bir boyuta ayarlayın, örneğin bir günlük aralığındaki WAL'ın birkaç katı.</value>
+  </data>
+  <data name="postgresql.tls-verified" xml:space="preserve">
+    <value>Bağlantı şifreli ve sunucu sertifikası doğrulanıyor.</value>
+  </data>
+  <data name="postgresql.tls-verified.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.tls-unverified" xml:space="preserve">
+    <value>Bağlantı şifreli, ancak sunucu sertifikası doğrulanmıyor.</value>
+  </data>
+  <data name="postgresql.tls-unverified.fix" xml:space="preserve">
+    <value>SslMode ayarını verify-full yapın ve RootCertificatePath ayarına sunucu sertifikasını imzalayan CA sertifikasını girin.</value>
+  </data>
+  <data name="postgresql.tls-not-used" xml:space="preserve">
+    <value>Bağlantı şifreli değil.</value>
+  </data>
+  <data name="postgresql.tls-not-used.fix" xml:space="preserve">
+    <value>Sunucuda ssl özelliğini açın ve SslMode ayarını require, tercihen RootCertificatePath ile birlikte verify-full yapın.</value>
+  </data>
+  <data name="postgresql.server-version-supported" xml:space="preserve">
+    <value>PostgreSQL sürümü destekleniyor.</value>
+  </data>
+  <data name="postgresql.server-version-supported.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.server-version-unsupported" xml:space="preserve">
+    <value>Bu PostgreSQL sürümü desteklenen en eski sürümden daha eski.</value>
+  </data>
+  <data name="postgresql.server-version-unsupported.fix" xml:space="preserve">
+    <value>Sunucuyu desteklenen bir PostgreSQL sürümüne yükseltin (desteklenen aralığa bakın).</value>
+  </data>
+  <data name="postgresql.server-version-untested" xml:space="preserve">
+    <value>Bu PostgreSQL sürümü Laganor'un test edildiği sürümlerden daha yeni.</value>
+  </data>
+  <data name="postgresql.server-version-untested.fix" xml:space="preserve">
+    <value>Yedekler büyük olasılıkla çalışır; aynı ana sürümün istemci araçlarını kurun ve bir geri yüklemeyi deneyin.</value>
+  </data>
+  <data name="postgresql.client-tools-ok" xml:space="preserve">
+    <value>Uyumlu PostgreSQL istemci araçları bulundu.</value>
+  </data>
+  <data name="postgresql.client-tools-ok.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.client-tools-not-found" xml:space="preserve">
+    <value>PostgreSQL istemci araçları (pg_dump, pg_dumpall, pg_restore, psql) bulunamadı.</value>
+  </data>
+  <data name="postgresql.client-tools-not-found.fix" xml:space="preserve">
+    <value>Sunucunun ana sürümünde veya daha yeni bir sürümde PostgreSQL istemci araçlarını kurun ya da ClientToolsPath ayarına bulundukları klasörü girin.</value>
+  </data>
+  <data name="postgresql.client-tools-too-old" xml:space="preserve">
+    <value>Kurulu PostgreSQL istemci araçları sunucudan daha eski.</value>
+  </data>
+  <data name="postgresql.client-tools-too-old.fix" xml:space="preserve">
+    <value>pg_dump en az sunucunun ana sürümünde olmalıdır. Bu ana sürümün veya daha yeni bir sürümün istemci araçlarını kurun.</value>
+  </data>
+  <data name="postgresql.backup-permission-superuser" xml:space="preserve">
+    <value>Yedekleme rolü süper kullanıcı ve her şeyi okuyabiliyor.</value>
+  </data>
+  <data name="postgresql.backup-permission-superuser.fix" xml:space="preserve">
+    <value>Ayrı, en az yetkili bir yedekleme rolü kullanmayı düşünün (PostgreSQL motoru belgesindeki rol SQL'ine bakın).</value>
+  </data>
+  <data name="postgresql.backup-permission-read-all-data" xml:space="preserve">
+    <value>Yedekleme rolü pg_read_all_data üyesi ve tüm tabloları okuyabiliyor.</value>
+  </data>
+  <data name="postgresql.backup-permission-read-all-data.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.tables-not-readable" xml:space="preserve">
+    <value>Yedekleme rolü bazı tabloları, dizileri veya şemaları okuyamıyor; döküm başarısız olur.</value>
+  </data>
+  <data name="postgresql.tables-not-readable.fix" xml:space="preserve">
+    <value>Yedekleme rolüne pg_read_all_data rolünü (PostgreSQL 14 ve sonrası) ya da şemalarda USAGE ve listelenen nesnelerde SELECT yetkisi verin.</value>
+  </data>
+  <data name="postgresql.database-connect-denied" xml:space="preserve">
+    <value>Yedekleme rolü bazı veritabanlarına bağlanamıyor.</value>
+  </data>
+  <data name="postgresql.database-connect-denied.fix" xml:space="preserve">
+    <value>Bu veritabanlarında yedekleme rolüne CONNECT yetkisi verin ve pg_hba.conf dosyasını kontrol edin.</value>
+  </data>
+  <data name="postgresql.row-level-security-none" xml:space="preserve">
+    <value>Satır düzeyi güvenlik kullanan tablo yok.</value>
+  </data>
+  <data name="postgresql.row-level-security-none.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.row-level-security-bypassed" xml:space="preserve">
+    <value>Bazı tablolar satır düzeyi güvenlik kullanıyor; yedekleme rolü bunu atladığı için tüm satırlar dökülür.</value>
+  </data>
+  <data name="postgresql.row-level-security-bypassed.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.row-level-security-blocks-dump" xml:space="preserve">
+    <value>Bazı tablolar yedekleme rolüne uygulanan satır düzeyi güvenlik kullanıyor; pg_dump filtrelenmiş bir alt küme dökmek yerine bu tabloları dökmeyi reddeder.</value>
+  </data>
+  <data name="postgresql.row-level-security-blocks-dump.fix" xml:space="preserve">
+    <value>Yedekleme rolüne BYPASSRLS verin (ALTER ROLE &lt;rol&gt; BYPASSRLS, bir süper kullanıcı tarafından çalıştırılır).</value>
+  </data>
+  <data name="postgresql.large-objects-none" xml:space="preserve">
+    <value>Seçilen veritabanlarında büyük nesne yok.</value>
+  </data>
+  <data name="postgresql.large-objects-none.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.large-objects-readable" xml:space="preserve">
+    <value>Seçilen veritabanlarında büyük nesneler var ve yedekleme rolü bunları okuyabiliyor.</value>
+  </data>
+  <data name="postgresql.large-objects-readable.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.large-objects-not-readable" xml:space="preserve">
+    <value>Yedekleme rolü bazı büyük nesneleri okuyamıyor; döküm başarısız olur.</value>
+  </data>
+  <data name="postgresql.large-objects-not-readable.fix" xml:space="preserve">
+    <value>Yedekleme rolüne büyük nesnelerde SELECT yetkisi verin (GRANT SELECT ON LARGE OBJECT &lt;oid&gt; TO &lt;rol&gt;) ya da bu veritabanları için bir süper kullanıcı kullanın.</value>
+  </data>
+  <data name="postgresql.primary" xml:space="preserve">
+    <value>Sunucu birincil sunucu.</value>
+  </data>
+  <data name="postgresql.primary.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.standby-protected" xml:space="preserve">
+    <value>Sunucu bir yedek (standby) sunucu; yeniden oynatma uzun dökümleri iptal etmez.</value>
+  </data>
+  <data name="postgresql.standby-protected.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.standby-conflicts-possible" xml:space="preserve">
+    <value>Sunucu hot_standby_feedback olmadan çalışan bir yedek (standby) sunucu; WAL yeniden oynatması uzun bir dökümü iptal edebilir.</value>
+  </data>
+  <data name="postgresql.standby-conflicts-possible.fix" xml:space="preserve">
+    <value>hot_standby_feedback ayarını açın, max_standby_streaming_delay ayarını -1 veya bir dökümden uzun bir süre yapın ya da birincil sunucudan yedek alın.</value>
+  </data>
+  <data name="postgresql.globals-with-role-passwords" xml:space="preserve">
+    <value>Roller ve tablo alanları rol parolalarıyla birlikte yedekleniyor.</value>
+  </data>
+  <data name="postgresql.globals-with-role-passwords.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.globals-without-role-passwords" xml:space="preserve">
+    <value>Yedekleme rolü parola özetlerini okuyamadığı için roller ve tablo alanları rol parolaları olmadan yedekleniyor.</value>
+  </data>
+  <data name="postgresql.globals-without-role-passwords.fix" xml:space="preserve">
+    <value>Global nesneleri geri yükledikten sonra rol parolalarını yeniden belirleyin; sunucu izin veriyorsa global nesneleri bir süper kullanıcıyla yedekleyin.</value>
+  </data>
+  <data name="postgresql.self-managed" xml:space="preserve">
+    <value>Sunucu yönetilen bir bulut hizmeti değil.</value>
+  </data>
+  <data name="postgresql.self-managed.fix" xml:space="preserve">
+    <value>Bir işlem gerekmiyor.</value>
+  </data>
+  <data name="postgresql.managed-service-detected" xml:space="preserve">
+    <value>Sunucu gerçek bir süper kullanıcısı olmayan yönetilen bir bulut hizmeti.</value>
+  </data>
+  <data name="postgresql.managed-service-detected.fix" xml:space="preserve">
+    <value>Mantıksal yedekler çalışır; rol parolaları ve fiziksel yedekler kullanılamaz. Sağlayıcının kendi anlık görüntülerini ikinci bir savunma hattı olarak tutun.</value>
+  </data>
+  <data name="postgresql.connection-failed" xml:space="preserve">
+    <value>PostgreSQL sunucusuna ulaşılamadı.</value>
+  </data>
+  <data name="postgresql.connection-failed.fix" xml:space="preserve">
+    <value>Ana bilgisayarı, bağlantı noktasını, güvenlik duvarını ve sunucunun bu adreste dinlediğini (listen_addresses) kontrol edin.</value>
+  </data>
+  <data name="postgresql.authentication-failed" xml:space="preserve">
+    <value>Sunucu kullanıcı adını veya parolayı reddetti.</value>
+  </data>
+  <data name="postgresql.authentication-failed.fix" xml:space="preserve">
+    <value>Kullanıcı adını ve kasada saklanan parolayı kontrol edin.</value>
+  </data>
+  <data name="postgresql.tls-failed" xml:space="preserve">
+    <value>TLS bağlantısı kurulamadı veya sunucu sertifikası kabul edilmedi.</value>
+  </data>
+  <data name="postgresql.tls-failed.fix" xml:space="preserve">
+    <value>SslMode ve RootCertificatePath ayarlarını ve sertifikadaki adın ana bilgisayar adıyla eşleştiğini kontrol edin.</value>
+  </data>
+  <data name="postgresql.connection-rejected" xml:space="preserve">
+    <value>pg_hba.conf bu bağlantıya izin vermiyor.</value>
+  </data>
+  <data name="postgresql.connection-rejected.fix" xml:space="preserve">
+    <value>Bu ana bilgisayar, kullanıcı ve veritabanı için pg_hba.conf dosyasına bir kayıt ekleyin ve sunucuyu yeniden yükleyin.</value>
+  </data>
+  <data name="postgresql.database-not-found" xml:space="preserve">
+    <value>Veritabanı yok.</value>
+  </data>
+  <data name="postgresql.database-not-found.fix" xml:space="preserve">
+    <value>Veritabanı adını ve kaynağın veritabanı seçimini kontrol edin.</value>
+  </data>
+  <data name="postgresql.permission-denied" xml:space="preserve">
+    <value>Yedekleme rolünde işlemin gerektirdiği bir yetki eksik.</value>
+  </data>
+  <data name="postgresql.permission-denied.fix" xml:space="preserve">
+    <value>Ön kontrolü çalıştırın ve listelediği yetkileri verin; rol SQL'i PostgreSQL motoru belgesinde.</value>
+  </data>
+  <data name="postgresql.row-level-security" xml:space="preserve">
+    <value>Satır düzeyi güvenlik satırları filtreleyeceği için pg_dump durdu.</value>
+  </data>
+  <data name="postgresql.row-level-security.fix" xml:space="preserve">
+    <value>Yedekleme rolüne BYPASSRLS verin.</value>
+  </data>
+  <data name="postgresql.lock-timeout" xml:space="preserve">
+    <value>Başka bir oturum çakışan bir kilit tuttuğu için pg_dump bir tabloyu zamanında kilitleyemedi.</value>
+  </data>
+  <data name="postgresql.lock-timeout.fix" xml:space="preserve">
+    <value>Kilidi tutan oturumu bulun (pg_locks), yedeği bakım pencerelerinin dışına planlayın veya LockWaitTimeoutSeconds değerini artırın.</value>
+  </data>
+  <data name="postgresql.standby-conflict" xml:space="preserve">
+    <value>Yedek (standby) sunucu WAL yeniden oynatmasıyla çakıştığı için dökümü iptal etti.</value>
+  </data>
+  <data name="postgresql.standby-conflict.fix" xml:space="preserve">
+    <value>hot_standby_feedback ayarını açın veya max_standby_streaming_delay değerini artırın ya da birincil sunucudan yedek alın.</value>
+  </data>
+  <data name="postgresql.tool-failed" xml:space="preserve">
+    <value>Bir PostgreSQL istemci aracı başarısız oldu.</value>
+  </data>
+  <data name="postgresql.tool-failed.fix" xml:space="preserve">
+    <value>Hata ayrıntısını okuyun; aracın kendi iletisini içerir.</value>
+  </data>
+  <data name="postgresql.tool-timeout" xml:space="preserve">
+    <value>Bir PostgreSQL istemci aracı ayarlanan sınırdan uzun sürdü ve durduruldu.</value>
+  </data>
+  <data name="postgresql.tool-timeout.fix" xml:space="preserve">
+    <value>BackupTimeoutSeconds değerini artırın veya dökümün neden yavaş olduğunu araştırın.</value>
+  </data>
+  <data name="postgresql.tool-version-mismatch" xml:space="preserve">
+    <value>İstemci aracı sunucudan veya arşivden daha eski.</value>
+  </data>
+  <data name="postgresql.tool-version-mismatch.fix" xml:space="preserve">
+    <value>Aynı veya daha yeni bir ana sürümün istemci araçlarını kurun.</value>
+  </data>
+  <data name="postgresql.compression-unsupported" xml:space="preserve">
+    <value>Seçilen pg_dump bu sıkıştırma yöntemini kullanamıyor.</value>
+  </data>
+  <data name="postgresql.compression-unsupported.fix" xml:space="preserve">
+    <value>gzip kullanın veya lz4 ve zstd desteğiyle derlenmiş PostgreSQL 16 ya da sonrası istemci araçlarını kurun.</value>
+  </data>
+  <data name="postgresql.staging-write-failed" xml:space="preserve">
+    <value>Döküm hazırlık klasörüne yazılamadı.</value>
+  </data>
+  <data name="postgresql.staging-write-failed.fix" xml:space="preserve">
+    <value>Hazırlık klasörünün boş alanını ve izinlerini kontrol edin.</value>
+  </data>
+  <data name="postgresql.archive-unreadable" xml:space="preserve">
+    <value>pg_restore arşivi okuyamadı.</value>
+  </data>
+  <data name="postgresql.archive-unreadable.fix" xml:space="preserve">
+    <value>Dosya bozuk veya özel biçimli bir döküm değil; başka bir kopyayı geri yükleyin.</value>
+  </data>
+  <data name="postgresql.unsupported-value" xml:space="preserve">
+    <value>Bir bağlantı değeri istemci araçlarının kabul edemediği bir satır sonu veya baştaki/sondaki boşluk içeriyor.</value>
+  </data>
+  <data name="postgresql.unsupported-value.fix" xml:space="preserve">
+    <value>Veritabanını veya rolü yeniden adlandırın ya da parolayı değiştirin.</value>
+  </data>
+  <data name="postgresql.globals-not-a-database" xml:space="preserve">
+    <value>Bu yapıt bir veritabanı değil, kümenin rollerini ve tablo alanlarını içeriyor.</value>
+  </data>
+  <data name="postgresql.globals-not-a-database.fix" xml:space="preserve">
+    <value>Ayrı global nesne geri yüklemesiyle geri yükleyin.</value>
+  </data>
+  <data name="postgresql.globals-script-unsafe" xml:space="preserve">
+    <value>Global nesne betiği Laganor'un çalıştırmadığı psql meta komutları içeriyor.</value>
+  </data>
+  <data name="postgresql.globals-script-unsafe.fix" xml:space="preserve">
+    <value>Dosyayı inceleyin; pg_dumpall tarafından yazılmış bir betik bunları içermez.</value>
+  </data>
+  <data name="postgresql.extensions-missing" xml:space="preserve">
+    <value>Yedek, hedef sunucuda kurulu olmayan eklentiler kullanıyor.</value>
+  </data>
+  <data name="postgresql.extensions-missing.fix" xml:space="preserve">
+    <value>Listelenen eklentileri hedef sunucuya kurun, ardından geri yüklemeyi yeniden yapın.</value>
+  </data>
+  <data name="postgresql.restore-failed" xml:space="preserve">
+    <value>Geri yükleme başarısız oldu ve yeni veritabanı kaldırıldı.</value>
+  </data>
+  <data name="postgresql.restore-failed.fix" xml:space="preserve">
+    <value>Hata ayrıntısını okuyun; mümkün olduğunca çok şeyi geri yüklemek ve tüm hataları toplamak için RestoreExitOnError ayarını false yapın.</value>
+  </data>
+  <data name="postgresql.restore-completed-with-errors" xml:space="preserve">
+    <value>Veritabanı geri yüklendi, ancak pg_restore hatalar bildirdi.</value>
+  </data>
+  <data name="postgresql.restore-completed-with-errors.fix" xml:space="preserve">
+    <value>Toplanan hataları inceleyin; sık rastlanan neden eksik rollerdir (önce global nesneleri geri yükleyin veya sahipler olmadan geri yükleyin).</value>
+  </data>
+  <data name="postgresql.locale-unavailable" xml:space="preserve">
+    <value>Hedef sunucuda yedeklenen veritabanının kodlaması veya yerel ayarı yok.</value>
+  </data>
+  <data name="postgresql.locale-unavailable.fix" xml:space="preserve">
+    <value>Yerel ayarı hedef sunucunun işletim sistemine kurun veya bu ayara sahip bir sunucuya geri yükleyin.</value>
+  </data>
+  <data name="postgresql.admin-cannot-create-roles" xml:space="preserve">
+    <value>Yönetici rolü rol oluşturamıyor ve süper kullanıcı da değil.</value>
+  </data>
+  <data name="postgresql.admin-cannot-create-roles.fix" xml:space="preserve">
+    <value>Hazırlık için CREATEROLE yetkisine sahip bir rol (veya yönetilen hizmetin yönetici rolü) kullanın.</value>
+  </data>
+  <data name="check.postgresql.tls" xml:space="preserve">
+    <value>Şifreli bağlantı</value>
+  </data>
+  <data name="check.postgresql.server-version" xml:space="preserve">
+    <value>Sunucu sürümü</value>
+  </data>
+  <data name="check.postgresql.client-tools" xml:space="preserve">
+    <value>İstemci araçları (pg_dump, pg_restore)</value>
+  </data>
+  <data name="check.postgresql.row-level-security" xml:space="preserve">
+    <value>Satır düzeyi güvenlik</value>
+  </data>
+  <data name="check.postgresql.large-objects" xml:space="preserve">
+    <value>Büyük nesneler</value>
+  </data>
+  <data name="check.postgresql.standby" xml:space="preserve">
+    <value>Birincil ya da bekleme sunucusu</value>
+  </data>
+  <data name="check.postgresql.globals" xml:space="preserve">
+    <value>Roller ve tablo alanları</value>
+  </data>
+  <data name="check.postgresql.managed-service" xml:space="preserve">
+    <value>Yönetilen hizmet</value>
+  </data>
+  <data name="postgresql.differential-not-supported" xml:space="preserve">
+    <value>pg_dump eksiksiz mantıksal yedekler yazar. PostgreSQL bunların fark biçimini sunmaz; bu kaynakta yalnızca tam yedek işleri olabilir.</value>
+  </data>
+  <data name="postgresql.differential-not-supported.fix" xml:space="preserve">
+    <value>Bu kaynak için tam yedek işleri kullanın ve bunları kabul edebileceğiniz veri kaybı sıklığında zamanlayın.</value>
+  </data>
+  <data name="postgresql.no-restoring-state" xml:space="preserve">
+    <value>PostgreSQL'de tek bir veritabanı için geri yükleme durumu yoktur: geri yüklenen veritabanı hemen kullanılabilir ve üzerine başka yedek uygulanamaz.</value>
+  </data>
+  <data name="postgresql.consistency-check-not-built-in" xml:space="preserve">
+    <value>PostgreSQL'de bir veritabanının tamamı için yerleşik bir tutarlılık denetimi yoktur. pg_restore, bir nesne oluşturulamadığında geri yüklemeyi zaten durdurur.</value>
+  </data>
+  <data name="postgresql.no-file-placement" xml:space="preserve">
+    <value>PostgreSQL bir veritabanının dosyalarını veri dizininde ya da tablo alanlarında tutar; bu nedenle yerleştirilecek dosya yoktur.</value>
+  </data>
+  <data name="postgresql.disk-space-not-reported" xml:space="preserve">
+    <value>PostgreSQL, sunucusundaki boş disk alanını istemciye bildirmez; Laganor geri yüklenen veritabanının sığıp sığmayacağını bu nedenle bilemez.</value>
+  </data>
+  <data name="postgresql.restore-name-reserved" xml:space="preserve">
+    <value>Bu ad, PostgreSQL'in kendisinin ihtiyaç duyduğu bir veritabanına aittir.</value>
+  </data>
+  <data name="postgresql.restore-name-reserved.fix" xml:space="preserve">
+    <value>Başka bir ad seçin.</value>
+  </data>
+  <data name="postgresql.restore-create-permission-missing" xml:space="preserve">
+    <value>Oturum açılan rol ne süper kullanıcıdır ne de veritabanı oluşturabilir (CREATEDB).</value>
+  </data>
+  <data name="postgresql.restore-create-permission-missing.fix" xml:space="preserve">
+    <value>Role CREATEDB yetkisi verin (ALTER ROLE ... CREATEDB) ya da bu yetkiye sahip bir rolle oturum açan bir kaynağa geri yükleyin.</value>
+  </data>
+  <data name="postgresql.restore-replace-permission-missing" xml:space="preserve">
+    <value>Bir veritabanının yerine geri yüklemek için oturum açılan rol süper kullanıcı olmalı ya da veritabanının sahibi olup veritabanı oluşturabilmelidir (CREATEDB).</value>
+  </data>
+  <data name="postgresql.restore-replace-permission-missing.fix" xml:space="preserve">
+    <value>Yeni bir veritabanı olarak geri yükleyin ya da veritabanının sahibi olan ve CREATEDB yetkisine sahip bir rolle oturum açın.</value>
+  </data>
+  <data name="postgresql.no-restoring-state.fix" xml:space="preserve">
+    <value>İhtiyacınız olan yedeği doğrudan geri yükleyin; sonrasında uygulanacak bir şey yoktur.</value>
+  </data>
+  <data name="postgresql.consistency-check-not-built-in.fix" xml:space="preserve">
+    <value>Geri yüklemeden sonra uygulamanızın ihtiyaç duyduğu denetimleri ya da kuruluysa amcheck uzantısını çalıştırın.</value>
+  </data>
+  <data name="postgresql.no-file-placement.fix" xml:space="preserve">
+    <value>Veritabanının başka bir yerde durması gerekiyorsa tablo alanını sunucunun kendisinde seçin.</value>
+  </data>
+  <data name="postgresql.disk-space-not-reported.fix" xml:space="preserve">
+    <value>Büyük bir geri yüklemeden önce sunucudaki PostgreSQL veri dizininin boş alanını denetleyin.</value>
+  </data>
+  <data name="postgresql.wal-level-too-low" xml:space="preserve">
+    <value>wal_level minimal; sunucu bir yedeğin yeniden oynatabileceği WAL yazmıyor.</value>
+  </data>
+  <data name="postgresql.wal-level-too-low.fix" xml:space="preserve">
+    <value>wal_level değerini replica (ya da logical) yapın ve sunucuyu yeniden başlatın.</value>
+  </data>
+  <data name="postgresql.wal-lost" xml:space="preserve">
+    <value>Sunucu zincirin hâlâ gerektirdiği WAL'ı sildi; zincir devam edemez.</value>
+  </data>
+  <data name="postgresql.wal-lost.fix" xml:space="preserve">
+    <value>Kümenin tam yedeğini alın ve günlük işini daha sık çalıştırın ya da max_slot_wal_keep_size değerini artırın.</value>
+  </data>
+  <data name="postgresql.wal-senders-exhausted" xml:space="preserve">
+    <value>Sunucuda Laganor için boş WAL gönderici yok; küme yedeği iki, WAL yedeği bir tane gerektirir.</value>
+  </data>
+  <data name="postgresql.wal-senders-exhausted.fix" xml:space="preserve">
+    <value>Sunucuda max_wal_senders değerini artırın ve sunucuyu yeniden başlatın.</value>
+  </data>
+  <data name="postgresql.wal-server-changed" xml:space="preserve">
+    <value>Önceki yedekten bu yana sunucunun sistem kimliği değişti; WAL'ı başka bir kümeye ait.</value>
+  </data>
+  <data name="postgresql.wal-server-changed.fix" xml:space="preserve">
+    <value>Yeni bir zincir başlatmak için kümenin tam yedeğini alın.</value>
+  </data>
+  <data name="postgresql.wal-slot-busy" xml:space="preserve">
+    <value>Laganor'un replikasyon yuvasını başka bir bağlantı kullanıyor.</value>
+  </data>
+  <data name="postgresql.wal-slot-busy.fix" xml:space="preserve">
+    <value>Yuvayı kullanan öteki pg_receivewal'ı ya da yedek sunucuyu durdurun; yuva Laganor'a aittir.</value>
+  </data>
+  <data name="postgresql.wal-slot-missing" xml:space="preserve">
+    <value>Laganor için WAL'ı tutan replikasyon yuvası yok; önceki yedekten bu yana WAL silinmiş olabilir.</value>
+  </data>
+  <data name="postgresql.wal-slot-missing.fix" xml:space="preserve">
+    <value>Kümenin tam yedeğini alın; bir günlük işi açıkken yuvayı yeniden oluşturur.</value>
+  </data>
+  <data name="postgresql.wal-timeline-changed" xml:space="preserve">
+    <value>Sunucu yeni bir zaman çizgisine geçti (örneğin yük devrinden sonra); WAL zinciri sürdürmüyor.</value>
+  </data>
+  <data name="postgresql.wal-timeline-changed.fix" xml:space="preserve">
+    <value>Yeni bir zincir başlatmak için kümenin tam yedeğini alın.</value>
+  </data>
+</root>

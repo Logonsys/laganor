@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Laganor.Core\Laganor.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Laganor.Engines.SqlServer.Tests" />
+    <InternalsVisibleTo Include="Laganor.Engines.SqlServer.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

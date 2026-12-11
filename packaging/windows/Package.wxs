@@ -1,0 +1,99 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Laganor"
+           Manufacturer="Logonsys"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="4C8FAF0D-778B-4989-98B2-20FEF0EEA03E"
+           Scope="perMachine"
+           Compressed="yes"
+           InstallerVersion="500">
+    <SummaryInformation Description="Laganor by Logonsys, database backup service" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Laganor is already installed." Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Launch Condition="VersionNT64" Message="Laganor needs a 64-bit edition of Windows." />
+
+    <Property Id="ARPURLINFOABOUT" Value="https://laganor.com" />
+    <Property Id="ARPHELPLINK" Value="https://laganor.com/docs" />
+    <Property Id="ARPCONTACT" Value="Logonsys" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="SERVICEACCOUNT" Value="NT SERVICE\laganord" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Laganor">
+        <Directory Id="SERVERFOLDER" Name="server" />
+        <Directory Id="CLIFOLDER" Name="cli" />
+      </Directory>
+    </StandardDirectory>
+
+    <ComponentGroup Id="ServerFiles" Directory="SERVERFOLDER">
+      <Files Include="$(var.ServerDirectory)\**">
+        <Exclude Files="$(var.ServerDirectory)\laganord.exe" />
+      </Files>
+      <Component Id="LaganordService" Guid="6E2A7E9B-9D1F-4C55-9F5E-4B7C7D2E8A11">
+        <File Id="LaganordExe" Source="$(var.ServerDirectory)\laganord.exe" KeyPath="yes" />
+        <ServiceInstall Id="LaganordServiceInstall"
+                        Name="laganord"
+                        DisplayName="Laganor"
+                        Description="Laganor by Logonsys: database backup service."
+                        Type="ownProcess"
+                        Start="auto"
+                        ErrorControl="normal"
+                        Account="[SERVICEACCOUNT]"
+                        Vital="yes" />
+        <ServiceControl Id="LaganordServiceControl" Name="laganord" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+        <RegistryValue Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\laganord" Name="Environment" Type="multiString">
+          <MultiStringValue Value="LAGANOR_SECRETS__PRIVATEDIRECTORYACCOUNTS__0=[SERVICEACCOUNT]" />
+        </RegistryValue>
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="CliFiles" Directory="CLIFOLDER">
+      <Files Include="$(var.CliDirectory)\**" />
+      <Component Id="CliEnvironment" Guid="0B7E4C3A-5D2F-4E8B-9A61-3C2D1F0E9B47">
+        <Environment Id="CliPath" Name="PATH" Value="[CLIFOLDER]" Part="last" Action="set" System="yes" Permanent="no" />
+        <Environment Id="PrivateDirectoryAccount" Name="LAGANOR_SECRETS__PRIVATEDIRECTORYACCOUNTS__0" Value="[SERVICEACCOUNT]" Action="set" System="yes" Permanent="no" />
+        <RegistryValue Root="HKLM" Key="Software\Logonsys\Laganor" Name="InstallFolder" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="Documents" Directory="INSTALLFOLDER">
+      <Component Id="LicenseFiles" Guid="9F3D2B1A-7C6E-4D5F-8A9B-1C2D3E4F5A6B">
+        <File Id="LicenseFile" Source="$(var.RepositoryRoot)\LICENSE" Name="LICENSE.txt" KeyPath="yes" />
+        <File Id="NoticeFile" Source="$(var.RepositoryRoot)\NOTICE" Name="NOTICE.txt" />
+      </Component>
+    </ComponentGroup>
+
+    <CustomAction Id="PrepareDataDirectory"
+                  Directory="CLIFOLDER"
+                  ExeCommand="&quot;[CLIFOLDER]laganor.exe&quot; local prepare-service --account &quot;[SERVICEACCOUNT]&quot;"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+
+    <CustomAction Id="ConfigureServiceStart"
+                  Directory="CLIFOLDER"
+                  ExeCommand="&quot;[System64Folder]sc.exe&quot; config laganord start= delayed-auto"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+
+    <CustomAction Id="ConfigureServiceRecovery"
+                  Directory="CLIFOLDER"
+                  ExeCommand="&quot;[System64Folder]sc.exe&quot; failure laganord reset= 86400 actions= restart/60000/restart/60000//0"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+
+    <InstallExecuteSequence>
+      <Custom Action="PrepareDataDirectory" After="InstallServices" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="ConfigureServiceStart" After="PrepareDataDirectory" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="ConfigureServiceRecovery" After="ConfigureServiceStart" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+    </InstallExecuteSequence>
+
+    <Feature Id="Laganor" Title="Laganor" Level="1">
+      <ComponentGroupRef Id="ServerFiles" />
+      <ComponentGroupRef Id="CliFiles" />
+      <ComponentGroupRef Id="Documents" />
+    </Feature>
+  </Package>
+</Wix>

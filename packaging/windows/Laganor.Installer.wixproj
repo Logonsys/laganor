@@ -1,0 +1,9 @@
+<Project Sdk="WixToolset.Sdk">
+  <PropertyGroup>
+    <OutputName>laganor-$(LaganorVersion)-win-x64</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <DefineConstants>ProductVersion=$(LaganorMsiVersion);ServerDirectory=$(LaganorServerDirectory);CliDirectory=$(LaganorCliDirectory);RepositoryRoot=$(MSBuildThisFileDirectory)..\..</DefineConstants>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <SuppressIces>ICE60</SuppressIces>
+  </PropertyGroup>
+</Project>
