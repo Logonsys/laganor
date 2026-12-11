@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/laganor-logo-dark.svg">
+  <img src="docs/brand/laganor-logo.svg" alt="Laganor logo" width="112">
+</picture>
+
 # Laganor
 
 Backup and restore for PostgreSQL, SQL Server, MySQL and MariaDB. Backups are encrypted on your server, stored where you choose and test-restored on a schedule.
