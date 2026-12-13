@@ -1,0 +1,57 @@
+name: Bug report
+description: Laganor does not work as documented.
+labels:
+  - bug
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Laganor version
+      description: "`laganord --version` prints it."
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Installed as
+      options:
+        - Windows (MSI)
+        - Linux package (deb or rpm)
+        - Container
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: database
+    attributes:
+      label: Database engine and version
+      placeholder: PostgreSQL 17.2
+  - type: input
+    id: storage
+    attributes:
+      label: Storage
+      placeholder: S3-compatible (MinIO)
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Remove passwords, keys and connection strings before you paste.
+      render: text

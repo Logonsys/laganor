@@ -18,4 +18,4 @@
 
 Use the files as they are. Do not redraw, recolour or stretch the logo.
 
-The Laganor name and logo are trademarks of Logonsys and are not covered by the AGPL. See [NOTICE](../../NOTICE).
+The Laganor name and logo are trademarks of Logonsys and are not covered by the AGPL. See the [trademark policy](../../TRADEMARKS.md).

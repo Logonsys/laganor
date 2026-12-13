@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/logonsys/laganor/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue.
+  - name: Documentation
+    url: https://laganor.com/docs/
+    about: Installation, configuration and usage guides.
+  - name: Commercial licence and support
+    url: https://laganor.com/licence/
+    about: Available from Logonsys at info@logonsys.com.

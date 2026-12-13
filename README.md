@@ -61,8 +61,12 @@ dotnet build Laganor.slnx -c Release
 dotnet test Laganor.slnx -c Release
 ```
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Contributors sign the [Contributor License Agreement](CLA.md).
+
 ## Licence
 
-[AGPL-3.0](LICENSE). Third-party components are listed in [NOTICE](NOTICE). A commercial licence and support are available from Logonsys: info@logonsys.com.
+[AGPL-3.0](LICENSE). Third-party components are listed in [NOTICE](NOTICE). A commercial licence and support are available from Logonsys: info@logonsys.com. The name and logo are covered by the [trademark policy](TRADEMARKS.md).
 
 Report security issues privately as described in [SECURITY.md](SECURITY.md).
