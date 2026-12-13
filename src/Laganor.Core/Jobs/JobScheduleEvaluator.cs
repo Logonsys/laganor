@@ -138,7 +138,7 @@ public static class JobScheduleEvaluator
             yield break;
         }
 
-        var expression = new CronExpression(cron.Trim()) { TimeZone = zone };
+        var expression = new CronExpression(cron.Trim(), zone);
         DateTimeOffset? next = after;
         while (true)
         {

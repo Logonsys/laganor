@@ -28,7 +28,7 @@ public static class ScheduleHelper
     private static readonly int[] _timeFieldLimits = [59, 59, 23];
 
     public static bool IsValid([NotNullWhen(true)] string? cron)
-        => !string.IsNullOrWhiteSpace(cron) && CronExpression.IsValidExpression(cron.Trim()) && TimeFieldsInRange(cron.Trim());
+        => !string.IsNullOrWhiteSpace(cron) && CronExpression.TryParse(cron.Trim(), out _) && TimeFieldsInRange(cron.Trim());
 
     private static bool TimeFieldsInRange(string cron)
     {
@@ -118,7 +118,7 @@ public static class ScheduleHelper
         }
 
         var timeZone = ResolveTimeZone(timeZoneId);
-        var expression = new CronExpression(cron.Trim()) { TimeZone = timeZone };
+        var expression = new CronExpression(cron.Trim(), timeZone);
         DateTimeOffset? next = after;
         for (var i = 0; i < count; i++)
         {
