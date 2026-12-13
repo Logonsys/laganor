@@ -81,11 +81,11 @@ healthy || fail "the service did not answer /healthz within 120 seconds"
 [ "$(run 'systemctl show -p Type --value laganord')" = "notify" ] || fail "the unit is not Type=notify"
 user="$(run 'stat -c %U /proc/$(systemctl show -p MainPID --value laganord)')"
 [ "$user" = "laganor" ] || fail "the service runs as $user"
-run 'journalctl -u laganord --no-pager' | grep -q "setup token" || fail "the setup token is not mentioned in the journal"
+grep -q "setup token" <<< "$(run 'journalctl -u laganord --no-pager')" || fail "the setup token is not mentioned in the journal"
 run 'test -e /var/lib/laganor/private/secrets.vault' || fail "the vault was not created"
 if [ "$credentials" = 1 ]; then
   run 'test ! -e /var/lib/laganor/private/vault.key' || fail "the keyfile protector was used instead of the systemd credential"
-  run 'journalctl -u laganord --no-pager' | grep -q '"systemd" protector' || fail "the vault was not opened with the systemd protector"
+  grep -q '"systemd" protector' <<< "$(run 'journalctl -u laganord --no-pager')" || fail "the vault was not opened with the systemd protector"
 else
   echo "note: this systemd cannot pass credentials to services (systemd in a container); the vault key protector was not checked"
 fi

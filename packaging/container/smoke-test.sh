@@ -65,10 +65,10 @@ cli_version="$(docker exec "$name" laganor --version)"
 docker exec "$name" sh -c 'ls /usr/lib/postgresql/*/bin/pg_dump > /dev/null' || fail "pg_dump is missing"
 docker exec "$name" sh -c '! command -v mysqldump && ! command -v mariadb-dump' > /dev/null || fail "a GPL dump tool is bundled"
 
-docker logs "$name" 2>&1 | grep -q "one-time setup token" || fail "the setup token was not announced in the log"
+grep -q "one-time setup token" <<< "$(docker logs "$name" 2>&1)" || fail "the setup token was not announced in the log"
 token="$(docker exec "$name" laganor local setup-token 2>/dev/null | tail -n 1 | tr -d '[:space:]')"
 [ -n "$token" ] || fail "laganor local setup-token printed nothing"
-if docker logs "$name" 2>&1 | grep -qF "$(cat "$key")"; then
+if grep -qF "$(cat "$key")" <<< "$(docker logs "$name" 2>&1)"; then
   fail "the vault key appears in the log"
 fi
 
