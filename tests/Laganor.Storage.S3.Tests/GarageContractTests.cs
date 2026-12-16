@@ -56,19 +56,8 @@ public sealed class GarageFixture : IAsyncLifetime
         await _container.StartAsync().ConfigureAwait(false);
         Endpoint = new Uri($"http:{"/"}{"/"}{_container.Hostname}:{_container.GetMappedPublicPort(S3Port)}/");
 
-        var nodeId = "";
-        for (var attempt = 0; attempt < 50; attempt++)
-        {
-            var status = await _container.ExecAsync(["/garage", "node", "id", "-q"]).ConfigureAwait(false);
-            if (status.ExitCode == 0)
-            {
-                nodeId = status.Stdout.Trim().Split('@')[0];
-                break;
-            }
-
-            await Task.Delay(200).ConfigureAwait(false);
-        }
-
+        var nodeId = (await RetryAsync("node", "id", "-q").ConfigureAwait(false)).Trim().Split('@')[0];
+        await RetryAsync("status").ConfigureAwait(false);
         await RunAsync("layout", "assign", "-z", "dc1", "-c", "1G", nodeId).ConfigureAwait(false);
         await RunAsync("layout", "apply", "--version", "1").ConfigureAwait(false);
         await RunAsync("key", "import", "--yes", "-n", "laganor", AccessKeyId, SecretKey).ConfigureAwait(false);
@@ -105,6 +94,24 @@ public sealed class GarageFixture : IAsyncLifetime
         return new S3StorageProvider(TimeProvider.System).Create(
             MinioFixture.Target(settings, "garage"),
             new S3StorageProviderTests.Secrets { [S3Settings.SecretAccessKeySecret] = SecretKey });
+    }
+
+    private async Task<string> RetryAsync(params string[] arguments)
+    {
+        var error = "";
+        for (var attempt = 0; attempt < 50; attempt++)
+        {
+            var result = await _container!.ExecAsync(["/garage", .. arguments]).ConfigureAwait(false);
+            if (result.ExitCode == 0)
+            {
+                return result.Stdout;
+            }
+
+            error = result.Stderr;
+            await Task.Delay(200).ConfigureAwait(false);
+        }
+
+        throw new InvalidOperationException($"garage {string.Join(' ', arguments)} failed: {error}");
     }
 
     private async Task RunAsync(params string[] arguments)
