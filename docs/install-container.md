@@ -49,6 +49,13 @@ docker compose -f packaging/container/compose.yaml up -d
 docker compose -f packaging/container/compose.yaml logs laganor
 ```
 
+The host port is `LAGANOR_PORT` from a `.env` file next to `compose.yaml`,
+8443 when it is not set. The install scripts check the port first; when it is
+in use they offer the next free port, or take it themselves when no terminal is
+attached, and write the choice to `.env`. They replace `compose.yaml` on every
+run and keep the previous one as `compose.yaml.bak`; local changes belong in
+`compose.override.yaml`, which they do not touch.
+
 The first start prints a one-time setup token. Open `https://<host>:8443`,
 accept the self-signed certificate after comparing its fingerprint with the log,
 and complete the setup with the token. The token can be shown again with:

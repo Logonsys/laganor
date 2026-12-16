@@ -5,7 +5,7 @@ services:
     image: ghcr.io/logonsys/laganor:latest
     restart: unless-stopped
     ports:
-      - "8443:8443"
+      - "${LAGANOR_PORT:-8443}:8443"
     environment:
       LAGANOR_VAULT_KEY_FILE: /run/secrets/laganor-vault-key
     secrets:
