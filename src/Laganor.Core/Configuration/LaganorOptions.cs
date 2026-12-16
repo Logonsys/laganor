@@ -24,6 +24,8 @@ public sealed class LaganorOptions
 
     public HeartbeatOptions Heartbeat { get; set; } = new();
 
+    public MailServerOptions MailServer { get; set; } = new();
+
     public SsoOptions Sso { get; set; } = new();
 
     public ServerProfile? FindServer(string idOrName)

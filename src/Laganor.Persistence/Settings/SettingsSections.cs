@@ -35,10 +35,13 @@ public static class SettingsSections
     public static SettingsSection<HeartbeatOptions> Heartbeat { get; } = new(
         "heartbeat", 1, o => o.Heartbeat, (o, v) => o.Heartbeat = v, ValidateHeartbeat);
 
+    public static SettingsSection<MailServerOptions> MailServer { get; } = new(
+        "mailServer", 1, o => o.MailServer, (o, v) => o.MailServer = v, ValidateMailServer);
+
     public static SettingsSection<SsoOptions> Sso { get; } = new(
         "sso", 1, o => o.Sso, (o, v) => o.Sso = v, ValidateSso);
 
-    public static IReadOnlyList<SettingsSection> All { get; } = [Backup, Encryption, Schedule, Retention, History, Security, Clock, Heartbeat, Sso];
+    public static IReadOnlyList<SettingsSection> All { get; } = [Backup, Encryption, Schedule, Retention, History, Security, Clock, Heartbeat, MailServer, Sso];
 
     public static SettingsSection? Find(string name)
         => All.FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.Ordinal));
@@ -95,6 +98,41 @@ public static class SettingsSections
     {
         var errors = new List<ValidationError>();
         Validation.Range(errors, "history.retentionDays", value.RetentionDays, 1, MaxRetentionDays);
+        return errors;
+    }
+
+    private static List<ValidationError> ValidateMailServer(MailServerOptions value)
+    {
+        var errors = new List<ValidationError>();
+        var host = value.Host?.Trim();
+        if (!string.IsNullOrEmpty(host) && (host.Length > MailServerOptions.MaxHostLength || Uri.CheckHostName(host) == UriHostNameType.Unknown))
+        {
+            errors.Add(new ValidationError("mailServer.host", ValidationCodes.InvalidFormat));
+        }
+
+        Validation.Range(errors, "mailServer.port", value.Port, 1, 65535);
+        if (!MailServerOptions.SecurityModes.Contains(value.Security, StringComparer.Ordinal))
+        {
+            errors.Add(new ValidationError("mailServer.security", ValidationCodes.InvalidFormat));
+        }
+
+        Validation.MaxLength(errors, "mailServer.user", value.User, MailServerOptions.MaxAddressLength);
+        var from = value.From?.Trim();
+        if (!string.IsNullOrEmpty(from) && (from.Length > MailServerOptions.MaxAddressLength || !System.Net.Mail.MailAddress.TryCreate(from, out _) || from.Any(char.IsControl)))
+        {
+            errors.Add(new ValidationError("mailServer.from", ValidationCodes.InvalidFormat));
+        }
+
+        if (string.IsNullOrEmpty(host) != string.IsNullOrEmpty(from))
+        {
+            errors.Add(new ValidationError(string.IsNullOrEmpty(host) ? "mailServer.host" : "mailServer.from", ValidationCodes.Required));
+        }
+
+        if (value.Security == MailServerOptions.SecurityNone && !string.IsNullOrWhiteSpace(value.User))
+        {
+            errors.Add(new ValidationError("mailServer.security", ValidationCodes.InvalidFormat));
+        }
+
         return errors;
     }
 

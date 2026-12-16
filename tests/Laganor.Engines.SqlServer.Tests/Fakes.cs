@@ -68,6 +68,7 @@ internal sealed class FakeCatalog : ISqlServerCatalog
         EngineEdition = 3,
         ProductVersion = "16.0.4000.1",
         LoginName = "backup",
+        MayVerifyBackups = true,
     };
 
     public List<DatabaseInfo> Databases { get; } = [];

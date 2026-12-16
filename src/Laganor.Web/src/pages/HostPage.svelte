@@ -10,7 +10,7 @@
   import { useShell } from '../lib/context';
   import { displayVersion, subjectLink } from '../lib/display';
   import { formatBytes, formatDuration, formatUtc } from '../lib/format';
-  import { dayBars, daysUntil, hostTabs, percent, sourceRate, withinTarget, type HostTab } from '../lib/overview';
+  import { dayBars, daysUntil, firstSteps, hostTabs, percent, sourceRate, withinTarget, type FirstStep, type HostTab } from '../lib/overview';
   import { i18n, t } from '../lib/i18n.svelte';
   import { engineName, storageKindName } from '../lib/names';
   import { allows, canReadKeys } from '../lib/permissions';
@@ -56,6 +56,19 @@
   const rate = $derived(stats === null ? null : percent(stats.succeededRuns, stats.runs));
   const certificateDays = $derived(daysUntil(system?.network.certificate?.notAfterUtc, new Date()));
   const targetNames = $derived(new Map((overview.data?.targets ?? []).map((target) => [target.id, target.name])));
+  const firstStepRows = $derived.by<{ key: string; done: boolean; href: string; action: string }[] | null>(() => {
+    const sources = data.sources.data;
+    if (overview.data === null || sources === null) {
+      return null;
+    }
+    const { steps, sourceWithoutJob } = firstSteps(overview.data.targets.length, sources);
+    const links: Record<FirstStep['key'], { href: string; action: string }> = {
+      target: { href: paths.addTarget, action: t('host.firstSteps.addTarget') },
+      source: { href: paths.addSource, action: t('host.firstSteps.addSource') },
+      job: sourceWithoutJob === null ? { href: '', action: '' } : { href: hrefFor({ name: 'source', id: sourceWithoutJob.id, tab: 'jobs' }), action: t('host.firstSteps.addJob', { source: sourceWithoutJob.name }) }
+    };
+    return steps.map((step) => ({ ...step, ...links[step.key] }));
+  });
 
   function sourceState(id: string): { text: string; tone: Tone } {
     const entry = overview.data?.sources.find((source) => source.id === id);
@@ -91,6 +104,31 @@
 
 <div class="content boxes">
   <FlashResult />
+  {#if tab === 'summary' && firstStepRows !== null && firstStepRows.some((step) => !step.done)}
+  <section class="box wide" aria-label={t('host.firstSteps.title')}>
+    <h2>{t('host.firstSteps.title')}<span>{t('host.firstSteps.aside', { done: i18n.number(firstStepRows.filter((step) => step.done).length), total: i18n.number(firstStepRows.length) })}</span></h2>
+    <table class="fit">
+      <thead><tr><th scope="col">{t('host.firstSteps.step')}</th><th scope="col">{t('host.firstSteps.what')}</th><th scope="col">{t('host.firstSteps.state')}</th></tr></thead>
+      <tbody>
+        {#each firstStepRows as step, index (step.key)}
+          <tr>
+            <td>{i18n.number(index + 1)}</td>
+            <td class="wrap">{t(`host.firstSteps.${step.key}`)}</td>
+            <td>
+              {#if step.done}
+                <span class="tx-calm">{t('host.firstSteps.done')}</span>
+              {:else if allows(session.role, 'administer') && step.href !== ''}
+                <a href={step.href}>{step.action}</a>
+              {:else}
+                {t('host.firstSteps.open')}
+              {/if}
+            </td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </section>
+  {/if}
   {#if tab === 'summary'}
   <section class="box wide" aria-label={t('ov.figures.title')}>
     <h2>{t('ov.figures.title')}<span>{t('ov.figures.aside')}</span></h2>

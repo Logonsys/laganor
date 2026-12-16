@@ -107,6 +107,8 @@ public sealed record NotificationField(string Name, NotificationFieldKind Kind)
 
     public IReadOnlyList<string> Choices { get; init; } = [];
 
+    public string? VisibleWhen { get; init; }
+
     public bool IsSecret => Kind == NotificationFieldKind.Secret;
 }
 
@@ -201,6 +203,7 @@ public static class NotificationErrors
     public const string SettingRequired = "notify.setting-required";
     public const string SettingInvalid = "notify.setting-invalid";
     public const string InsecureAddress = "notify.insecure-address";
+    public const string MailServerNotSet = "notify.mail-server-not-set";
     public const string SecretValueNotAllowed = "notify.secret-value-not-allowed";
     public const string EventUnknown = "notify.event-unknown";
     public const string LanguageUnknown = "notify.language-unknown";

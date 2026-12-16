@@ -114,7 +114,10 @@ public sealed record StagingFactsDto(
     string DefaultStagingDirectory,
     string? SuggestedAgentDirectory,
     string? SuggestedServerDirectory,
-    DiagnosticDto? Diagnostic);
+    DiagnosticDto? Diagnostic)
+{
+    public bool? SeenAsKnownHere { get; init; }
+}
 
 public sealed record StagingPathsDto(string AgentDirectory, string? ServerDirectory);
 
@@ -138,6 +141,10 @@ public sealed record StagingFixDto(
     IReadOnlyList<TextWithValuesDto> Checklist,
     StagingPathsDto? Paths)
 {
+    public string? Layout { get; init; }
+
+    public IReadOnlyList<string> Layouts { get; init; } = [];
+
     public IReadOnlyList<StagingStepDto> Steps { get; init; } = [];
 }
 

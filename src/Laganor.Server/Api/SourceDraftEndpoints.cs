@@ -42,6 +42,8 @@ public static class SourceDraftEndpoints
     public const string FallbackSourceId = "source";
     public const string ScriptPartAgent = "agent";
     public const string ScriptPartServer = "server";
+    public const string LayoutAgentShare = "agent-share";
+    public const string LayoutServerShare = "server-share";
 
     private static readonly JsonNamingPolicy _kebab = JsonNamingPolicy.KebabCaseLower;
 
@@ -220,7 +222,7 @@ public static class SourceDraftEndpoints
         var defaultDirectory = DefaultStaging(draft, services);
         var suggestion = assessment.Scenario is StagingScenario.NotRequired or StagingScenario.Unknown
             ? null
-            : StagingFixPlanner.SuggestPaths(assessment, profile.StagingDirectory!);
+            : StagingFixPlanner.SuggestPaths(assessment, profile.StagingDirectory!, defaultDirectory);
         return TypedResults.Ok(new StagingFactsDto(
             assessment.Scenario != StagingScenario.NotRequired,
             _kebab.ConvertName(assessment.Scenario.ToString()),
@@ -235,7 +237,10 @@ public static class SourceDraftEndpoints
             defaultDirectory,
             suggestion?.AgentDirectory,
             suggestion?.ServerDirectory,
-            diagnostic));
+            diagnostic)
+        {
+            SeenAsKnownHere = assessment.SeenAsKnownHere,
+        });
     }
 
     private static async Task<IResult> StartPreflightAsync(HttpContext context, string id, DraftServices services, OperationManager operations)
@@ -314,17 +319,17 @@ public static class SourceDraftEndpoints
         return TypedResults.Ok(await DtoAsync(draft, services, context.RequestAborted).ConfigureAwait(false));
     }
 
-    private static async Task<IResult> StagingFixAsync(HttpContext context, string id, DraftServices services)
+    private static async Task<IResult> StagingFixAsync(HttpContext context, string id, string? layout, DraftServices services)
     {
         var draft = Require(context, id, services);
-        var (plan, _) = await PlanAsync(draft, services, context.RequestAborted).ConfigureAwait(false);
+        var (plan, _) = await PlanAsync(draft, services, context.RequestAborted, LayoutOf(layout)).ConfigureAwait(false);
         return TypedResults.Ok(FixDto(plan));
     }
 
-    private static async Task<IResult> ScriptAsync(HttpContext context, string id, string? part, DraftServices services)
+    private static async Task<IResult> ScriptAsync(HttpContext context, string id, string? part, string? layout, DraftServices services)
     {
         var draft = Require(context, id, services);
-        var (plan, effectiveId) = await PlanAsync(draft, services, context.RequestAborted).ConfigureAwait(false);
+        var (plan, effectiveId) = await PlanAsync(draft, services, context.RequestAborted, LayoutOf(layout)).ConfigureAwait(false);
         var server = string.Equals(part, ScriptPartServer, StringComparison.Ordinal);
         if (part is not null && !server && !string.Equals(part, ScriptPartAgent, StringComparison.Ordinal))
         {
@@ -346,13 +351,14 @@ public static class SourceDraftEndpoints
         return TypedResults.File(bytes, "text/plain; charset=utf-8", "laganor-staging-" + effectiveId + (server ? "-server" : "") + extension);
     }
 
-    private static async Task<IResult> ApplyFixAsync(HttpContext context, string id, DraftServices services, IStagingFixExecutor executor)
+    private static async Task<IResult> ApplyFixAsync(HttpContext context, string id, string? layout, DraftServices services, IStagingFixExecutor executor)
     {
         var draft = Require(context, id, services);
+        var chosen = LayoutOf(layout);
         await draft.Gate.WaitAsync(context.RequestAborted).ConfigureAwait(false);
         try
         {
-            var (plan, effectiveId) = await PlanAsync(draft, services, context.RequestAborted).ConfigureAwait(false);
+            var (plan, effectiveId) = await PlanAsync(draft, services, context.RequestAborted, chosen).ConfigureAwait(false);
             var detail = new JsonObject
             {
                 ["scenario"] = _kebab.ConvertName(plan.Scenario.ToString()),
@@ -956,7 +962,7 @@ public static class SourceDraftEndpoints
                 ? null
                 : services.HostIdentity.IsThisMachine(environment.MachineName) || services.HostIdentity.IsThisMachine(profile.Connection.Host) && environment.InContainer != true;
             var server = DatabaseServerFacts.From(environment, local);
-            return (StagingAnalyzer.Analyze(machine, server, engine.Capabilities.RequiresSharedStaging), null);
+            return (KnownHere(StagingAnalyzer.Analyze(machine, server, engine.Capabilities.RequiresSharedStaging), services.Accounts), null);
         }
         catch (Exception ex) when (ex is EngineOperationException or InvalidOperationException or ArgumentException || IsDriverFailure(ex))
         {
@@ -965,7 +971,27 @@ public static class SourceDraftEndpoints
         }
     }
 
-    private static async Task<(StagingFixPlan Plan, string EffectiveId)> PlanAsync(SourceDraft draft, DraftServices services, CancellationToken cancellationToken)
+    private static StagingAssessment KnownHere(StagingAssessment assessment, IAccountLookup? accounts)
+        => accounts is null
+           || assessment.SeenAs is null
+           || assessment.SeenAsKind is not (NetworkIdentityKind.Account or NetworkIdentityKind.MachineAccount)
+           || assessment.Agent.OperatingSystem != HostOperatingSystem.Windows
+            ? assessment
+            : assessment with { SeenAsKnownHere = accounts.IsKnown(assessment.SeenAs) };
+
+    private static StagingLayout? LayoutOf(string? layout) => layout switch
+    {
+        null or "" => null,
+        LayoutAgentShare => StagingLayout.AgentShare,
+        LayoutServerShare => StagingLayout.ServerShare,
+        _ => throw ApiException.Validation("layout", ValidationCodes.InvalidFormat),
+    };
+
+    private static async Task<(StagingFixPlan Plan, string EffectiveId)> PlanAsync(
+        SourceDraft draft,
+        DraftServices services,
+        CancellationToken cancellationToken,
+        StagingLayout? layout = null)
     {
         var engine = services.Engines.Resolve(draft.Profile.Engine);
         if (!engine.Capabilities.RequiresSharedStaging)
@@ -977,7 +1003,7 @@ public static class SourceDraftEndpoints
         var profile = await RunProfileAsync(draft, services, cancellationToken).ConfigureAwait(false);
         try
         {
-            return (StagingFixPlanner.Plan(assessment, profile.StagingDirectory!, profile.ServerStagingDirectory, profile.Id), profile.Id);
+            return (StagingFixPlanner.Plan(assessment, profile.StagingDirectory!, profile.ServerStagingDirectory, profile.Id, layout, DefaultStaging(draft, services)), profile.Id);
         }
         catch (StagingFixException ex)
         {
@@ -1030,6 +1056,8 @@ public static class SourceDraftEndpoints
             [.. plan.Checklist.Select(c => new TextWithValuesDto(ApiText.Find(c.Code) ?? c.Code, c.Arguments))],
             plan.Paths is { } paths ? new StagingPathsDto(paths.AgentDirectory, paths.ServerDirectory) : null)
         {
+            Layout = plan.Layout is { } layout ? _kebab.ConvertName(layout.ToString()) : null,
+            Layouts = [.. plan.Layouts.Select(l => _kebab.ConvertName(l.ToString()))],
             Steps = [.. plan.Steps.Select(step => new StagingStepDto(
                 _kebab.ConvertName(step.Kind.ToString()),
                 ShellName(step.Shell),
@@ -1084,7 +1112,8 @@ public sealed class DraftServices
         AuditWriter audit,
         TimeProvider time,
         ISourceCheckRunStore checkRuns,
-        IHostIdentity? hostIdentity = null)
+        IHostIdentity? hostIdentity = null,
+        IAccountLookup? accounts = null)
     {
         Drafts = drafts;
         Engines = engines;
@@ -1099,6 +1128,7 @@ public sealed class DraftServices
         Time = time;
         CheckRuns = checkRuns;
         HostIdentity = hostIdentity;
+        Accounts = accounts;
     }
 
     public SourceDraftStore Drafts { get; }
@@ -1126,4 +1156,6 @@ public sealed class DraftServices
     public ISourceCheckRunStore CheckRuns { get; }
 
     public IHostIdentity? HostIdentity { get; }
+
+    public IAccountLookup? Accounts { get; }
 }

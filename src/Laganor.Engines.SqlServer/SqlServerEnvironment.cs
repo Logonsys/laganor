@@ -20,6 +20,8 @@ public sealed record SqlServerEnvironment
 
     public bool IsSysAdmin { get; init; }
 
+    public bool MayVerifyBackups { get; init; }
+
     public string? DefaultDomain { get; init; }
 
     public string? ServiceAccount { get; init; }

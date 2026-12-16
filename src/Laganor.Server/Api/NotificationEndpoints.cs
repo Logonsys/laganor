@@ -10,7 +10,10 @@ using Laganor.Server.Identity;
 
 namespace Laganor.Server.Api;
 
-public sealed record NotificationFieldDto(string Name, NotificationFieldKind Kind, bool Required, string? Default, IReadOnlyList<string> Choices, bool Secret);
+public sealed record NotificationFieldDto(string Name, NotificationFieldKind Kind, bool Required, string? Default, IReadOnlyList<string> Choices, bool Secret)
+{
+    public string? VisibleWhen { get; init; }
+}
 
 public sealed record NotificationKindDto(string Kind, IReadOnlyList<NotificationFieldDto> Fields);
 
@@ -128,16 +131,21 @@ public static class NotificationEndpoints
         channels.MapPost("/{id}/test", TestAsync).RequireAuthorization(Policies.Administer).Returns<NotificationDeliveryDto>("TestNotificationChannel");
     }
 
-    private static Microsoft.AspNetCore.Http.HttpResults.Ok<NotificationOptionsDto> Options(INotificationProviderRegistry providers)
+    private static Microsoft.AspNetCore.Http.HttpResults.Ok<NotificationOptionsDto> Options(INotificationProviderRegistry providers, Microsoft.Extensions.Options.IOptionsMonitor<Laganor.Core.Configuration.LaganorOptions> options)
         => TypedResults.Ok(new NotificationOptionsDto(
             [
                 .. providers.Providers.Select(p => new NotificationKindDto(
                     p.Kind,
-                    [.. p.Description.Fields.Select(f => new NotificationFieldDto(f.Name, f.Kind, f.Required, f.Default, f.Choices, f.IsSecret))])),
+                    [.. p.Description.Fields.Select(f => new NotificationFieldDto(f.Name, f.Kind, f.Required, DefaultOf(p.Kind, f, options.CurrentValue), f.Choices, f.IsSecret) { VisibleWhen = f.VisibleWhen })])),
             ],
             NotificationEventKinds.Subscribable,
             NotificationEventKinds.SubscribedByDefault,
             NotificationChannel.Languages));
+
+    private static string? DefaultOf(string kind, NotificationField field, Laganor.Core.Configuration.LaganorOptions options)
+        => kind == Laganor.Notifications.EmailProvider.ProviderKind && field.Name == Laganor.Notifications.EmailProvider.ServerSetting
+            ? Laganor.Notifications.EmailProvider.DefaultServer(options.MailServer)
+            : field.Default;
 
     private static async Task<IResult> ListAsync(HttpContext context, INotificationChannelRepository channels, INotificationDeliveryStore deliveries)
     {

@@ -291,6 +291,9 @@
   <data name="Cmd.settings.list" xml:space="preserve">
     <value>List the settings sections.</value>
   </data>
+  <data name="Cmd.settings.mail-server" xml:space="preserve">
+    <value>Show the mail server settings.</value>
+  </data>
   <data name="Cmd.settings.retention" xml:space="preserve">
     <value>Show the retention settings.</value>
   </data>
@@ -314,6 +317,9 @@
   </data>
   <data name="Cmd.settings.set-history" xml:space="preserve">
     <value>Change how long history is kept.</value>
+  </data>
+  <data name="Cmd.settings.set-mail-server" xml:space="preserve">
+    <value>Change the mail server settings.</value>
   </data>
   <data name="Cmd.settings.set-retention" xml:space="preserve">
     <value>Change the retention settings.</value>
@@ -561,6 +567,9 @@
   <data name="Cmd.system.clear-heartbeat-address" xml:space="preserve">
     <value>Remove the heartbeat address.</value>
   </data>
+  <data name="Cmd.system.clear-mail-server-password" xml:space="preserve">
+    <value>Remove the stored password of the mail server account.</value>
+  </data>
   <data name="Cmd.system.clock" xml:space="preserve">
     <value>Show the result of the clock check.</value>
   </data>
@@ -576,6 +585,9 @@
   <data name="Cmd.system.machine" xml:space="preserve">
     <value>Show facts about the machine the server runs on.</value>
   </data>
+  <data name="Cmd.system.mail-server" xml:space="preserve">
+    <value>Show whether the mail server is set up and its password is stored.</value>
+  </data>
   <data name="Cmd.system.metrics" xml:space="preserve">
     <value>Print the Prometheus metrics.</value>
   </data>
@@ -585,6 +597,9 @@
   <data name="Cmd.system.set-heartbeat-address" xml:space="preserve">
     <value>Set the address the heartbeat calls.</value>
   </data>
+  <data name="Cmd.system.set-mail-server-password" xml:space="preserve">
+    <value>Store the password of the mail server account.</value>
+  </data>
   <data name="Cmd.system.sign-in-options" xml:space="preserve">
     <value>Show how people can sign in to the console.</value>
   </data>
@@ -593,6 +608,9 @@
   </data>
   <data name="Cmd.system.test-heartbeat" xml:space="preserve">
     <value>Send one heartbeat now.</value>
+  </data>
+  <data name="Cmd.system.test-mail-server" xml:space="preserve">
+    <value>Send a test message through the mail server.</value>
   </data>
   <data name="Cmd.system.time-zones" xml:space="preserve">
     <value>List the time zones.</value>
@@ -1127,6 +1145,9 @@ Usage:
   </data>
   <data name="Param.lastEventId" xml:space="preserve">
     <value>continue after this event</value>
+  </data>
+  <data name="Param.layout" xml:space="preserve">
+    <value>agent-share for the folder on this machine, server-share for the folder on the database server</value>
   </data>
   <data name="Param.limit" xml:space="preserve">
     <value>at most this many entries (default 50)</value>

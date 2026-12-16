@@ -44,7 +44,12 @@ with PKCE S256, a single-use state valid for 10 minutes and a binding cookie
 address with `access_type=offline` and `prompt=consent`.
 
 Google returns to `GET /api/v1/storage/google-drive/callback`, which must be
-registered as an authorized redirect address of the OAuth client. The callback
+registered as an authorized redirect address of the OAuth client. Laganor builds
+the full address from the address the console is open with, so the account is
+connected from that same address. Google refuses a redirect address with an IP
+address or a local name such as `.local`; the console says so and shows an SSH
+tunnel (`ssh -L 8443:localhost:8443 <host>`) that opens it as
+`https://localhost:8443`, an address Google accepts. The callback
 accepts the answer only once and only from the browser that started it, redeems
 the code, stores the refresh token as a draft secret and the account address as
 `authorizedAccount`, writes the audit record `storage-target.authorized`

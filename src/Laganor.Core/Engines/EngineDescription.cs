@@ -24,6 +24,8 @@ public sealed record EngineDescription
 
     public string? PasswordSignInLabel { get; init; }
 
+    public string? PermissionsHint { get; init; }
+
     public int DisplayOrder { get; init; } = 1000;
 
     public bool Supports(SignInMode mode) => SignInModes.Contains(mode);

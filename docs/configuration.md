@@ -297,6 +297,7 @@ notify.
 | `Security` | settings section `security`: session idle and absolute timeouts, account lockout threshold, base and maximum duration, `requireSecondFactor`, `minimumPasswordLength` and `apiTokenMaxLifetimeDays` (see [Sign-in rules](identity-and-access.md#sign-in-rules)) |
 | `Clock` | settings section `clock`: whether the clock is checked against a time server, and the server |
 | `Heartbeat` | settings section `heartbeat`: `enabled` (default `false`), `intervalMinutes` (1 to 1440, default 5), `allowHttp`, `withholdOnAlarm`; the address is the vault secret `heartbeat-url` ([notifications.md](notifications.md#external-heartbeat)) |
+| `MailServer` | settings section `mailServer`: `host`, `port` (default 587), `security` (`starttls`, `tls`, `none`), `user` and `from` of the mail server that e-mail channels with `server: system` use; the password is the vault secret `mail-server-password` ([notifications.md](notifications.md#mail-server)) |
 | `Sso` | settings section `sso`: the identity provider, claims, role mappings and password sign-in rule of single sign-on; the client secret is the vault secret `sso-client-secret` ([identity-and-access.md](identity-and-access.md#single-sign-on)) |
 
 Storage targets are not part of `LaganorOptions`: they are rows of
@@ -333,7 +334,8 @@ settings are checked the same way at any depth of their JSON
 (`storage.secret-value-not-allowed`); a target's secrets live only in the vault
 under `storage-<target id>-<secret name>`. Notification channels follow the
 same rule with `notify-<channel id>-<field>`. The address of the external
-heartbeat is the vault secret `heartbeat-url`.
+heartbeat is the vault secret `heartbeat-url`, and the password of the mail
+server is the vault secret `mail-server-password`.
 
 ## Database
 

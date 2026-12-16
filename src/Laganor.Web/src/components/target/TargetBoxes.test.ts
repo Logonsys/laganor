@@ -192,6 +192,39 @@ describe('add storage target boxes', () => {
     expect(screen.getByText("Opening the provider's sign-in...")).toBeTruthy();
   });
 
+  it('explains where the redirect address comes from and warns about an address the provider refuses', () => {
+    const accountKind = {
+      ...s3Kind,
+      kind: 'oauth-kind',
+      description: {
+        ...s3Kind.description,
+        displayName: 'Cloud Drive',
+        fields: [
+          { name: 'clientId', kind: 'text', label: 'Client ID', hint: null, required: true, default: null, choices: [], monospace: true, advanced: false, visibleWhen: null, secret: false },
+          { name: 'authorizedAccount', kind: 'authorization', label: 'Account', hint: 'Publish the app first.', required: false, default: null, choices: [], monospace: false, advanced: false, visibleWhen: null, secret: false }
+        ]
+      }
+    } as typeof s3Kind;
+    const target = new TargetDraftState(() => [accountKind], (key) => key);
+    target.start(accountKind);
+
+    const fields = render(ConnectionBox, { props: { target, part: 'fields', location: { hostname: '192.168.1.67', port: '9000', protocol: 'https:' } } });
+    expect(screen.getByText('Laganor builds this address from the address the console is open with. Connect the account from the same address later too.')).toBeTruthy();
+    expect(screen.getByText(/refuse a redirect address with an IP address/).textContent).toContain('localhost:9000');
+    expect(screen.getByText('ssh -L 9000:192.168.1.67:9000 192.168.1.67')).toBeTruthy();
+    fields.unmount();
+
+    const named = render(ConnectionBox, { props: { target, part: 'account', location: { hostname: 'yekdev.local', port: '8443', protocol: 'https:' } } });
+    expect(screen.getByText('Publish the app first.')).toBeTruthy();
+    expect(screen.getByText(/refuse a redirect address with a local name like yekdev\.local/)).toBeTruthy();
+    expect(screen.getByText('ssh -L 8443:localhost:8443 yekdev.local')).toBeTruthy();
+    named.unmount();
+
+    render(ConnectionBox, { props: { target, part: 'account', location: { hostname: 'backup.example.com', port: '8443', protocol: 'https:' } } });
+    expect(screen.getByText('Publish the app first.')).toBeTruthy();
+    expect(screen.queryByText(/refuse a redirect address/)).toBeNull();
+  });
+
   it('keeps the connection step done when a later step changes and opens it again when a connection field changes', async () => {
     const target = new TargetDraftState(() => [folderKind], (key) => key);
     target.start(folderKind);

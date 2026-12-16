@@ -69,6 +69,9 @@
   <data name="check.sqlserver.direct-write" xml:space="preserve">
     <value>Direct write to storage</value>
   </data>
+  <data name="check.sqlserver.verify-permission" xml:space="preserve">
+    <value>Backup verification</value>
+  </data>
   <data name="check.storage.existing-copies" xml:space="preserve">
     <value>Existing backups</value>
   </data>
@@ -321,6 +324,9 @@
   <data name="job.unit-unsupported" xml:space="preserve">
     <value>This engine cannot take this kind of backup with this scope; choose the other scope (each database, or the whole server).</value>
   </data>
+  <data name="mail-server.channel-name" xml:space="preserve">
+    <value>Mail server</value>
+  </data>
   <data name="notify.authentication-failed" xml:space="preserve">
     <value>The receiver refused the sign-in.</value>
   </data>
@@ -341,6 +347,12 @@
   </data>
   <data name="notify.language-unknown" xml:space="preserve">
     <value>The language is not offered.</value>
+  </data>
+  <data name="notify.mail-server-not-set" xml:space="preserve">
+    <value>The mail server of Laganor is not set up.</value>
+  </data>
+  <data name="notify.mail-server-not-set.fix" xml:space="preserve">
+    <value>Set it up under Notifications, Mail server, or give this channel its own settings.</value>
   </data>
   <data name="notify.recipient-rejected" xml:space="preserve">
     <value>The mail server refused a recipient address.</value>
@@ -808,7 +820,7 @@
     <value>The database server cannot reach the network path of the staging directory.</value>
   </data>
   <data name="core.server-write-network-path-unreachable.fix" xml:space="preserve">
-    <value>Check the share and the network between the database server and the share.</value>
+    <value>Check the share, and that the database server reaches it over SMB, TCP port 445, through every firewall between them.</value>
   </data>
   <data name="core.server-write-ok" xml:space="preserve">
     <value>The database server can write to the staging directory.</value>
@@ -981,6 +993,15 @@
   <data name="sqlserver.ag-some-elsewhere.fix" xml:space="preserve">
     <value>Add the preferred server as a source in Laganor too, so these databases are backed up there.</value>
   </data>
+  <data name="sqlserver.backup-permission-denied" xml:space="preserve">
+    <value>The backup login may not back up some selected databases.</value>
+  </data>
+  <data name="sqlserver.backup-permission-denied.detail" xml:space="preserve">
+    <value>{loginName} may not back up {databases}.</value>
+  </data>
+  <data name="sqlserver.backup-permission-denied.fix" xml:space="preserve">
+    <value>In each of these databases add the login to the db_backupoperator role, which gives BACKUP DATABASE and BACKUP LOG.</value>
+  </data>
   <data name="sqlserver.direct-write-express" xml:space="preserve">
     <value>SQL Server Express cannot write backups to S3-compatible storage.</value>
   </data>
@@ -1028,6 +1049,24 @@
   </data>
   <data name="sqlserver.native-encryption-unavailable.fix" xml:space="preserve">
     <value>Remove the certificate from the direct write settings, or turn direct writing off so that Laganor encrypts the backups.</value>
+  </data>
+  <data name="sqlserver.permissions" xml:space="preserve">
+    <value>The login needs BACKUP DATABASE and BACKUP LOG in every database it backs up (the db_backupoperator role gives both), and CREATE ANY DATABASE to verify the backups. VIEW SERVER STATE is optional: with it the staging folder step can show which account SQL Server writes as.</value>
+  </data>
+  <data name="sqlserver.verify-permission-granted" xml:space="preserve">
+    <value>The login may verify backups.</value>
+  </data>
+  <data name="sqlserver.verify-permission-granted.detail" xml:space="preserve">
+    <value>{loginName} may verify backups with RESTORE VERIFYONLY.</value>
+  </data>
+  <data name="sqlserver.verify-permission-missing" xml:space="preserve">
+    <value>The login may back up but not verify the backups.</value>
+  </data>
+  <data name="sqlserver.verify-permission-missing.detail" xml:space="preserve">
+    <value>{loginName} lacks the CREATE DATABASE permission that RESTORE VERIFYONLY needs, so jobs that verify each backup fail.</value>
+  </data>
+  <data name="sqlserver.verify-permission-missing.fix" xml:space="preserve">
+    <value>Grant it with GRANT CREATE ANY DATABASE TO the login, or switch off verifying each backup in the jobs of this source.</value>
   </data>
   <data name="sso.discovery-invalid" xml:space="preserve">
     <value>The identity provider does not publish a usable OpenID Connect description (endpoints over https and signing keys).</value>
@@ -1134,6 +1173,30 @@
   <data name="sso.user-not-provisioned.fix" xml:space="preserve">
     <value>Ask a Laganor administrator to let single sign-on create users.</value>
   </data>
+  <data name="staging.check.account-unknown-here" xml:space="preserve">
+    <value>This machine cannot find {account}: the domains seem to have no trust, so the folder cannot be on this machine. Keeping it on {server} works when the domain of {server} accepts the account of this machine.</value>
+  </data>
+  <data name="staging.check.laganor-as-local-user" xml:space="preserve">
+    <value>Or run the Laganor service on this machine as a local user, and create the same user with the same password on {server}. Then the staging folder can be on {server} and the database service keeps its account.</value>
+  </data>
+  <data name="staging.check.mirror-laganor-account" xml:space="preserve">
+    <value>Create the local account {account} on {server} with the same name and password as {laganorAccount}, the account the Laganor service runs as.</value>
+  </data>
+  <data name="staging.check.run-server-script" xml:space="preserve">
+    <value>On {server}, an administrator runs the downloaded script. It creates {serverRoot}, shares it as {share} for {account}, and lets {serviceAccount} and {account} change files in it.</value>
+  </data>
+  <data name="staging.check.smb-to-agent" xml:space="preserve">
+    <value>{server} writes to this machine over SMB, TCP port 445: the firewalls between the two machines must allow it.</value>
+  </data>
+  <data name="staging.check.smb-to-server" xml:space="preserve">
+    <value>This machine reads from {server} over SMB, TCP port 445: the firewalls between the two machines must allow it.</value>
+  </data>
+  <data name="staging.fix.account-unknown-here" xml:space="preserve">
+    <value>This machine cannot find {account}, the account the database server writes as. The two domains seem to have no trust, so no permission given on this machine can reach that account.</value>
+  </data>
+  <data name="staging.fix.server-share" xml:space="preserve">
+    <value>{server} keeps the staging folder {folder} on its own disk and shares {sharePath} as {share}; Laganor reads the backups from there as {account}. An administrator on {server} has to run the script, so Laganor cannot apply it for you.</value>
+  </data>
   <data name="storage-choice.google-drive.account.my-drive" xml:space="preserve">
     <value>My Drive</value>
   </data>
@@ -1153,16 +1216,19 @@
     <value>Google account</value>
   </data>
   <data name="storage-field.google-drive.authorizedAccount.hint" xml:space="preserve">
-    <value>In the Google Cloud console: Google Auth Platform, Clients, the client, Authorized redirect URIs.</value>
+    <value>While the OAuth app is in Testing status, only its test users can sign in and Google ends the connection after 7 days. Publish the app first: Google Auth Platform, Audience, Publish app.</value>
   </data>
   <data name="storage-field.google-drive.client-secret" xml:space="preserve">
     <value>Client secret</value>
+  </data>
+  <data name="storage-field.google-drive.client-secret.hint" xml:space="preserve">
+    <value>Google shows it only once, when the client is created. If it is lost, add a new secret under Google Auth Platform, Clients, the client.</value>
   </data>
   <data name="storage-field.google-drive.clientId" xml:space="preserve">
     <value>Client ID</value>
   </data>
   <data name="storage-field.google-drive.clientId.hint" xml:space="preserve">
-    <value>The ID of the OAuth client (type Web application) in your Google Cloud project.</value>
+    <value>In the Google Cloud console: enable the Google Drive API, set up Google Auth Platform, then under Clients create a client of type Web application and add the redirect address above to its Authorized redirect URIs. The ID ends in .apps.googleusercontent.com.</value>
   </data>
   <data name="storage-field.google-drive.deleteMode" xml:space="preserve">
     <value>Deleted backups</value>

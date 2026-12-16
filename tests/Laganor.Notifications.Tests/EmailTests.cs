@@ -55,6 +55,79 @@ public sealed class EmailTests
     }
 
     [Fact]
+    public async Task AChannelOnTheSystemMailServerSendsWithItsSettingsAndPassword()
+    {
+        await using var server = new FakeSmtpServer { User = "relay", Password = "relay-secret-for-tests" };
+        var options = new FixedOptions<Laganor.Core.Configuration.LaganorOptions>(new()
+        {
+            MailServer = new() { Host = "localhost", Port = server.Port, Security = EmailProvider.SecurityStartTls, User = "relay", From = "Backups <backups@example.com>" },
+        });
+        var provider = new EmailProvider(options)
+        {
+            CreateClient = () => new SmtpClient
+            {
+                ServerCertificateValidationCallback = (_, certificate, _, _) => string.Equals(certificate?.GetCertHashString(), server.CertificateHash, StringComparison.Ordinal),
+            },
+        };
+        var channel = Samples.Channel(
+            EmailProvider.ProviderKind,
+            settings: new JsonObject
+            {
+                [EmailProvider.ServerSetting] = EmailProvider.ServerSystem,
+                [EmailProvider.ToSetting] = new JsonArray("ops@example.com"),
+            });
+        var secrets = new MemorySecrets().SetNamed(Laganor.Core.Configuration.MailServerOptions.PasswordSecretName, "relay-secret-for-tests");
+
+        Assert.Empty(provider.Validate(channel));
+        await provider.SendAsync(channel, Samples.Message(), secrets, Token);
+
+        var mail = Assert.Single(server.Mails);
+        Assert.True(mail.Encrypted);
+        Assert.Equal("relay", mail.User);
+        Assert.Equal("backups@example.com", mail.From);
+        Assert.Equal(["ops@example.com"], mail.Recipients);
+        Assert.Equal(EmailProvider.ServerSystem, EmailProvider.DefaultServer(options.CurrentValue.MailServer));
+    }
+
+    [Fact]
+    public void TheSystemMailServerMustBeSetUpBeforeAChannelUsesIt()
+    {
+        var options = new FixedOptions<Laganor.Core.Configuration.LaganorOptions>(new());
+        var provider = new EmailProvider(options);
+        var channel = Samples.Channel(
+            EmailProvider.ProviderKind,
+            settings: new JsonObject
+            {
+                [EmailProvider.ServerSetting] = EmailProvider.ServerSystem,
+                [EmailProvider.ToSetting] = new JsonArray("ops@example.com"),
+            });
+
+        var problem = Assert.Single(provider.Validate(channel));
+
+        Assert.Equal((NotificationErrors.MailServerNotSet, EmailProvider.ServerSetting), (problem.Code, problem.Field));
+        Assert.Equal(EmailProvider.ServerOwn, EmailProvider.DefaultServer(options.CurrentValue.MailServer));
+    }
+
+    [Fact]
+    public void AChannelWithoutAServerChoiceKeepsItsOwnSettings()
+    {
+        var provider = new EmailProvider(new FixedOptions<Laganor.Core.Configuration.LaganorOptions>(new()
+        {
+            MailServer = new() { Host = "relay.example.com", From = "backups@example.com" },
+        }));
+        var own = Channel(25, EmailProvider.SecurityStartTls);
+        var missingHost = Channel(25, EmailProvider.SecurityStartTls);
+        missingHost.Settings.Remove(EmailProvider.HostSetting);
+
+        Assert.Null(own.GetString(EmailProvider.ServerSetting));
+        Assert.Empty(provider.Validate(own));
+        Assert.Contains(provider.Validate(missingHost), p => p.Field == EmailProvider.HostSetting);
+        Assert.All(
+            provider.Description.Fields.Where(f => f.Name is not (EmailProvider.ServerSetting or EmailProvider.ToSetting)),
+            f => Assert.Equal("server=own|", f.VisibleWhen));
+    }
+
+    [Fact]
     public async Task TheMessageIsSentOverImplicitTls()
     {
         await using var server = new FakeSmtpServer(implicitTls: true);

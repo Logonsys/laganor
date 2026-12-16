@@ -47,6 +47,12 @@ public sealed partial class SqlServerProvisioner : IEngineProvisioner
         {
             await EnsureSysAdminAsync(connection, cancellationToken).ConfigureAwait(false);
             var created = await EnsureLoginAsync(connection, login, request, cancellationToken).ConfigureAwait(false);
+            var grant = new SqlCommand(SqlStatements.GrantCreateAnyDatabase, connection);
+            await using (grant.ConfigureAwait(false))
+            {
+                grant.Parameters.Add(LoginParameter(login));
+                await grant.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            }
 
             var granted = new List<string>();
             var failed = new List<ProvisionFailure>();

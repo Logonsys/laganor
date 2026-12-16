@@ -46,10 +46,22 @@ A setting whose name is a secret field is refused with
 
 | Kind | Settings | Secrets | Notes |
 |---|---|---|---|
-| `email` | `host`, `port` (default 587), `security` (`starttls`, `tls`, `none`), `user`, `from`, `to` (list) | `password` | sent with MailKit as a message with a plain-text and an HTML part, `Auto-Submitted: auto-generated` and `X-Laganor-Event`. The server certificate is validated. `starttls` fails when the server does not offer STARTTLS. `none` is refused together with a user name (`notify.insecure-address`), so a password never travels in clear text |
+| `email` | `server` (`own` or `system`; a channel without it uses `own`), `host`, `port` (default 587), `security` (`starttls`, `tls`, `none`), `user`, `from`, `to` (list); with `server: system` only `to` applies | `password` | with `server: system` the channel sends through the mail server of Laganor (below); sent with MailKit as a message with a plain-text and an HTML part, `Auto-Submitted: auto-generated` and `X-Laganor-Event`. The server certificate is validated. `starttls` fails when the server does not offer STARTTLS. `none` is refused together with a user name (`notify.insecure-address`), so a password never travels in clear text |
 | `webhook` | `allowHttp` (default off) | `url` (required), `bearertoken`, `signingsecret` | `POST` of the JSON payload below; `http` addresses are refused unless `allowHttp` is on |
 | `teams` | none | `url` (required) | an adaptive card posted to the address of a Teams workflow; `https` only |
 | `slack` | none | `url` (required) | a message with blocks posted to an incoming webhook; `https` only |
+
+### Mail server
+
+The mail server of Laganor is set up once and used by every e-mail channel with
+`server: system`. It is the settings section `mailServer` (`host`, `port`,
+default 587, `security`, `user`, `from`; host and sender are set together, and
+`none` is refused with a user name) and the vault secret `mail-server-password`.
+`GET /notification-options` offers `system` as the default of `server` once the
+mail server is set up, `own` before. A channel with `server: system` is refused
+with `notify.mail-server-not-set` while it is not set up. `POST
+/system/mail-server/test` sends one test message through it to the address in
+the request; the delivery appears in the log under the channel `mail-server`.
 
 Addresses are treated as secrets because webhook addresses of chat services
 carry their own token. An address with user information (`user:password@`) or

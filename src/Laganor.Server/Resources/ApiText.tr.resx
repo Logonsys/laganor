@@ -69,6 +69,9 @@
   <data name="check.sqlserver.direct-write" xml:space="preserve">
     <value>Depolamaya doğrudan yazma</value>
   </data>
+  <data name="check.sqlserver.verify-permission" xml:space="preserve">
+    <value>Yedek doğrulama</value>
+  </data>
   <data name="check.storage.existing-copies" xml:space="preserve">
     <value>Mevcut yedekler</value>
   </data>
@@ -321,6 +324,9 @@
   <data name="job.unit-unsupported" xml:space="preserve">
     <value>Bu motor bu tür yedeği bu kapsamla alamaz; öteki kapsamı seçin (her veritabanı ayrı ya da sunucunun tamamı).</value>
   </data>
+  <data name="mail-server.channel-name" xml:space="preserve">
+    <value>E-posta sunucusu</value>
+  </data>
   <data name="notify.authentication-failed" xml:space="preserve">
     <value>Alıcı oturum açmayı reddetti.</value>
   </data>
@@ -341,6 +347,12 @@
   </data>
   <data name="notify.language-unknown" xml:space="preserve">
     <value>Bu dil sunulmuyor.</value>
+  </data>
+  <data name="notify.mail-server-not-set" xml:space="preserve">
+    <value>Laganor'un e-posta sunucusu kurulmamış.</value>
+  </data>
+  <data name="notify.mail-server-not-set.fix" xml:space="preserve">
+    <value>Bildirimler altında E-posta sunucusu bölümünden kurun ya da bu kanala kendi ayarlarını verin.</value>
   </data>
   <data name="notify.recipient-rejected" xml:space="preserve">
     <value>Posta sunucusu bir alıcı adresini reddetti.</value>
@@ -808,7 +820,7 @@
     <value>Veritabanı sunucusu hazırlık dizininin ağ yoluna ulaşamıyor.</value>
   </data>
   <data name="core.server-write-network-path-unreachable.fix" xml:space="preserve">
-    <value>Paylaşımı ve veritabanı sunucusu ile paylaşım arasındaki ağı denetleyin.</value>
+    <value>Paylaşımı ve veritabanı sunucusunun ona aradaki tüm güvenlik duvarlarından geçerek SMB ile (TCP 445 numaralı port) ulaşabildiğini denetleyin.</value>
   </data>
   <data name="core.server-write-ok" xml:space="preserve">
     <value>Veritabanı sunucusu hazırlık dizinine yazabiliyor.</value>
@@ -981,6 +993,15 @@
   <data name="sqlserver.ag-some-elsewhere.fix" xml:space="preserve">
     <value>Bu veritabanlarının orada yedeklenmesi için tercih edilen sunucuyu da Laganor'a kaynak olarak ekleyin.</value>
   </data>
+  <data name="sqlserver.backup-permission-denied" xml:space="preserve">
+    <value>Yedekleme hesabı seçilen bazı veritabanlarını yedekleyemez.</value>
+  </data>
+  <data name="sqlserver.backup-permission-denied.detail" xml:space="preserve">
+    <value>{loginName}, {databases} veritabanlarını yedekleyemez.</value>
+  </data>
+  <data name="sqlserver.backup-permission-denied.fix" xml:space="preserve">
+    <value>Bu veritabanlarının her birinde hesabı db_backupoperator rolüne ekleyin; bu rol BACKUP DATABASE ve BACKUP LOG yetkisini verir.</value>
+  </data>
   <data name="sqlserver.direct-write-express" xml:space="preserve">
     <value>SQL Server Express yedekleri S3 uyumlu depolamaya yazamaz.</value>
   </data>
@@ -1028,6 +1049,24 @@
   </data>
   <data name="sqlserver.native-encryption-unavailable.fix" xml:space="preserve">
     <value>Doğrudan yazma ayarlarından sertifikayı kaldırın ya da yedekleri Laganor'un şifrelemesi için doğrudan yazmayı kapatın.</value>
+  </data>
+  <data name="sqlserver.permissions" xml:space="preserve">
+    <value>Hesabın yedeklediği her veritabanında BACKUP DATABASE ve BACKUP LOG yetkisine (db_backupoperator rolü ikisini de verir), yedekleri doğrulamak için de CREATE ANY DATABASE yetkisine ihtiyacı var. VIEW SERVER STATE isteğe bağlıdır: verilirse hazırlık klasörü adımı SQL Server'ın hangi hesapla yazdığını gösterebilir.</value>
+  </data>
+  <data name="sqlserver.verify-permission-granted" xml:space="preserve">
+    <value>Hesap yedekleri doğrulayabilir.</value>
+  </data>
+  <data name="sqlserver.verify-permission-granted.detail" xml:space="preserve">
+    <value>{loginName}, yedekleri RESTORE VERIFYONLY ile doğrulayabilir.</value>
+  </data>
+  <data name="sqlserver.verify-permission-missing" xml:space="preserve">
+    <value>Hesap yedek alabilir ama yedekleri doğrulayamaz.</value>
+  </data>
+  <data name="sqlserver.verify-permission-missing.detail" xml:space="preserve">
+    <value>{loginName} hesabında RESTORE VERIFYONLY için gereken CREATE DATABASE yetkisi yok; her yedeği doğrulayan işler başarısız olur.</value>
+  </data>
+  <data name="sqlserver.verify-permission-missing.fix" xml:space="preserve">
+    <value>Yetkiyi GRANT CREATE ANY DATABASE ile hesaba verin ya da bu kaynağın işlerinde her yedeği doğrulamayı kapatın.</value>
   </data>
   <data name="sso.discovery-invalid" xml:space="preserve">
     <value>Kimlik sağlayıcı kullanılabilir bir OpenID Connect tanımı yayımlamıyor (https uç noktaları ve imza anahtarları).</value>
@@ -1134,6 +1173,30 @@
   <data name="sso.user-not-provisioned.fix" xml:space="preserve">
     <value>Bir Laganor yöneticisinden tek oturum açmanın kullanıcı oluşturmasına izin vermesini isteyin.</value>
   </data>
+  <data name="staging.check.account-unknown-here" xml:space="preserve">
+    <value>Bu makine {account} hesabını bulamıyor: domainler arasında trust yok gibi görünüyor, bu yüzden klasör bu makinede duramaz. {server} domaini bu makinenin hesabını kabul ediyorsa klasörü {server} üzerinde tutmak çalışır.</value>
+  </data>
+  <data name="staging.check.laganor-as-local-user" xml:space="preserve">
+    <value>Ya da Laganor hizmetini bu makinede yerel bir kullanıcıyla çalıştırın ve {server} üzerinde aynı ad ve parolayla aynı kullanıcıyı oluşturun. O zaman hazırlık klasörü {server} üzerinde durabilir ve veritabanı hizmeti kendi hesabını korur.</value>
+  </data>
+  <data name="staging.check.mirror-laganor-account" xml:space="preserve">
+    <value>{server} üzerinde, Laganor hizmetinin çalıştığı {laganorAccount} hesabıyla aynı ad ve parolaya sahip {account} yerel hesabını oluşturun.</value>
+  </data>
+  <data name="staging.check.run-server-script" xml:space="preserve">
+    <value>{server} üzerinde bir yönetici indirilen betiği çalıştırır. Betik {serverRoot} klasörünü oluşturur, {account} için {share} adıyla paylaşır ve {serviceAccount} ile {account} hesaplarına içindeki dosyaları değiştirme izni verir.</value>
+  </data>
+  <data name="staging.check.smb-to-agent" xml:space="preserve">
+    <value>{server} bu makineye SMB ile (TCP 445 numaralı port) yazar: iki makine arasındaki güvenlik duvarları buna izin vermeli.</value>
+  </data>
+  <data name="staging.check.smb-to-server" xml:space="preserve">
+    <value>Bu makine {server} üzerindeki klasörü SMB ile (TCP 445 numaralı port) okur: iki makine arasındaki güvenlik duvarları buna izin vermeli.</value>
+  </data>
+  <data name="staging.fix.account-unknown-here" xml:space="preserve">
+    <value>Bu makine, veritabanı sunucusunun yazarken kullandığı {account} hesabını bulamıyor. İki domain arasında trust yok gibi görünüyor; bu yüzden bu makinede verilen hiçbir izin o hesaba ulaşamaz.</value>
+  </data>
+  <data name="staging.fix.server-share" xml:space="preserve">
+    <value>{server}, hazırlık klasörünü ({folder}) kendi diskinde tutar ve {sharePath} klasörünü {share} adıyla paylaşır; Laganor yedekleri oradan {account} olarak okur. Betiği {server} üzerinde bir yöneticinin çalıştırması gerekir, bu yüzden Laganor bunu sizin yerinize uygulayamaz.</value>
+  </data>
   <data name="storage-choice.google-drive.account.my-drive" xml:space="preserve">
     <value>Benim Drive'ım</value>
   </data>
@@ -1153,16 +1216,19 @@
     <value>Google hesabı</value>
   </data>
   <data name="storage-field.google-drive.authorizedAccount.hint" xml:space="preserve">
-    <value>Google Cloud konsolunda: Google Auth Platform, Clients, istemci, Authorized redirect URIs.</value>
+    <value>OAuth uygulaması Testing durumundayken yalnızca test kullanıcıları oturum açabilir ve Google bağlantıyı 7 gün sonra sonlandırır. Önce uygulamayı yayımlayın: Google Auth Platform, Audience, Publish app.</value>
   </data>
   <data name="storage-field.google-drive.client-secret" xml:space="preserve">
     <value>İstemci sırrı</value>
+  </data>
+  <data name="storage-field.google-drive.client-secret.hint" xml:space="preserve">
+    <value>Google bunu yalnızca bir kez, istemci oluşturulurken gösterir. Kaybolursa Google Auth Platform, Clients, istemci altında yeni bir sır ekleyin.</value>
   </data>
   <data name="storage-field.google-drive.clientId" xml:space="preserve">
     <value>İstemci kimliği</value>
   </data>
   <data name="storage-field.google-drive.clientId.hint" xml:space="preserve">
-    <value>Google Cloud projenizdeki OAuth istemcisinin (türü Web application) kimliği.</value>
+    <value>Google Cloud konsolunda: Google Drive API'yi etkinleştirin, Google Auth Platform'u kurun, ardından Clients altında türü Web application olan bir istemci oluşturup yukarıdaki yönlendirme adresini Authorized redirect URIs listesine ekleyin. Kimlik .apps.googleusercontent.com ile biter.</value>
   </data>
   <data name="storage-field.google-drive.deleteMode" xml:space="preserve">
     <value>Silinen yedekler</value>

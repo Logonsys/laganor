@@ -28,7 +28,7 @@ const engine = (id: string, displayName: string, overrides: Partial<Engine> = {}
 });
 
 const engines = [
-  engine('sqlserver', 'SQL Server', { defaultPort: 1433, requiresSharedStaging: true, signInModes: ['service-account', 'password'], passwordSignInLabel: 'SQL login' }),
+  engine('sqlserver', 'SQL Server', { defaultPort: 1433, requiresSharedStaging: true, signInModes: ['service-account', 'password'], passwordSignInLabel: 'SQL login', permissionsHint: 'The login needs BACKUP DATABASE.' }),
   engine('postgresql', 'PostgreSQL', { defaultPort: 5432 })
 ];
 
@@ -106,8 +106,11 @@ describe('add-source boxes', () => {
     expect(screen.getByRole('radio', { name: 'Windows account of the service' })).toHaveProperty('checked', true);
     expect(screen.getByText('CORP\\svc-laganor')).toBeTruthy();
     expect(screen.getByRole('textbox', { name: 'Port' })).toHaveProperty('value', '1433');
+    expect(screen.getByRole('radiogroup', { name: 'Sign-in' }).getAttribute('aria-describedby')).toBe('s-permissions');
+    expect(screen.getByText('The login needs BACKUP DATABASE.')).toBeTruthy();
     await fireEvent.click(screen.getByRole('radio', { name: 'SQL login' }));
     expect(screen.getByLabelText('User name')).toBeTruthy();
+    expect(screen.getByText('The login needs BACKUP DATABASE.')).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'Encrypt the connection' })).toHaveProperty('checked', true);
   });
 

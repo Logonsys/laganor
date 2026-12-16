@@ -169,6 +169,118 @@ public sealed class StagingScenarioTests
     }
 
     [Fact]
+    public void ADomainMemberOffersTheFolderOnTheDatabaseServerAsTheAlternative()
+    {
+        var agent = Agent(MachineKind.DomainMember) with { NetworkAccount = @"CORP\BACKUP-01$" };
+        var assessment = StagingAnalyzer.Analyze(agent, Server(), true);
+
+        var recommended = StagingFixPlanner.Plan(assessment, Folder, null, "erp-production");
+        var alternative = StagingFixPlanner.Plan(assessment, Folder, null, "erp-production", StagingLayout.ServerShare);
+
+        Assert.Equal([StagingLayout.AgentShare, StagingLayout.ServerShare], recommended.Layouts);
+        Assert.Equal(StagingLayout.AgentShare, recommended.Layout);
+        Assert.Contains(recommended.Checklist, c => c.Code == StagingChecklistCodes.SmbToAgent && c.Arguments["server"] == "erp-sql-01");
+        Assert.Equal(StagingLayout.ServerShare, alternative.Layout);
+        Assert.Equal(StagingFixFindings.ServerShare, alternative.Finding);
+        Assert.False(alternative.CanApply);
+        Assert.Empty(alternative.Steps);
+        Assert.Equal(@"\\erp-sql-01\laganor-staging\erp-production", alternative.Paths!.AgentDirectory);
+        Assert.Equal(@"C:\LaganorStaging\erp-production", alternative.Paths.ServerDirectory);
+        Assert.Equal(
+            [
+                @"New-Item -ItemType Directory -Force -Path 'C:\LaganorStaging\erp-production' | Out-Null",
+                @"New-SmbShare -Name 'laganor-staging' -Path 'C:\LaganorStaging' -ChangeAccess 'CORP\BACKUP-01$' | Out-Null",
+                @"Grant-SmbShareAccess -Name 'laganor-staging' -AccountName 'CORP\BACKUP-01$' -AccessRight Change -Force | Out-Null",
+                @"& icacls.exe 'C:\LaganorStaging\erp-production' /grant 'NT Service\MSSQLSERVER:(OI)(CI)M'",
+                @"& icacls.exe 'C:\LaganorStaging\erp-production' /grant 'CORP\BACKUP-01$:(OI)(CI)M'",
+            ],
+            StagingCommands.Describe(alternative.OtherMachineSteps));
+        Assert.Equal(
+            [StagingChecklistCodes.RunServerScript, StagingChecklistCodes.SmbToServer, StagingChecklistCodes.UsePaths],
+            alternative.Checklist.Select(c => c.Code));
+    }
+
+    [Fact]
+    public void AnAccountThisMachineCannotFindMovesTheFolderToTheDatabaseServer()
+    {
+        var agent = Agent(MachineKind.DomainMember) with { NetworkAccount = @"CORP\BACKUP-01$" };
+        var assessment = StagingAnalyzer.Analyze(agent, Server(account: @"SALES\svc-sql", domain: "SALES"), true) with { SeenAsKnownHere = false };
+
+        var plan = StagingFixPlanner.Plan(assessment, Folder, null, "erp-production", StagingLayout.AgentShare);
+        var suggestion = StagingFixPlanner.SuggestPaths(assessment, Folder);
+
+        Assert.Equal([StagingLayout.ServerShare], plan.Layouts);
+        Assert.Equal(StagingLayout.ServerShare, plan.Layout);
+        Assert.Equal(StagingChecklistCodes.AccountUnknownHere, plan.Checklist[0].Code);
+        Assert.Equal(@"SALES\svc-sql", plan.Checklist[0].Arguments["account"]);
+        Assert.Equal(@"\\erp-sql-01\laganor-staging\erp-production", suggestion.AgentDirectory);
+        Assert.Equal(@"C:\LaganorStaging\erp-production", suggestion.ServerDirectory);
+    }
+
+    [Fact]
+    public void AnAccountThisMachineCannotFindWithoutAnIdentityOfItsOwnLeavesTheSteps()
+    {
+        var assessment = StagingAnalyzer.Analyze(Agent(MachineKind.DomainMember), Server(account: @"SALES\svc-sql", domain: "SALES"), true) with { SeenAsKnownHere = false };
+
+        var plan = StagingFixPlanner.Plan(assessment, Folder, null, "erp-production");
+
+        Assert.Empty(plan.Layouts);
+        Assert.Equal(StagingFixFindings.AccountUnknownHere, plan.Finding);
+        Assert.Equal(@"SALES\svc-sql", plan.Account);
+        Assert.False(plan.CanApply);
+    }
+
+    [Fact]
+    public void AWorkgroupWithAVirtualServiceAccountReadsFromTheDatabaseServerWithAMirroredLaganorAccount()
+    {
+        var agent = Agent(MachineKind.StandAlone) with { Account = @"BACKUP-01\laganor", NetworkAccount = @"BACKUP-01\laganor" };
+        var assessment = StagingAnalyzer.Analyze(agent, Server(domain: "WORKGROUP"), true);
+
+        var plan = StagingFixPlanner.Plan(assessment, Folder, null, "erp-production");
+
+        Assert.Equal([StagingLayout.ServerShare], plan.Layouts);
+        Assert.Equal(@"ERP-SQL-01\laganor", plan.Account);
+        Assert.Contains(plan.Checklist, c => c.Code == StagingChecklistCodes.MirrorLaganorAccount && c.Arguments["laganorAccount"] == @"BACKUP-01\laganor");
+    }
+
+    [Fact]
+    public void AWorkgroupWithVirtualAccountsOnBothSidesSuggestsALocalUserForLaganor()
+    {
+        var assessment = StagingAnalyzer.Analyze(Agent(MachineKind.StandAlone), Server(domain: "WORKGROUP"), true);
+
+        var plan = StagingFixPlanner.Plan(assessment, Folder, null, "erp-production");
+
+        Assert.Empty(plan.Layouts);
+        Assert.Equal(StagingFixFindings.NoNetworkIdentity, plan.Finding);
+        Assert.Equal(
+            [StagingChecklistCodes.ChangeServiceAccount, StagingChecklistCodes.LaganorAsLocalUser, StagingChecklistCodes.InstallOnServer],
+            plan.Checklist.Select(c => c.Code));
+    }
+
+    [Fact]
+    public void TheLocalFolderIsSharedEvenWhenThePathsPointAtTheDatabaseServer()
+    {
+        var agent = Agent(MachineKind.DomainMember) with { NetworkAccount = @"CORP\BACKUP-01$" };
+        var assessment = StagingAnalyzer.Analyze(agent, Server(), true);
+
+        var plan = StagingFixPlanner.Plan(assessment, @"\\erp-sql-01\laganor-staging\erp-production", @"C:\LaganorStaging\erp-production", "erp-production", StagingLayout.AgentShare, Folder);
+
+        Assert.Equal(Folder, plan.Folder);
+        Assert.Equal(@"\\backup-01\laganor-staging\erp-production", plan.Paths!.ServerDirectory);
+    }
+
+    [Fact]
+    public void OnTheSameMachineTheSuggestedServerPathIsTheFolderItself()
+    {
+        var assessment = StagingAnalyzer.Analyze(Agent(MachineKind.StandAlone), Server(local: true), true);
+
+        var suggestion = StagingFixPlanner.SuggestPaths(assessment, Folder);
+
+        Assert.Equal(Folder, suggestion.AgentDirectory);
+        Assert.Equal(Folder, suggestion.ServerDirectory);
+    }
+
+    [Fact]
     public void LinuxAgentsWithAWindowsServerGetAChecklistAPathMappingAndTwoScripts()
     {
         var agent = Agent(MachineKind.Linux, os: HostOperatingSystem.Linux);

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Text;
+using Laganor.Core.Configuration;
 using Laganor.Core.Notifications;
 using MailKit;
 using MailKit.Net.Smtp;
@@ -13,6 +14,9 @@ namespace Laganor.Notifications;
 public sealed class EmailProvider : INotificationProvider
 {
     public const string ProviderKind = "email";
+    public const string ServerSetting = "server";
+    public const string ServerOwn = "own";
+    public const string ServerSystem = "system";
     public const string HostSetting = "host";
     public const string PortSetting = "port";
     public const string SecuritySetting = "security";
@@ -27,6 +31,19 @@ public sealed class EmailProvider : INotificationProvider
     public const int MaxHostLength = 255;
     public const int MaxAddressLength = 320;
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
+    private const string OwnServerOnly = ServerSetting + "=" + ServerOwn + "|";
+
+    private readonly Microsoft.Extensions.Options.IOptionsMonitor<LaganorOptions>? _options;
+
+    public EmailProvider()
+        : this(null)
+    {
+    }
+
+    public EmailProvider(Microsoft.Extensions.Options.IOptionsMonitor<LaganorOptions>? options)
+    {
+        _options = options;
+    }
 
     public string Kind => ProviderKind;
 
@@ -35,20 +52,41 @@ public sealed class EmailProvider : INotificationProvider
         DisplayOrder = 10,
         Fields =
         [
-            new NotificationField(HostSetting, NotificationFieldKind.Text) { Required = true },
-            new NotificationField(PortSetting, NotificationFieldKind.Number) { Required = true, Default = "587" },
+            new NotificationField(ServerSetting, NotificationFieldKind.Choice)
+            {
+                Required = true,
+                Default = ServerOwn,
+                Choices = [ServerOwn, ServerSystem],
+            },
+            new NotificationField(HostSetting, NotificationFieldKind.Text) { Required = true, VisibleWhen = OwnServerOnly },
+            new NotificationField(PortSetting, NotificationFieldKind.Number) { Required = true, Default = "587", VisibleWhen = OwnServerOnly },
             new NotificationField(SecuritySetting, NotificationFieldKind.Choice)
             {
                 Required = true,
                 Default = SecurityStartTls,
                 Choices = [SecurityStartTls, SecurityTls, SecurityNone],
+                VisibleWhen = OwnServerOnly,
             },
-            new NotificationField(UserSetting, NotificationFieldKind.Text),
-            new NotificationField(PasswordSecret, NotificationFieldKind.Secret),
-            new NotificationField(FromSetting, NotificationFieldKind.Text) { Required = true },
+            new NotificationField(UserSetting, NotificationFieldKind.Text) { VisibleWhen = OwnServerOnly },
+            new NotificationField(PasswordSecret, NotificationFieldKind.Secret) { VisibleWhen = OwnServerOnly },
+            new NotificationField(FromSetting, NotificationFieldKind.Text) { Required = true, VisibleWhen = OwnServerOnly },
             new NotificationField(ToSetting, NotificationFieldKind.List) { Required = true },
         ],
     };
+
+    private MailServerOptions? SystemServer => _options?.CurrentValue.MailServer;
+
+    public static string DefaultServer(MailServerOptions system)
+    {
+        ArgumentNullException.ThrowIfNull(system);
+        return system.IsConfigured ? ServerSystem : ServerOwn;
+    }
+
+    public static bool UsesSystemServer(NotificationChannel channel)
+    {
+        ArgumentNullException.ThrowIfNull(channel);
+        return channel.GetString(ServerSetting) == ServerSystem;
+    }
 
     internal Func<SmtpClient> CreateClient { get; set; } = () => new SmtpClient();
 
@@ -56,6 +94,22 @@ public sealed class EmailProvider : INotificationProvider
     {
         ArgumentNullException.ThrowIfNull(channel);
         var problems = new List<NotificationDiagnostic>();
+        var server = channel.GetString(ServerSetting);
+        if (server is not (null or "" or ServerOwn or ServerSystem))
+        {
+            problems.Add(new NotificationDiagnostic(NotificationErrors.SettingInvalid, ServerSetting));
+        }
+        else if (server == ServerSystem)
+        {
+            if (SystemServer is not { IsConfigured: true })
+            {
+                problems.Add(new NotificationDiagnostic(NotificationErrors.MailServerNotSet, ServerSetting));
+            }
+
+            ValidateRecipients(channel, problems);
+            return problems;
+        }
+
         var host = channel.GetString(HostSetting);
         if (string.IsNullOrWhiteSpace(host))
         {
@@ -98,6 +152,12 @@ public sealed class EmailProvider : INotificationProvider
             problems.Add(new NotificationDiagnostic(NotificationErrors.SettingInvalid, FromSetting));
         }
 
+        ValidateRecipients(channel, problems);
+        return problems;
+    }
+
+    private static void ValidateRecipients(NotificationChannel channel, List<NotificationDiagnostic> problems)
+    {
         var to = channel.GetList(ToSetting);
         if (to.Count == 0)
         {
@@ -107,8 +167,6 @@ public sealed class EmailProvider : INotificationProvider
         {
             problems.Add(new NotificationDiagnostic(NotificationErrors.SettingInvalid, ToSetting));
         }
-
-        return problems;
     }
 
     public async Task SendAsync(
@@ -125,9 +183,10 @@ public sealed class EmailProvider : INotificationProvider
             throw new NotificationException(problem.Code, transient: false, $"The setting '{problem.Field}' of the e-mail channel is not usable.");
         }
 
-        using var mail = Compose(channel, message);
-        var user = channel.GetString(UserSetting);
-        var password = string.IsNullOrWhiteSpace(user) ? null : secrets.GetString(NotificationSecretNames.For(channel.Id, PasswordSecret));
+        var server = ServerOf(channel);
+        using var mail = Compose(server.From, channel.GetList(ToSetting), message);
+        var user = server.User;
+        var password = string.IsNullOrWhiteSpace(user) ? null : secrets.GetString(server.PasswordSecretName);
         if (!string.IsNullOrWhiteSpace(user) && password is null)
         {
             throw new NotificationException(NotificationErrors.SecretMissing, transient: false, "The password of the mail account is not stored.");
@@ -139,7 +198,7 @@ public sealed class EmailProvider : INotificationProvider
         client.Timeout = (int)Timeout.TotalMilliseconds;
         try
         {
-            await client.ConnectAsync(channel.GetString(HostSetting)!, (int)channel.GetInt64(PortSetting)!.Value, SocketOptionsOf(channel), timeout.Token)
+            await client.ConnectAsync(server.Host, server.Port, SocketOptionsOf(server.Security), timeout.Token)
                 .ConfigureAwait(false);
             if (password is not null)
             {
@@ -178,11 +237,11 @@ public sealed class EmailProvider : INotificationProvider
         }
     }
 
-    internal static MimeMessage Compose(NotificationChannel channel, NotificationMessage message)
+    internal static MimeMessage Compose(string from, IReadOnlyList<string> to, NotificationMessage message)
     {
         var mail = new MimeMessage();
-        mail.From.Add(MailboxAddress.Parse(channel.GetString(FromSetting)!));
-        foreach (var address in channel.GetList(ToSetting))
+        mail.From.Add(MailboxAddress.Parse(from));
+        foreach (var address in to)
         {
             mail.To.Add(MailboxAddress.Parse(address));
         }
@@ -255,7 +314,29 @@ public sealed class EmailProvider : INotificationProvider
         return html.ToString();
     }
 
-    private static SecureSocketOptions SocketOptionsOf(NotificationChannel channel) => channel.GetString(SecuritySetting) switch
+    private MailServerSettings ServerOf(NotificationChannel channel)
+    {
+        if (UsesSystemServer(channel) && SystemServer is { IsConfigured: true } system)
+        {
+            return new MailServerSettings(
+                system.Host!.Trim(),
+                system.Port,
+                system.Security,
+                string.IsNullOrWhiteSpace(system.User) ? null : system.User.Trim(),
+                system.From!.Trim(),
+                MailServerOptions.PasswordSecretName);
+        }
+
+        return new MailServerSettings(
+            channel.GetString(HostSetting)!,
+            (int)channel.GetInt64(PortSetting)!.Value,
+            channel.GetString(SecuritySetting)!,
+            channel.GetString(UserSetting),
+            channel.GetString(FromSetting)!,
+            NotificationSecretNames.For(channel.Id, PasswordSecret));
+    }
+
+    private static SecureSocketOptions SocketOptionsOf(string? security) => security switch
     {
         SecurityTls => SecureSocketOptions.SslOnConnect,
         SecurityNone => SecureSocketOptions.None,
@@ -270,3 +351,5 @@ public sealed class EmailProvider : INotificationProvider
 
     private static string Short(string text) => text.Length > 300 ? text[..300] : text;
 }
+
+internal sealed record MailServerSettings(string Host, int Port, string Security, string? User, string From, string PasswordSecretName);

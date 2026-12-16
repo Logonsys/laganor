@@ -49,6 +49,7 @@ export class SourceDraftState {
   databases = $state<DraftDatabases | null>(null);
   staging = $state<StagingFacts | null>(null);
   fix = $state<StagingFix | null>(null);
+  fixLayout = $state<string | null>(null);
   applied = $state<StagingFixResult | null>(null);
   busy = $state<DraftAction | null>(null);
   issues = $state<FieldIssue[]>([]);
@@ -108,6 +109,7 @@ export class SourceDraftState {
     this.databases = null;
     this.staging = null;
     this.fix = null;
+    this.fixLayout = null;
     this.applied = null;
   }
 
@@ -178,8 +180,9 @@ export class SourceDraftState {
     }
     const facts = (await api.get<StagingFacts>(`${this.path()}/staging`)).data;
     this.staging = facts;
-    if (facts.required && this.form.stagingServer.trim() === '' && facts.suggestedServerDirectory != null) {
-      this.form = { ...this.form, stagingServer: facts.suggestedServerDirectory };
+    if (facts.required && !this.form.stagingEdited && facts.suggestedAgentDirectory != null) {
+      const agent = facts.suggestedAgentDirectory === facts.defaultStagingDirectory ? '' : facts.suggestedAgentDirectory;
+      this.form = { ...this.form, stagingAgent: agent, stagingServer: facts.suggestedServerDirectory ?? '' };
     }
   }
 
@@ -194,7 +197,7 @@ export class SourceDraftState {
       await waitForOperation(operation.id);
       this.draft = (await api.get<SourceDraft>(this.path())).data;
       if (this.fixable !== null) {
-        await this.loadFix();
+        await this.loadFix(this.fixLayout);
       }
     });
   }
@@ -205,7 +208,7 @@ export class SourceDraftState {
     }
     try {
       this.draft = (await api.get<SourceDraft>(this.path())).data;
-      await Promise.all([this.databases === null ? Promise.resolve() : this.loadDatabases(), this.fix === null ? Promise.resolve() : this.loadFix()]);
+      await Promise.all([this.databases === null ? Promise.resolve() : this.loadDatabases(), this.fix === null ? Promise.resolve() : this.loadFix(this.fixLayout)]);
     } catch {
       return;
     }
@@ -217,17 +220,34 @@ export class SourceDraftState {
     });
   }
 
-  async loadFix(): Promise<void> {
-    this.fix = (await api.get<StagingFix>(`${this.path()}/staging-fix`)).data;
+  async loadFix(layout: string | null = null): Promise<void> {
+    this.fix = (await api.get<StagingFix>(`${this.path()}/staging-fix`, { query: { layout } })).data;
+    this.fixLayout = this.fix.layout ?? null;
+  }
+
+  async chooseLayout(layout: string): Promise<void> {
+    await this.run('fix', async () => {
+      this.applied = null;
+      await this.loadFix(layout);
+    });
+  }
+
+  usePaths(): void {
+    const paths = this.fix?.paths;
+    if (paths == null) {
+      return;
+    }
+    const agent = paths.agentDirectory === this.staging?.defaultStagingDirectory ? '' : paths.agentDirectory;
+    this.form = { ...this.form, stagingAgent: agent, stagingServer: paths.serverDirectory ?? '', stagingEdited: true };
   }
 
   async applyFix(): Promise<void> {
     let ok = false;
     await this.run('apply', async () => {
-      const result = (await api.post<StagingFixResult>(`${this.path()}/staging-fix/apply`)).data;
+      const result = (await api.post<StagingFixResult>(`${this.path()}/staging-fix/apply`, undefined, { query: { layout: this.fixLayout } })).data;
       this.applied = result;
       this.draft = result.draft;
-      this.form = { ...this.form, stagingAgent: result.draft.stagingDirectory, stagingServer: result.draft.serverStagingDirectory ?? '' };
+      this.form = { ...this.form, stagingAgent: result.draft.stagingDirectory, stagingServer: result.draft.serverStagingDirectory ?? '', stagingEdited: true };
       this.#synced = snapshot({ ...this.request(), password: null });
       ok = true;
     });
@@ -239,7 +259,7 @@ export class SourceDraftState {
   async script(part: 'agent' | 'server'): Promise<{ name: string; text: string } | null> {
     let file: { name: string; text: string } | null = null;
     await this.run('script', async () => {
-      const response = await api.get<string>(`${this.path()}/staging-fix/script`, { text: true, query: { part } });
+      const response = await api.get<string>(`${this.path()}/staging-fix/script`, { text: true, query: { part, layout: this.fixLayout } });
       const extension = this.fix?.[part === 'server' ? 'serverShell' : 'shell'] === 'posix' ? 'sh' : 'ps1';
       file = { name: `laganor-staging-${this.draft?.effectiveId ?? 'source'}${part === 'server' ? '-server' : ''}.${extension}`, text: response.data };
     });

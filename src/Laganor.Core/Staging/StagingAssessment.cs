@@ -80,6 +80,8 @@ public sealed record StagingAssessment
 
     public NetworkIdentityKind SeenAsKind { get; init; }
 
+    public bool? SeenAsKnownHere { get; init; }
+
     public string ShareName { get; init; } = StagingNames.DefaultShareName;
 }
 
@@ -137,16 +139,6 @@ public static class WindowsAccounts
     public static string MachineAccount(string domain, string machineName)
         => domain.ToUpperInvariant() + "\\" + machineName.ToUpperInvariant() + "$";
 
-    public static bool SameDomain(string? left, string? right)
-        => !string.IsNullOrWhiteSpace(left) && !string.IsNullOrWhiteSpace(right)
-           && (string.Equals(left, right, StringComparison.OrdinalIgnoreCase)
-               || string.Equals(FirstLabel(left), FirstLabel(right), StringComparison.OrdinalIgnoreCase));
-
-    private static string FirstLabel(string domain)
-    {
-        var dot = domain.IndexOf('.', StringComparison.Ordinal);
-        return dot < 0 ? domain : domain[..dot];
-    }
 }
 
 public static class StagingAnalyzer

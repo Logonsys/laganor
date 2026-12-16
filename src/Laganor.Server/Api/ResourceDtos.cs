@@ -62,6 +62,8 @@ public sealed record EngineDto(
     string? PasswordSignInLabel)
 {
     public bool SupportsDirectWrite { get; init; }
+
+    public string? PermissionsHint { get; init; }
 }
 
 public sealed record StorageCapabilitiesDto(

@@ -31,6 +31,18 @@ export function eventGroup(event: string): 'backup' | 'restore' {
   return event.startsWith('restore.') ? 'restore' : 'backup';
 }
 
+export function fieldVisible(field: Pick<NotificationField, 'visibleWhen'>, values: Readonly<Record<string, string>>): boolean {
+  const rule = field.visibleWhen ?? null;
+  const cut = rule === null ? -1 : rule.indexOf('=');
+  if (rule === null || cut <= 0) {
+    return true;
+  }
+  return rule
+    .slice(cut + 1)
+    .split('|')
+    .includes(values[rule.slice(0, cut)] ?? '');
+}
+
 export function newChannelForm(kind: NotificationKind, options: NotificationOptions, language: string): ChannelForm {
   const values: Record<string, string> = {};
   const flags: Record<string, boolean> = {};
@@ -69,6 +81,8 @@ export function channelFormOf(channel: NotificationChannel, kind: NotificationKi
   for (const field of kind.fields) {
     if (field.kind === 'switch') {
       flags[field.name] = settings[field.name] === true;
+    } else if (field.kind === 'choice') {
+      values[field.name] = settingText(settings[field.name]) || (field.choices[0] ?? '');
     } else {
       values[field.name] = field.secret ? '' : settingText(settings[field.name]);
     }
@@ -99,6 +113,9 @@ export function channelRequestOf(form: ChannelForm, kind: NotificationKind, even
   const secrets: Record<string, string> = {};
   const references: Record<string, ExternalSecretReferenceRequest> = {};
   for (const field of kind.fields) {
+    if (!fieldVisible(field, form.values)) {
+      continue;
+    }
     const text = (form.values[field.name] ?? '').trim();
     if (field.secret) {
       const reference = referenceRequest(form.choices[field.name] ?? choiceOf(null));
@@ -144,6 +161,9 @@ export function channelFormIssues(form: ChannelForm, kind: NotificationKind, sto
     issues.push({ field: 'name', text: kit.t('notify.form.nameRequired') });
   }
   for (const field of kind.fields) {
+    if (!fieldVisible(field, form.values)) {
+      continue;
+    }
     const choice = form.choices[field.name] ?? choiceOf(null);
     if (field.secret && choice.mode === 'external') {
       if (choice.sourceId === '') {

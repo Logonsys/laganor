@@ -15,6 +15,7 @@
     deliveryReason,
     eventsSummary,
     fieldKey,
+    fieldVisible,
     newChannelForm,
     scopeSummary,
     type ChannelForm,
@@ -346,7 +347,7 @@
             {#if issueFor(issues, 'name') !== null}<span class="error-line">{issueFor(issues, 'name')}</span>{:else}<span class="hint">{t('notify.form.nameHint')}</span>{/if}
           </div>
 
-          {#each kind.fields as field (field.name)}
+          {#each kind.fields.filter((item) => fieldVisible(item, form!.values)) as field (field.name)}
             {@const key = fieldKey(field)}
             {@const id = inputId(key)}
             {@const issue = issueFor(issues, key)}

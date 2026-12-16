@@ -106,7 +106,9 @@ public sealed class NotificationApiTests
         var kinds = options.GetProperty("kinds").EnumerateArray().ToList();
         Assert.Equal(["email", "webhook", "teams", "slack"], kinds.Select(k => k.GetProperty("kind").GetString()));
         var email = kinds[0].GetProperty("fields").EnumerateArray().ToList();
-        Assert.Equal(["host", "port", "security", "user", "password", "from", "to"], email.Select(f => f.GetProperty("name").GetString()));
+        Assert.Equal(["server", "host", "port", "security", "user", "password", "from", "to"], email.Select(f => f.GetProperty("name").GetString()));
+        Assert.Equal(["own", "system"], email[0].GetProperty("choices").EnumerateArray().Select(c => c.GetString()));
+        Assert.Equal("server=own|", email.Single(f => f.GetProperty("name").GetString() == "host").GetProperty("visibleWhen").GetString());
         Assert.True(email.Single(f => f.GetProperty("name").GetString() == "password").GetProperty("secret").GetBoolean());
         Assert.Equal(["starttls", "tls", "none"], email.Single(f => f.GetProperty("name").GetString() == "security").GetProperty("choices").EnumerateArray().Select(c => c.GetString()));
         Assert.Equal(_everything, options.GetProperty("events").EnumerateArray().Select(e => e.GetString()));

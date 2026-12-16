@@ -7,6 +7,7 @@
   import { i18n, t } from '../../lib/i18n.svelte';
   import type { SourceDraftState } from '../../lib/sourceDraft.svelte';
   import MonoText from '../MonoText.svelte';
+  import Segmented from '../Segmented.svelte';
 
   interface Props {
     source: SourceDraftState;
@@ -18,6 +19,20 @@
 
   const fix = $derived(source.fix);
   const twoParts = $derived(fix !== null && fix.serverCommands.length > 0);
+  const layoutOptions = $derived(
+    (fix?.layouts ?? []).map((layout, index) => {
+      const label = layout === 'server-share' ? t('addSource.fix.layout.server-share', { server: fix?.serverName ?? '' }) : t('addSource.fix.layout.agent-share');
+      return { value: layout, label: index === 0 ? t('addSource.fix.layout.recommended', { layout: label }) : label };
+    })
+  );
+  const pathsInUse = $derived.by(() => {
+    const paths = fix?.paths;
+    if (paths == null) {
+      return false;
+    }
+    const agent = source.form.stagingAgent === '' ? (source.staging?.defaultStagingDirectory ?? '') : source.form.stagingAgent;
+    return agent === paths.agentDirectory && source.form.stagingServer === (paths.serverDirectory ?? '');
+  });
   const resultKey = $derived.by(() => {
     const failure = source.failure;
     if (source.busy === 'apply') {
@@ -56,6 +71,9 @@
   {#if fix === null}
     <span class="summary">{t('state.loading')}</span>
   {:else}
+    {#if layoutOptions.length > 1}
+      <Segmented name="s-fix-layout" label={t('addSource.fix.layout.label')} options={layoutOptions} value={fix.layout ?? fix.layouts?.[0] ?? ''} disabled={source.busy !== null} onchange={(value: string) => void source.chooseLayout(value)} />
+    {/if}
     <span class="summary"><MonoText template={fix.summary.template} values={fix.summary.values} /></span>
     {#if fix.applyBlocked != null}
       <span class="summary"><MonoText template={fix.applyBlocked.template} values={fix.applyBlocked.values} /></span>
@@ -76,7 +94,13 @@
         <button type="button" disabled={source.busy !== null || fix.commands.length === 0} onclick={() => void download('agent')}>{t('addSource.fix.download')}</button>
       {/if}
       <button type="button" aria-expanded={source.showCommands} aria-controls="s-fix-commands" onclick={() => (source.showCommands = !source.showCommands)}>{source.showCommands ? t('addSource.fix.hideCommands') : t('addSource.fix.showCommands')}</button>
+      {#if fix.paths != null && !fix.canApply}
+        <button type="button" disabled={source.busy !== null || pathsInUse} aria-describedby={pathsInUse ? 's-fix-paths' : undefined} onclick={() => source.usePaths()}>{t('addSource.fix.usePaths')}</button>
+      {/if}
     </div>
+    {#if fix.paths != null && !fix.canApply && pathsInUse}
+      <span id="s-fix-paths" class="hint" role="status">{t('addSource.fix.pathsInUse')}</span>
+    {/if}
     <ActionResult {outcome} tasks={false} />
     {#if source.showCommands}
       <div class="stack" id="s-fix-commands">

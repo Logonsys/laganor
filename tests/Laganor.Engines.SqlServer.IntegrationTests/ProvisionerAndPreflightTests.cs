@@ -35,6 +35,7 @@ public sealed class ProvisionerAndPreflightTests(SqlServerFixture fixture)
         var environment = await catalog.GetSqlServerEnvironmentAsync(server, cancellationToken: Token);
         Assert.Equal(SqlServerFixture.BackupLogin, environment.LoginName);
         Assert.False(environment.IsSysAdmin);
+        Assert.True(environment.MayVerifyBackups);
 
         var access = await catalog.GetBackupAccessAsync(
             server, [SqlServerFixture.SmallDatabase, SqlServerFixture.WeirdDatabase, SqlServerFixture.OtherDatabase, "missing"], Token);
@@ -46,6 +47,7 @@ public sealed class ProvisionerAndPreflightTests(SqlServerFixture fixture)
         var path = await fixture.BackupAsync(
             server, SqlServerFixture.WeirdDatabase, FileName(SqlServerFixture.WeirdDatabase), cancellationToken: Token);
         Assert.True(File.Exists(path));
+        await fixture.VerifyAsync(server, path, Token);
         File.Delete(path);
 
         await Assert.ThrowsAnyAsync<Exception>(() => fixture.BackupAsync(
@@ -132,11 +134,38 @@ public sealed class ProvisionerAndPreflightTests(SqlServerFixture fixture)
 
         var permission = Single(report, PreflightCheckKinds.BackupPermission);
         Assert.Equal(CheckStatus.Error, permission.Status);
-        Assert.Equal(PreflightFindings.BackupPermissionDenied, permission.Finding);
+        Assert.Equal(SqlServerPreflightFindings.BackupPermissionDenied, permission.Finding);
         Assert.Equal(SqlServerFixture.OtherDatabase, permission.Arguments![PreflightArguments.Databases]);
         Assert.Equal(SqlServerFixture.BackupLogin, permission.Arguments[PreflightArguments.LoginName]);
         Assert.Equal(PreflightFindings.ServerWriteOk, Single(report, PreflightCheckKinds.ServerWriteAccess).Finding);
         Assert.False(report.Ready);
+    }
+
+    [Fact]
+    public async Task PreflightWarnsWhenTheLoginMayBackUpButNotVerify()
+    {
+        await fixture.EnsureBackupLoginAsync(Token);
+        var login = SqlStatements.QuoteIdentifier(SqlServerFixture.BackupLogin);
+        await fixture.ExecuteAsync($"REVOKE CREATE ANY DATABASE FROM {login};", cancellationToken: Token);
+        try
+        {
+            var server = fixture.BackupLoginProfile(SqlServerFixture.SmallDatabase);
+
+            var report = await fixture.Preflight().RunAsync(server, cancellationToken: Token);
+
+            var verify = Single(report, SqlServerPreflightChecks.VerifyPermission);
+            Assert.Equal(CheckStatus.Warning, verify.Status);
+            Assert.Equal(SqlServerPreflightFindings.VerifyPermissionMissing, verify.Finding);
+            Assert.Equal(CheckStatus.Ok, Single(report, PreflightCheckKinds.BackupPermission).Status);
+            var path = await fixture.BackupAsync(
+                server, SqlServerFixture.SmallDatabase, FileName(SqlServerFixture.SmallDatabase), cancellationToken: Token);
+            await Assert.ThrowsAnyAsync<Exception>(() => fixture.VerifyAsync(server, path, Token));
+            File.Delete(path);
+        }
+        finally
+        {
+            await fixture.ExecuteAsync($"GRANT CREATE ANY DATABASE TO {login};", cancellationToken: Token);
+        }
     }
 
     [Fact]

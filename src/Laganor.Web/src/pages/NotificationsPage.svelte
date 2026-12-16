@@ -4,6 +4,7 @@
   import ChannelsBox from '../components/notifications/ChannelsBox.svelte';
   import DeliveriesBox from '../components/notifications/DeliveriesBox.svelte';
   import HeartbeatBox from '../components/notifications/HeartbeatBox.svelte';
+  import MailServerBox from '../components/notifications/MailServerBox.svelte';
   import { session } from '../lib/app.svelte';
   import { useShell } from '../lib/context';
   import { i18n, t } from '../lib/i18n.svelte';
@@ -77,6 +78,7 @@
 </PaneHeader>
 
 <div class="content boxes notifications">
+  <MailServerBox {page} {administrator} />
   <ChannelsBox {page} {administrator} onchanged={changed} />
   <HeartbeatBox {page} {administrator} />
   <DeliveriesBox {page} />

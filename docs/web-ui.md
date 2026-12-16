@@ -221,6 +221,11 @@ the passphrase are kept. It never contains the passphrase.
 `/overview/{tab}` and show one box of the summary in full. The figures come
 from `GET /overview` and `GET /overview/statistics`.
 
+- *First steps* comes first while something is missing: add a storage
+  target, add a source, add a backup job to a source, each with *Done* or a
+  link to the page that does it (the job link opens the jobs of the first
+  source without a job). It disappears once all three are done. The rule is a
+  pure function in `src/lib/overview.ts`.
 - *At a glance* has six figures: sources within target (enabled sources
   without a late or failed backup), run success, protected data with its
   estimated growth, stored size with the share of encrypted backups, restore
@@ -259,10 +264,10 @@ server always checks what is on the screen.
 | Box | What it does |
 |---|---|
 | 1. Engine and name | the registered engines in their display order with the names from `GET /engines` (the console has no engine list of its own); name; identifier derived from the name with the server's rules and checked against the existing sources, editable, *cannot be changed later* |
-| 2. Connection | host and port (the engine's default port), the sign-in modes the engine offers (for SQL Server the Windows account of the service with *Runs as* from `GET /system/machine`, or the SQL login; other engines user name and password), the encryption switches and, where the engine verifies certificates with a file, the certificate authority file. The password is sent once and kept in the vault for the draft; the field then says so. *Test connection* shows the elapsed time, product, version and the signed-in identity, or the failure |
+| 2. Connection | host and port (the engine's default port), the sign-in modes the engine offers (for SQL Server the Windows account of the service with *Runs as* from `GET /system/machine`, or the SQL login; other engines user name and password), the encryption switches and, where the engine verifies certificates with a file, the certificate authority file. The password is sent once and kept in the vault for the draft; the field then says so. Under the sign-in choice the engine's `permissionsHint` names the permissions the account needs (for SQL Server: `BACKUP DATABASE` and `BACKUP LOG` through `db_backupoperator`, `CREATE ANY DATABASE` to verify backups, optionally `VIEW SERVER STATE`). *Test connection* shows the elapsed time, product, version and the signed-in identity, or the failure |
 | 3. Databases | after a successful test: state, size and the engine's detail column (recovery model for SQL Server; other engines have none), the scope *All user databases, including new ones* (switches exclude) or *Only the ones I pick* (switches include), the switch for the system databases with their names, and *N found, M selected* |
-| 4. Staging folder | for engines that need a shared folder the two paths (the server path prefilled from the detected scenario) and what was detected: where the database server runs, which account it writes as and how that account appears here, and what kind of machine this is; for streaming engines an explanation that no shared folder is needed and the local folder |
-| 5. Checks | runs the checks against the unsaved definition: check, result, detail and how to fix, the time of the run and the failed and warning counts. Warnings and checks that did not run have *Acknowledge*. When the database server cannot write to the staging folder the fix panel says exactly what will change and offers *Apply for me*, *Download script for an administrator* (two scripts when two machines are involved) and *Show the commands*, all from the same server-side plan. *Run checks again*, *Save as disabled*, *Save and enable* (only when the server allows it) |
+| 4. Staging folder | for engines that need a shared folder the two paths, both filled in after the connection test from the recommended layout until one is edited (on the same machine the server path follows the folder), with a hint under the server path and a warning when it is empty but the database server is another machine; the SMB requirement (TCP port 445) when both are Windows machines; a warning when this machine cannot find the account the database server writes as and what was detected: where the database server runs, which account it writes as and how that account appears here, and what kind of machine this is; for streaming engines an explanation that no shared folder is needed and the local folder |
+| 5. Checks | runs the checks against the unsaved definition: check, result, detail and how to fix, the time of the run and the failed and warning counts. Warnings and checks that did not run have *Acknowledge*. When the database server cannot write to the staging folder the fix panel says exactly what will change and offers *Apply for me*, *Download script for an administrator* (two scripts when two machines are involved) and *Show the commands*, all from the same server-side plan. Between two Windows machines a segmented choice *On this machine* / *On server* switches between the layouts that work, the recommended one marked; a plan that only an administrator elsewhere can carry out has *Use these paths*, which puts its paths into the staging folder box. *Run checks again*, *Save as disabled*, *Save and enable* (only when the server allows it) |
 
 *Cancel* asks before discarding typed data and deletes the draft. Leaving the
 page also deletes it. After saving, the inventory is reloaded and the new
@@ -584,6 +589,16 @@ administrators see the actions.
   sources*, the sources are lists of switches. Missing values are named under
   their fields before anything is sent, server refusals appear under the same
   fields, and focus moves to the first of them.
+- **Mail server.** The first box: the mail server every e-mail channel with
+  *Laganor's mail server* uses, *Set up* or *Not set up* in the heading. An
+  administrator gets the server and port, connection security, user name,
+  password (never filled from the server), sender, *Save*, *Discard changes*,
+  *Remove the password* and a test recipient with *Send a test* (only for a
+  saved server). Other roles see the server and the sender. The form rules are
+  pure functions in `src/lib/mailServer.ts`. In the channel form, the e-mail
+  kind starts with *Send through*: *Own settings* or *Laganor's mail server*;
+  the server fields appear only for *Own settings* (fields carry
+  `visibleWhen`, the same rule as storage fields).
 - **External heartbeat.** State (in amber when it is on without an address or
   held back, in red with the reason when the last request failed), the host
   name of the receiver and the last accepted request ("None yet" before the
@@ -737,8 +752,8 @@ the last step.
 | Step | What it shows |
 |---|---|
 | Kind and name | the registered kinds as cards (display name and the one-line `summary` from `GET /storage-kinds`, in their display order; the console has no kind list of its own), name, identifier derived from the name, *cannot be changed later*; for a saved target the kind cards are disabled |
-| Connection | exactly the fields the kind describes, in its order: text and path fields, choices (segmented up to three, a list above), secrets as password fields (a key as a text area with *Choose a file*, at most 64 KiB) with *Kept in the encrypted vault...*, switches, and fields that depend on a choice only when they apply. For a kind that connects an account, the redirect address with *Copy* and where to register it comes first |
-| Connect the account | only for a kind that connects an account: *Connect the ... account* (disabled with the missing fields named until they are filled, and while the provider's page opens), then *Connected: address* in bold and *Connect another account*; after the provider's page the wizard returns to this step on failure (reason, code and fix) or to the test step on success |
+| Connection | exactly the fields the kind describes, in its order: text and path fields, choices (segmented up to three, a list above), secrets as password fields (a key as a text area with *Choose a file*, at most 64 KiB) with *Kept in the encrypted vault...*, switches, and fields that depend on a choice only when they apply. For a kind that connects an account, the redirect address with *Copy* and where to register it comes first, with the note that it is built from the address of the console and, when the console was opened with an IP address or a local name, a warning with the SSH tunnel that opens it as `https://localhost` |
+| Connect the account | only for a kind that connects an account: *Connect the ... account* (disabled with the missing fields named until they are filled, and while the provider's page opens), then *Connected: address* in bold and *Connect another account*; the kind's hint under it (for Google Drive: the 7-day limit of an app in Testing status) and the redirect address warning; after the provider's page the wizard returns to this step on failure (reason, code and fix) or to the test step on success |
 | Test | *Test connection*: writes, reads back and deletes a 1 MiB test object and shows the size, the time and the free space where the storage reports it. For SFTP without a confirmed host key it first shows the presented key with *Trust this key*; a changed key is a failure with *Show the presented key* and *Replace the confirmed key* |
 | Protection against deletion | for S3 and Azure the lock switch, the mode and the duration, the facts read from the real bucket or container and the effect on retention; other kinds say that they cannot lock and what to do instead |
 | Transfer | the upload limit switch, the limit in MB/s, the days and the times in the schedule time zone; parallel uploads and storage classes where the kind has them; the retry policy |

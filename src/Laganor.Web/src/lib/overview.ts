@@ -62,3 +62,25 @@ export function daysUntil(value: string | null | undefined, now: Date): number |
   const time = new Date(value).getTime();
   return Number.isNaN(time) ? null : Math.floor((time - now.getTime()) / 86_400_000);
 }
+
+export interface FirstStep {
+  key: 'target' | 'source' | 'job';
+  done: boolean;
+}
+
+export interface FirstSteps {
+  steps: FirstStep[];
+  sourceWithoutJob: { id: string; name: string } | null;
+}
+
+export function firstSteps(targetCount: number, sources: readonly { id: string; name: string; jobCount?: number }[]): FirstSteps {
+  const withoutJob = sources.find((source) => (source.jobCount ?? 0) === 0) ?? null;
+  return {
+    steps: [
+      { key: 'target', done: targetCount > 0 },
+      { key: 'source', done: sources.length > 0 },
+      { key: 'job', done: sources.some((source) => (source.jobCount ?? 0) > 0) }
+    ],
+    sourceWithoutJob: withoutJob === null ? null : { id: withoutJob.id, name: withoutJob.name }
+  };
+}

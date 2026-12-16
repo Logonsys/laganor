@@ -41,6 +41,7 @@ public static class AdministrationEndpoints
         MapSection(settings, SettingsSections.Security, "Security");
         MapSection(settings, SettingsSections.Clock, "Clock");
         MapSection(settings, SettingsSections.Heartbeat, "Heartbeat");
+        MapSection(settings, SettingsSections.MailServer, "MailServer");
 
         var audit = api.MapGroup("/audit");
         audit.MapGet("/", ListAuditAsync).RequireAuthorization(Policies.Operate).Returns<PageDto<AuditRecordDto>>("ListAuditRecords");
@@ -70,6 +71,7 @@ public static class AdministrationEndpoints
                 e.Description.PasswordSignInLabel is { } label ? ApiText.Find(label) ?? label : null)
         {
             SupportsDirectWrite = e.Capabilities.SupportsDirectWrite,
+            PermissionsHint = e.Description.PermissionsHint is { } hint ? ApiText.Find(hint) ?? hint : null,
         })
             .ToList());
 

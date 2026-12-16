@@ -36,6 +36,21 @@ public sealed record HeartbeatDto(string State, bool AddressSet)
 
 public sealed record HeartbeatAddressRequest(string? Address);
 
+public sealed record MailServerDto(bool Configured, bool PasswordSet);
+
+public sealed record MailServerPasswordRequest(string? Password);
+
+public sealed record MailServerTestRequest(string? To);
+
+public static class MailServerAuditActions
+{
+    public const string Target = "mail-server";
+    public const string PasswordSet = "mail-server.password-set";
+    public const string PasswordCleared = "mail-server.password-cleared";
+    public const string Tested = "mail-server.tested";
+    public const string TestChannelId = "mail-server";
+}
+
 public static class HeartbeatAuditActions
 {
     public const string Target = "heartbeat";
@@ -147,6 +162,18 @@ public static class SystemEndpoints
         api.MapPost("/system/heartbeat/test", TestHeartbeatAsync)
             .RequireAuthorization(Policies.Administer)
             .Returns<HeartbeatDto>("TestHeartbeat");
+        api.MapGet("/system/mail-server", MailServerState)
+            .RequireAuthorization(Policies.Read)
+            .Returns<MailServerDto>("GetMailServer");
+        api.MapPut("/system/mail-server/password", SetMailServerPasswordAsync)
+            .RequireAuthorization(Policies.Administer)
+            .Returns<MailServerDto>("SetMailServerPassword");
+        api.MapDelete("/system/mail-server/password", ClearMailServerPasswordAsync)
+            .RequireAuthorization(Policies.Administer)
+            .Returns<MailServerDto>("ClearMailServerPassword");
+        api.MapPost("/system/mail-server/test", TestMailServerAsync)
+            .RequireAuthorization(Policies.Administer)
+            .Returns<NotificationDeliveryDto>("TestMailServer");
         api.MapGet("/system/time-zones", TimeZones)
             .RequireAuthorization(Policies.Read)
             .Returns<TimeZonesDto>("ListTimeZones");
@@ -232,6 +259,90 @@ public static class SystemEndpoints
                 status.State == Scheduling.HeartbeatStates.Sent ? Laganor.Persistence.Audit.AuditOutcome.Success : Laganor.Persistence.Audit.AuditOutcome.Failure)
             .ConfigureAwait(false);
         return TypedResults.Ok(ToDto(status));
+    }
+
+    private static Ok<MailServerDto> MailServerState(Laganor.Core.Secrets.ISecretStore secrets, IOptionsMonitor<LaganorOptions> options)
+        => TypedResults.Ok(MailServerOf(secrets, options));
+
+    private static MailServerDto MailServerOf(Laganor.Core.Secrets.ISecretStore secrets, IOptionsMonitor<LaganorOptions> options)
+        => new(options.CurrentValue.MailServer.IsConfigured, secrets.Exists(MailServerOptions.PasswordSecretName));
+
+    private static async Task<IResult> SetMailServerPasswordAsync(
+        HttpContext context,
+        MailServerPasswordRequest? body,
+        Laganor.Core.Secrets.ISecretStore secrets,
+        IOptionsMonitor<LaganorOptions> options,
+        AuditWriter audit)
+    {
+        var password = EndpointSupport.Require(body).Password;
+        if (string.IsNullOrEmpty(password))
+        {
+            throw ApiException.Validation("password", Laganor.Persistence.ValidationCodes.Required);
+        }
+
+        if (password.Length > MailServerOptions.MaxAddressLength)
+        {
+            throw ApiException.Validation("password", Laganor.Persistence.ValidationCodes.TooLong);
+        }
+
+        secrets.SetString(MailServerOptions.PasswordSecretName, password);
+        await EndpointSupport.AuditAsync(context, audit, MailServerAuditActions.PasswordSet, MailServerAuditActions.Target, null).ConfigureAwait(false);
+        return TypedResults.Ok(MailServerOf(secrets, options));
+    }
+
+    private static async Task<IResult> ClearMailServerPasswordAsync(
+        HttpContext context,
+        Laganor.Core.Secrets.ISecretStore secrets,
+        IOptionsMonitor<LaganorOptions> options,
+        AuditWriter audit)
+    {
+        secrets.Delete(MailServerOptions.PasswordSecretName);
+        await EndpointSupport.AuditAsync(context, audit, MailServerAuditActions.PasswordCleared, MailServerAuditActions.Target, null).ConfigureAwait(false);
+        return TypedResults.Ok(MailServerOf(secrets, options));
+    }
+
+    private static async Task<IResult> TestMailServerAsync(
+        HttpContext context,
+        MailServerTestRequest? body,
+        Laganor.Core.Notifications.INotifier notifier,
+        IOptionsMonitor<LaganorOptions> options,
+        AuditWriter audit)
+    {
+        var to = EndpointSupport.Require(body).To?.Trim();
+        if (string.IsNullOrEmpty(to))
+        {
+            throw ApiException.Validation("to", Laganor.Persistence.ValidationCodes.Required);
+        }
+
+        if (!options.CurrentValue.MailServer.IsConfigured)
+        {
+            throw new ApiException(StatusCodes.Status409Conflict, Laganor.Core.Notifications.NotificationErrors.MailServerNotSet);
+        }
+
+        var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var channel = new Laganor.Core.Notifications.NotificationChannel
+        {
+            Id = MailServerAuditActions.TestChannelId,
+            Name = ApiText.Get("mail-server.channel-name"),
+            Kind = Laganor.Notifications.EmailProvider.ProviderKind,
+            Language = Laganor.Core.Notifications.NotificationChannel.Languages.Contains(language, StringComparer.Ordinal) ? language : Laganor.Core.Notifications.NotificationChannel.DefaultLanguage,
+            Settings = new System.Text.Json.Nodes.JsonObject
+            {
+                [Laganor.Notifications.EmailProvider.ServerSetting] = Laganor.Notifications.EmailProvider.ServerSystem,
+                [Laganor.Notifications.EmailProvider.ToSetting] = new System.Text.Json.Nodes.JsonArray(to),
+            },
+        };
+        var delivery = await notifier.SendTestAsync(channel, context.RequestAborted).ConfigureAwait(false);
+        await EndpointSupport.AuditAsync(
+                context,
+                audit,
+                MailServerAuditActions.Tested,
+                MailServerAuditActions.Target,
+                null,
+                new System.Text.Json.Nodes.JsonObject { ["outcome"] = delivery.Outcome, ["errorCode"] = delivery.ErrorCode },
+                delivery.ErrorCode is null ? Laganor.Persistence.Audit.AuditOutcome.Success : Laganor.Persistence.Audit.AuditOutcome.Failure)
+            .ConfigureAwait(false);
+        return TypedResults.Ok(NotificationDeliveryDto.From(delivery));
     }
 
     private static async Task<IResult> ClockAsync(HttpContext context, ClockService clock)

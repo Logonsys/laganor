@@ -33,6 +33,13 @@ internal sealed class FixedMachineFacts : IMachineFacts
     public MachineFacts Describe() => Facts;
 }
 
+internal sealed class FixedAccountLookup : IAccountLookup
+{
+    public bool? Known { get; set; } = true;
+
+    public bool? IsKnown(string account) => Known;
+}
+
 internal sealed class NamedHostIdentity(params string[] names) : IHostIdentity
 {
     public bool IsThisMachine(string hostName) => names.Contains(hostName, StringComparer.OrdinalIgnoreCase);
@@ -60,9 +67,10 @@ internal sealed class DraftWorld : IAsyncDisposable
 {
     public const string Password = "draft-password-for-tests-9";
 
-    private DraftWorld(LaganorFactory factory, FakeEngine shared, FakeEngine streaming, ApiSession admin, FixedMachineFacts machine, RecordingStagingExecutor executor)
+    private DraftWorld(LaganorFactory factory, FakeEngine shared, FakeEngine streaming, ApiSession admin, FixedMachineFacts machine, RecordingStagingExecutor executor, FixedAccountLookup accounts)
     {
         Machine = machine;
+        Accounts = accounts;
         Executor = executor;
         Factory = factory;
         Shared = shared;
@@ -81,6 +89,8 @@ internal sealed class DraftWorld : IAsyncDisposable
     public FixedMachineFacts Machine { get; }
 
     public RecordingStagingExecutor Executor { get; }
+
+    public FixedAccountLookup Accounts { get; }
 
     public static async Task<DraftWorld> CreateAsync(params string[] localNames)
     {
@@ -117,6 +127,7 @@ internal sealed class DraftWorld : IAsyncDisposable
         var factory = new LaganorFactory();
         var machine = new FixedMachineFacts();
         var executor = new RecordingStagingExecutor();
+        var accounts = new FixedAccountLookup();
         factory.WithServices(services =>
         {
             services.AddSingleton<IDatabaseEngine>(shared);
@@ -125,13 +136,15 @@ internal sealed class DraftWorld : IAsyncDisposable
             services.AddSingleton<IMachineFacts>(machine);
             services.RemoveAll<IHostIdentity>();
             services.AddSingleton<IHostIdentity>(new NamedHostIdentity(localNames));
+            services.RemoveAll<IAccountLookup>();
+            services.AddSingleton<IAccountLookup>(accounts);
             services.RemoveAll<IStagingFixExecutor>();
             services.AddSingleton<IStagingFixExecutor>(executor);
             services.RemoveAll<DraftSweeperOptions>();
             services.AddSingleton(new DraftSweeperOptions { FirstRun = TimeSpan.FromHours(1), Interval = TimeSpan.FromHours(1) });
         });
         var admin = await factory.CompleteSetupAsync();
-        return new DraftWorld(factory, shared, streaming, admin, machine, executor);
+        return new DraftWorld(factory, shared, streaming, admin, machine, executor, accounts);
     }
 
     public static object Definition(string engine = FakeEngine.ServerWritesId, string? password = Password, string name = "ERP production", object? databases = null) => new
@@ -531,6 +544,57 @@ public sealed class SourceDraftApiTests
         var detail = JsonElement.Parse(record.Detail!);
         Assert.Contains(detail.GetProperty("undo").EnumerateArray(), u => u.GetString()!.StartsWith("Remove-SmbShare", StringComparison.Ordinal));
         Assert.Equal(@"CORP\ERP-SQL-01$", detail.GetProperty("account").GetString());
+    }
+
+    [Fact]
+    public async Task TheFixOffersTheFolderOnTheDatabaseServerAsAnAlternativeThatOnlyAScriptSetsUp()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "The test describes a Windows machine whose staging folder is a real folder of this machine.");
+
+        await using var world = await DraftWorld.CreateAsync();
+        var id = (await world.CreateDraftAsync()).GetProperty("id").GetString()!;
+
+        var recommended = await world.Admin.JsonAsync($"/api/v1/source-drafts/{id}/staging-fix");
+        var alternative = await world.Admin.JsonAsync($"/api/v1/source-drafts/{id}/staging-fix?layout=server-share");
+        using var script = await world.Admin.GetAsync($"/api/v1/source-drafts/{id}/staging-fix/script?part=server&layout=server-share");
+        using var applied = await world.Admin.PostAsync($"/api/v1/source-drafts/{id}/staging-fix/apply?layout=server-share");
+        using var unknown = await world.Admin.GetAsync($"/api/v1/source-drafts/{id}/staging-fix?layout=elsewhere");
+
+        Assert.Equal("agent-share", recommended.GetProperty("layout").GetString());
+        Assert.Equal(["agent-share", "server-share"], recommended.GetProperty("layouts").EnumerateArray().Select(l => l.GetString()));
+        Assert.Equal("server-share", alternative.GetProperty("layout").GetString());
+        Assert.False(alternative.GetProperty("canApply").GetBoolean());
+        Assert.Empty(alternative.GetProperty("commands").EnumerateArray());
+        Assert.Equal("erp-sql-01", alternative.GetProperty("serverName").GetString());
+        Assert.Contains(alternative.GetProperty("serverCommands").EnumerateArray(), c => c.GetString() == @"New-SmbShare -Name 'laganor-staging' -Path 'C:\LaganorStaging' -ChangeAccess 'CORP\BACKUP-01$' | Out-Null");
+        Assert.Equal(@"\\erp-sql-01\laganor-staging\erp-production", alternative.GetProperty("paths").GetProperty("agentDirectory").GetString());
+        Assert.Equal(@"C:\LaganorStaging\erp-production", alternative.GetProperty("paths").GetProperty("serverDirectory").GetString());
+        Assert.Equal(HttpStatusCode.OK, script.StatusCode);
+        Assert.Equal("laganor-staging-erp-production-server.ps1", script.Content.Headers.ContentDisposition?.FileName?.Trim('"'));
+        Assert.Equal(HttpStatusCode.Conflict, applied.StatusCode);
+        Assert.Equal(StagingFixCodes.NotApplicable, await applied.Code());
+        Assert.Empty(world.Executor.Applied);
+        Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
+    }
+
+    [Fact]
+    public async Task AnAccountThisMachineCannotFindIsShownAndMovesTheFolderToTheDatabaseServer()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "The test describes a Windows machine whose staging folder is a real folder of this machine.");
+
+        await using var world = await DraftWorld.CreateAsync();
+        world.Accounts.Known = false;
+        var id = (await world.CreateDraftAsync()).GetProperty("id").GetString()!;
+
+        var staging = await world.Admin.JsonAsync($"/api/v1/source-drafts/{id}/staging");
+        var fix = await world.Admin.JsonAsync($"/api/v1/source-drafts/{id}/staging-fix?layout=agent-share");
+
+        Assert.False(staging.GetProperty("seenAsKnownHere").GetBoolean());
+        Assert.Equal(@"\\erp-sql-01\laganor-staging\erp-production", staging.GetProperty("suggestedAgentDirectory").GetString());
+        Assert.Equal(@"C:\LaganorStaging\erp-production", staging.GetProperty("suggestedServerDirectory").GetString());
+        Assert.Equal("server-share", fix.GetProperty("layout").GetString());
+        Assert.Equal(["server-share"], fix.GetProperty("layouts").EnumerateArray().Select(l => l.GetString()));
+        Assert.Equal(@"CORP\ERP-SQL-01$", fix.GetProperty("checklist")[0].GetProperty("values").GetProperty("account").GetString());
     }
 
     [Fact]

@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
             services.TryAddSingleton<IStagingDirectoryPermissions, WindowsStagingDirectoryPermissions>();
             services.TryAddSingleton<IStorageFileSystem, WindowsStorageFileSystem>();
             services.TryAddSingleton<IMachineFacts, WindowsMachineFacts>();
+            services.TryAddSingleton<IAccountLookup, WindowsAccountLookup>();
             services.TryAddSingleton<ISystemEventLog, WindowsEventLog>();
             services.TryAddEnumerable(ServiceDescriptor.Singleton<IVaultKeyProtector, DpapiVaultKeyProtector>());
         }
@@ -34,6 +35,7 @@ public static class ServiceCollectionExtensions
             services.TryAddSingleton<IStagingDirectoryPermissions, UnixStagingDirectoryPermissions>();
             services.TryAddSingleton<IStorageFileSystem, UnixStorageFileSystem>();
             services.TryAddSingleton<IMachineFacts, UnixMachineFacts>();
+            services.TryAddSingleton<IAccountLookup, UnknownAccountLookup>();
             services.TryAddSingleton<ISystemEventLog, NoSystemEventLog>();
         }
 

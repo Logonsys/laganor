@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { formatBytes } from '../../lib/format';
   import { i18n, t } from '../../lib/i18n.svelte';
+  import { redirectHostProblem, tunnelTo, type ConsoleLocation } from '../../lib/redirectAddress';
   import { fieldsBeforeAccount, missingFields } from '../../lib/targetAccount';
   import { hostKeySetting, type TargetDraftState } from '../../lib/targetDraft.svelte';
   import { isVisible } from '../../lib/targetForm';
@@ -11,9 +12,10 @@
     target: TargetDraftState;
     part: 'fields' | 'account' | 'test';
     returned?: 'connected' | 'failed' | null;
+    location?: ConsoleLocation;
   }
 
-  let { target, part, returned = null }: Props = $props();
+  let { target, part, returned = null, location = window.location }: Props = $props();
 
   const form = $derived(target.form);
   const kind = $derived(target.kind);
@@ -29,6 +31,8 @@
   const failure = $derived(target.draft?.authorization?.failure ?? null);
   const missing = $derived(accountField === null ? [] : missingFields(fieldsBeforeAccount(fields), form, (name) => target.secretStored(name)));
   const account = $derived(accountField !== null && typeof form.values[accountField.name] === 'string' ? (form.values[accountField.name] as string) : '');
+  const redirectProblem = $derived(redirectHostProblem(location.hostname));
+  const tunnel = $derived(tunnelTo(location));
 
   let copied = $state(false);
   let testButton = $state<HTMLButtonElement | null>(null);
@@ -62,6 +66,14 @@
   }
 </script>
 
+{#snippet redirectWarning()}
+  {#if redirectProblem !== null}
+    <span class="warn">{redirectProblem === 'ip-address' ? t('addTarget.connection.redirectIpAddress', { port: tunnel.localPort }) : t('addTarget.connection.redirectLocalName', { host: location.hostname, port: tunnel.localPort })}</span>
+    <code class="mono value">{tunnel.command}</code>
+    <span class="hint">{t('addTarget.connection.redirectTunnel')}</span>
+  {/if}
+{/snippet}
+
 <section class="box" aria-label={t('addTarget.connection.label')}>
   {#if kind === null}
     <p class="msg">{t('addTarget.connection.chooseKind')}</p>
@@ -72,7 +84,9 @@
           <span>{t('addTarget.connection.redirectAddress')}</span>
           <div class="stack">
             <span class="redirect"><code class="mono value">{redirectUri}</code><button type="button" onclick={() => void copyRedirect()}>{copied ? t('addTarget.connection.copied') : t('addTarget.connection.copy')}</button></span>
-            <span class="hint">{accountField.hint ?? t('addTarget.connection.redirectHint')}</span>
+            <span class="hint">{t('addTarget.connection.redirectHint')}</span>
+            <span class="hint">{t('addTarget.connection.redirectOrigin')}</span>
+            {@render redirectWarning()}
           </div>
         {/if}
         <TargetField {target} {field} />
@@ -113,6 +127,8 @@
                 <span class="hint">{t('addTarget.connection.accountHint')}</span>
               {/if}
             </span>
+            {#if accountField.hint}<span class="hint">{accountField.hint}</span>{/if}
+            {#if !connected}{@render redirectWarning()}{/if}
           </div>
     </div>
   {:else}

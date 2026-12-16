@@ -16,6 +16,12 @@ public enum StagingStepKind
     MountShare,
 }
 
+public enum StagingLayout
+{
+    AgentShare,
+    ServerShare,
+}
+
 public sealed record StagingStep(StagingStepKind Kind, StagingShell Shell, string Path, string? Account = null, string? ShareName = null, string? Remote = null);
 
 public sealed record StagingChecklistItem(string Code, IReadOnlyDictionary<string, string> Arguments);
@@ -46,6 +52,10 @@ public sealed record StagingFixPlan
 
     public string? ApplyBlockedBy { get; init; }
 
+    public StagingLayout? Layout { get; init; }
+
+    public IReadOnlyList<StagingLayout> Layouts { get; init; } = [];
+
     public bool CanApply => ApplyBlockedBy is null && Steps.Count > 0;
 
     public StagingShell Shell => Steps.Count > 0 ? Steps[0].Shell : OtherMachineSteps.Count > 0 ? OtherMachineSteps[0].Shell : StagingShell.PowerShell;
@@ -62,6 +72,8 @@ public static class StagingFixFindings
     public const string Workgroup = "staging.fix.workgroup";
     public const string Mixed = "staging.fix.mixed";
     public const string NoNetworkIdentity = "staging.fix.no-network-identity";
+    public const string ServerShare = "staging.fix.server-share";
+    public const string AccountUnknownHere = "staging.fix.account-unknown-here";
     public const string Unknown = "staging.fix.unknown";
 
     public const string BlockedOtherMachine = "staging.apply-blocked.other-machine";
@@ -81,18 +93,52 @@ public static class StagingChecklistCodes
     public const string InstallOnServer = "staging.check.install-on-server";
     public const string DomainControllerPolicy = "staging.check.domain-controller-policy";
     public const string LinuxServerShare = "staging.check.linux-server-share";
+    public const string SmbToAgent = "staging.check.smb-to-agent";
+    public const string SmbToServer = "staging.check.smb-to-server";
+    public const string RunServerScript = "staging.check.run-server-script";
+    public const string MirrorLaganorAccount = "staging.check.mirror-laganor-account";
+    public const string LaganorAsLocalUser = "staging.check.laganor-as-local-user";
+    public const string AccountUnknownHere = "staging.check.account-unknown-here";
 }
 
 public static class StagingFixPlanner
 {
-    public static StagingFixPlan Plan(StagingAssessment assessment, string agentDirectory, string? serverDirectory, string sourceId)
+    public static IReadOnlyList<StagingLayout> Layouts(StagingAssessment assessment)
+    {
+        ArgumentNullException.ThrowIfNull(assessment);
+        if (!IsWindowsShareScenario(assessment.Scenario))
+        {
+            return [];
+        }
+
+        var layouts = new List<StagingLayout>();
+        if (AgentShareWorks(assessment))
+        {
+            layouts.Add(StagingLayout.AgentShare);
+        }
+
+        if (ServerShareIdentity(assessment) is not null)
+        {
+            layouts.Add(StagingLayout.ServerShare);
+        }
+
+        return layouts;
+    }
+
+    public static StagingFixPlan Plan(
+        StagingAssessment assessment,
+        string agentDirectory,
+        string? serverDirectory,
+        string sourceId,
+        StagingLayout? layout = null,
+        string? localAgentDirectory = null)
     {
         ArgumentNullException.ThrowIfNull(assessment);
         ArgumentException.ThrowIfNullOrWhiteSpace(agentDirectory);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceId);
 
         var agentWindows = assessment.Agent.OperatingSystem == HostOperatingSystem.Windows;
-        var folder = agentDirectory.TrimEnd('\\', '/');
+        var folder = LocalFolder(agentDirectory, localAgentDirectory);
         var shareRoot = ParentOf(folder, agentWindows);
         var leaf = LeafOf(folder, agentWindows);
         var host = assessment.Agent.HostName.ToLowerInvariant();
@@ -112,61 +158,18 @@ public static class StagingFixPlanner
                     Paths = new StagingPathSuggestion(folder, null),
                 };
 
-            case StagingScenario.DomainMember or StagingScenario.DomainController or StagingScenario.Workgroup or StagingScenario.Mixed
-                when account is not null
-                     && assessment.SeenAsKind != NetworkIdentityKind.None
-                     && (assessment.Agent.InDomain || assessment.SeenAsKind == NetworkIdentityKind.MirroredLocalAccount):
-                {
-                    var checklist = new List<StagingChecklistItem>();
-                    string? blocked = null;
-                    var finding = StagingFixFindings.ShareAndGrant;
-                    if (assessment.Scenario == StagingScenario.DomainController)
-                    {
-                        checklist.Add(Item(StagingChecklistCodes.DomainControllerPolicy, ("account", account)));
-                    }
-
-                    if (assessment.SeenAsKind == NetworkIdentityKind.MirroredLocalAccount)
-                    {
-                        finding = assessment.Scenario == StagingScenario.Mixed ? StagingFixFindings.Mixed : StagingFixFindings.Workgroup;
-                        checklist.Add(Item(StagingChecklistCodes.MirrorAccount, ("account", account), ("serviceAccount", assessment.WritesAs ?? ""), ("server", assessment.Server?.MachineName ?? "")));
-                        blocked = assessment.Agent.Kind == Platform.MachineKind.DomainController ? StagingFixFindings.BlockedMirroredAccount : null;
-                    }
-
-                    var serverPath = UncPath(host, share, leaf);
-                    return new StagingFixPlan
-                    {
-                        Scenario = assessment.Scenario,
-                        Finding = finding,
-                        Account = account,
-                        Folder = folder,
-                        ShareName = share,
-                        SharePath = shareRoot,
-                        Steps =
-                        [
-                            new(StagingStepKind.CreateFolder, StagingShell.PowerShell, folder),
-                            new(StagingStepKind.ShareFolder, StagingShell.PowerShell, shareRoot, account, share),
-                            new(StagingStepKind.GrantFolderChange, StagingShell.PowerShell, folder, account),
-                        ],
-                        Checklist = [.. checklist, Item(StagingChecklistCodes.UsePaths, ("agentPath", folder), ("serverPath", serverPath))],
-                        Paths = new StagingPathSuggestion(folder, serverPath),
-                        ApplyBlockedBy = blocked,
-                    };
-                }
-
             case StagingScenario.DomainMember or StagingScenario.DomainController or StagingScenario.Workgroup or StagingScenario.Mixed:
-                return new StagingFixPlan
                 {
-                    Scenario = assessment.Scenario,
-                    Finding = StagingFixFindings.NoNetworkIdentity,
-                    Account = assessment.WritesAs,
-                    Folder = folder,
-                    Checklist =
-                    [
-                        Item(StagingChecklistCodes.ChangeServiceAccount, ("serviceAccount", assessment.WritesAs ?? ""), ("server", assessment.Server?.MachineName ?? "")),
-                        Item(StagingChecklistCodes.InstallOnServer, ("server", assessment.Server?.MachineName ?? "")),
-                    ],
-                    ApplyBlockedBy = StagingFixFindings.BlockedNoIdentity,
-                };
+                    var layouts = Layouts(assessment);
+                    StagingLayout? chosen = layout is { } wanted && layouts.Contains(wanted) ? wanted : layouts.Count > 0 ? layouts[0] : null;
+                    var plan = chosen switch
+                    {
+                        StagingLayout.AgentShare => AgentSharePlan(assessment, folder, shareRoot, leaf, host, share, account!),
+                        StagingLayout.ServerShare => ServerSharePlan(assessment, leaf, share),
+                        _ => NoLayoutPlan(assessment, folder),
+                    };
+                    return plan with { Layout = chosen, Layouts = layouts };
+                }
 
             case StagingScenario.LinuxServer when assessment.Location == ServerLocation.ThisMachine && account is not null:
                 return UnixGrant(assessment, folder, account, null);
@@ -265,21 +268,170 @@ public static class StagingFixPlanner
         }
     }
 
-    public static StagingPathSuggestion SuggestPaths(StagingAssessment assessment, string agentDirectory)
+    public static StagingPathSuggestion SuggestPaths(StagingAssessment assessment, string agentDirectory, string? localAgentDirectory = null)
     {
         ArgumentNullException.ThrowIfNull(assessment);
         ArgumentException.ThrowIfNullOrWhiteSpace(agentDirectory);
         var agentWindows = assessment.Agent.OperatingSystem == HostOperatingSystem.Windows;
-        var folder = agentDirectory.TrimEnd('\\', '/');
+        var folder = LocalFolder(agentDirectory, localAgentDirectory);
         var leaf = LeafOf(folder, agentWindows);
         return assessment.Scenario switch
         {
             StagingScenario.DomainMember or StagingScenario.DomainController or StagingScenario.Workgroup or StagingScenario.Mixed
+                when Layouts(assessment) is [StagingLayout.ServerShare, ..]
+                => new(UncPath(assessment.Server!.MachineName.ToLowerInvariant(), assessment.ShareName, leaf), StagingNames.WindowsServerRoot + "\\" + leaf),
+            StagingScenario.DomainMember or StagingScenario.DomainController or StagingScenario.Workgroup or StagingScenario.Mixed
                 => new(folder, UncPath(assessment.Agent.HostName.ToLowerInvariant(), assessment.ShareName, leaf)),
+            StagingScenario.SameMachine => new(folder, folder),
+            StagingScenario.LinuxServer when assessment.Location == ServerLocation.ThisMachine => new(folder, folder),
             StagingScenario.ServerInContainer => new(folder, StagingNames.ContainerServerRoot + "/" + leaf),
             StagingScenario.LinuxAgentWindowsServer => new(StagingNames.LinuxMountRoot + "/" + leaf, StagingNames.WindowsServerRoot + "\\" + leaf),
             _ => new(folder, null),
         };
+    }
+
+    private static bool IsWindowsShareScenario(StagingScenario scenario)
+        => scenario is StagingScenario.DomainMember or StagingScenario.DomainController or StagingScenario.Workgroup or StagingScenario.Mixed;
+
+    private static bool AgentShareWorks(StagingAssessment assessment)
+        => assessment.SeenAs is not null
+           && assessment.SeenAsKind != NetworkIdentityKind.None
+           && (assessment.Agent.InDomain || assessment.SeenAsKind == NetworkIdentityKind.MirroredLocalAccount)
+           && !UnknownHere(assessment);
+
+    private static bool UnknownHere(StagingAssessment assessment)
+        => assessment.SeenAsKind is NetworkIdentityKind.Account or NetworkIdentityKind.MachineAccount && assessment.SeenAsKnownHere == false;
+
+    private static (string Account, bool Mirrored)? ServerShareIdentity(StagingAssessment assessment)
+    {
+        var network = assessment.Agent.NetworkAccount;
+        if (assessment.WritesAs is null || assessment.Server is not { MachineName.Length: > 0 } server || string.IsNullOrWhiteSpace(network))
+        {
+            return null;
+        }
+
+        if (WindowsAccounts.IsLocalAccount(network, assessment.Agent.HostName))
+        {
+            var (_, name) = WindowsAccounts.Split(network);
+            return (server.MachineName.ToUpperInvariant() + "\\" + name, true);
+        }
+
+        return WindowsAccounts.IsRealDomain(server.Domain, server.MachineName) ? (network, false) : null;
+    }
+
+    private static StagingFixPlan AgentSharePlan(StagingAssessment assessment, string folder, string shareRoot, string leaf, string host, string share, string account)
+    {
+        var checklist = new List<StagingChecklistItem>();
+        string? blocked = null;
+        var finding = StagingFixFindings.ShareAndGrant;
+        if (assessment.Scenario == StagingScenario.DomainController)
+        {
+            checklist.Add(Item(StagingChecklistCodes.DomainControllerPolicy, ("account", account)));
+        }
+
+        if (assessment.SeenAsKind == NetworkIdentityKind.MirroredLocalAccount)
+        {
+            finding = assessment.Scenario == StagingScenario.Mixed ? StagingFixFindings.Mixed : StagingFixFindings.Workgroup;
+            checklist.Add(Item(StagingChecklistCodes.MirrorAccount, ("account", account), ("serviceAccount", assessment.WritesAs ?? ""), ("server", assessment.Server?.MachineName ?? "")));
+            blocked = assessment.Agent.Kind == Platform.MachineKind.DomainController ? StagingFixFindings.BlockedMirroredAccount : null;
+        }
+
+        var serverPath = UncPath(host, share, leaf);
+        checklist.Add(Item(StagingChecklistCodes.SmbToAgent, ("server", assessment.Server?.MachineName.ToLowerInvariant() ?? "")));
+        checklist.Add(Item(StagingChecklistCodes.UsePaths, ("agentPath", folder), ("serverPath", serverPath)));
+        return new StagingFixPlan
+        {
+            Scenario = assessment.Scenario,
+            Finding = finding,
+            Account = account,
+            Folder = folder,
+            ShareName = share,
+            SharePath = shareRoot,
+            Steps =
+            [
+                new(StagingStepKind.CreateFolder, StagingShell.PowerShell, folder),
+                new(StagingStepKind.ShareFolder, StagingShell.PowerShell, shareRoot, account, share),
+                new(StagingStepKind.GrantFolderChange, StagingShell.PowerShell, folder, account),
+            ],
+            Checklist = checklist,
+            Paths = new StagingPathSuggestion(folder, serverPath),
+            ApplyBlockedBy = blocked,
+        };
+    }
+
+    private static StagingFixPlan ServerSharePlan(StagingAssessment assessment, string leaf, string share)
+    {
+        var (laganor, mirrored) = ServerShareIdentity(assessment)!.Value;
+        var server = assessment.Server!.MachineName.ToLowerInvariant();
+        var writesAs = assessment.WritesAs!;
+        var serverFolder = StagingNames.WindowsServerRoot + "\\" + leaf;
+        var agentFolder = UncPath(server, share, leaf);
+        var checklist = new List<StagingChecklistItem>();
+        if (UnknownHere(assessment))
+        {
+            checklist.Add(Item(StagingChecklistCodes.AccountUnknownHere, ("account", assessment.SeenAs!), ("server", server)));
+        }
+
+        checklist.Add(Item(StagingChecklistCodes.RunServerScript, ("server", server), ("serverRoot", StagingNames.WindowsServerRoot), ("share", share), ("account", laganor), ("serviceAccount", writesAs)));
+        if (mirrored)
+        {
+            checklist.Add(Item(StagingChecklistCodes.MirrorLaganorAccount, ("account", laganor), ("laganorAccount", assessment.Agent.NetworkAccount!), ("server", server)));
+        }
+
+        checklist.Add(Item(StagingChecklistCodes.SmbToServer, ("server", server)));
+        checklist.Add(Item(StagingChecklistCodes.UsePaths, ("agentPath", agentFolder), ("serverPath", serverFolder)));
+        return new StagingFixPlan
+        {
+            Scenario = assessment.Scenario,
+            Finding = StagingFixFindings.ServerShare,
+            Account = laganor,
+            Folder = serverFolder,
+            ShareName = share,
+            SharePath = StagingNames.WindowsServerRoot,
+            OtherMachineSteps =
+            [
+                new(StagingStepKind.CreateFolder, StagingShell.PowerShell, serverFolder),
+                new(StagingStepKind.ShareFolder, StagingShell.PowerShell, StagingNames.WindowsServerRoot, laganor, share),
+                new(StagingStepKind.GrantFolderChange, StagingShell.PowerShell, serverFolder, writesAs),
+                new(StagingStepKind.GrantFolderChange, StagingShell.PowerShell, serverFolder, laganor),
+            ],
+            Checklist = checklist,
+            Paths = new StagingPathSuggestion(agentFolder, serverFolder),
+            ApplyBlockedBy = StagingFixFindings.BlockedOtherMachine,
+        };
+    }
+
+    private static StagingFixPlan NoLayoutPlan(StagingAssessment assessment, string folder)
+    {
+        var server = assessment.Server?.MachineName ?? "";
+        var unknownHere = UnknownHere(assessment);
+        var checklist = new List<StagingChecklistItem>
+        {
+            Item(StagingChecklistCodes.ChangeServiceAccount, ("serviceAccount", assessment.WritesAs ?? ""), ("server", server)),
+        };
+        if (!unknownHere && assessment.WritesAs is not null && string.IsNullOrWhiteSpace(assessment.Agent.NetworkAccount))
+        {
+            checklist.Add(Item(StagingChecklistCodes.LaganorAsLocalUser, ("server", server)));
+        }
+
+        checklist.Add(Item(StagingChecklistCodes.InstallOnServer, ("server", server)));
+        return new StagingFixPlan
+        {
+            Scenario = assessment.Scenario,
+            Finding = unknownHere ? StagingFixFindings.AccountUnknownHere : StagingFixFindings.NoNetworkIdentity,
+            Account = unknownHere ? assessment.SeenAs : assessment.WritesAs,
+            Folder = folder,
+            Checklist = checklist,
+            ApplyBlockedBy = StagingFixFindings.BlockedNoIdentity,
+        };
+    }
+
+    private static string LocalFolder(string agentDirectory, string? localAgentDirectory)
+    {
+        var folder = agentDirectory.TrimEnd('\\', '/');
+        return folder.StartsWith("\\\\", StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(localAgentDirectory)
+            ? localAgentDirectory.TrimEnd('\\', '/')
+            : folder;
     }
 
     private static StagingFixPlan UnixGrant(StagingAssessment assessment, string folder, string account, string? serverPath)

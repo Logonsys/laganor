@@ -142,9 +142,25 @@ public sealed class SqlServerPreflightTests : IDisposable
 
         var check = Single(report, PreflightCheckKinds.BackupPermission);
         Assert.Equal(CheckStatus.Error, check.Status);
-        Assert.Equal(PreflightFindings.BackupPermissionDenied, check.Finding);
+        Assert.Equal(SqlServerPreflightFindings.BackupPermissionDenied, check.Finding);
         Assert.Equal("Hr", check.Arguments![PreflightArguments.Databases]);
         Assert.Equal("backup", check.Arguments[PreflightArguments.LoginName]);
+    }
+
+    [Fact]
+    public async Task ALoginThatMayNotVerifyBackupsGetsAWarning()
+    {
+        _catalog.Databases.Add(FakeCatalog.Online("Hr", 1024));
+        var allowed = await RunAsync();
+        _catalog.Environment = _catalog.Environment with { MayVerifyBackups = false };
+
+        var report = await RunAsync();
+
+        Assert.Equal(SqlServerPreflightFindings.VerifyPermissionGranted, Single(allowed, SqlServerPreflightChecks.VerifyPermission).Finding);
+        var check = Single(report, SqlServerPreflightChecks.VerifyPermission);
+        Assert.Equal(CheckStatus.Warning, check.Status);
+        Assert.Equal(SqlServerPreflightFindings.VerifyPermissionMissing, check.Finding);
+        Assert.Equal("backup", check.Arguments![PreflightArguments.LoginName]);
     }
 
     [Fact]

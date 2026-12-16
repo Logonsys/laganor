@@ -5,6 +5,7 @@ public static class SqlServerPreflightChecks
     public const string Compression = "sqlserver.compression";
     public const string AvailabilityGroup = "sqlserver.availability-group";
     public const string DirectWrite = "sqlserver.direct-write";
+    public const string VerifyPermission = "sqlserver.verify-permission";
 }
 
 public static class SqlServerDirectWriteCodes
@@ -35,6 +36,9 @@ public static class SqlServerPreflightFindings
     public const string AvailabilitySomeElsewhere = "sqlserver.ag-some-elsewhere";
     public const string AvailabilityPreferenceIgnored = "sqlserver.ag-preference-ignored";
     public const string BackupPermissionGrantedSysAdmin = "sqlserver.backup-permission-granted-sysadmin";
+    public const string BackupPermissionDenied = "sqlserver.backup-permission-denied";
+    public const string VerifyPermissionGranted = "sqlserver.verify-permission-granted";
+    public const string VerifyPermissionMissing = "sqlserver.verify-permission-missing";
     public const string CompressionUnsupported = "sqlserver.compression-unsupported";
     public const string VersionCompressionAvailable = "sqlserver.version-compression-available";
     public const string VersionCompressionUnavailable = "sqlserver.version-compression-unavailable";
@@ -56,6 +60,7 @@ public static class SqlServerDatabaseDetails
 {
     public const string RecoveryModel = "sqlserver.recovery-model";
     public const string SqlLogin = "sqlserver.sql-login";
+    public const string Permissions = "sqlserver.permissions";
 }
 
 public static class SqlServerEnvironmentDetails

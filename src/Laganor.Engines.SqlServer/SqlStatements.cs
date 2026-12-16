@@ -32,7 +32,8 @@ internal static class SqlStatements
                CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(128)),
                SUSER_SNAME(),
                ISNULL(IS_SRVROLEMEMBER('sysadmin'), 0),
-               DEFAULT_DOMAIN();
+               DEFAULT_DOMAIN(),
+               ISNULL(HAS_PERMS_BY_NAME(N'master', N'DATABASE', N'CREATE DATABASE'), 0);
         """;
 
     public const string ServiceAccount = """
@@ -99,6 +100,11 @@ internal static class SqlStatements
         DECLARE @sql nvarchar(max) = N'CREATE LOGIN ' + QUOTENAME(@login)
             + N' WITH PASSWORD = ' + QUOTENAME(@password, '''')
             + N', CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;';
+        EXEC (@sql);
+        """;
+
+    public const string GrantCreateAnyDatabase = """
+        DECLARE @sql nvarchar(max) = N'GRANT CREATE ANY DATABASE TO ' + QUOTENAME(@login) + N';';
         EXEC (@sql);
         """;
 

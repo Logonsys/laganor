@@ -50,7 +50,10 @@
     {#if issueFor(source.issues, 'port') !== null}<p class="error">{issueFor(source.issues, 'port')}</p>{/if}
     {#if modes.length > 1}
       <span id="s-auth">{t('addSource.connection.signIn')}</span>
-      <Segmented fill name="s-auth" label={t('addSource.connection.signIn')} options={signInOptions} value={form.signIn} onchange={(value: SignInMode) => update({ signIn: value })} />
+      <div class="stack">
+        <Segmented fill name="s-auth" label={t('addSource.connection.signIn')} options={signInOptions} value={form.signIn} describedby={engine?.permissionsHint != null ? 's-permissions' : undefined} onchange={(value: SignInMode) => update({ signIn: value })} />
+        {#if engine?.permissionsHint != null}<span id="s-permissions" class="hint">{engine.permissionsHint}</span>{/if}
+      </div>
     {/if}
     {#if form.signIn === 'service-account'}
       <span>{t('addSource.connection.runsAs')}</span>

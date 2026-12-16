@@ -8,6 +8,7 @@ import {
   channelsTone,
   deliveryReason,
   eventsSummary,
+  fieldVisible,
   listItems,
   newChannelForm,
   restoreRecipients,
@@ -187,5 +188,45 @@ describe('channel summaries', () => {
     expect(deliveryReason({ errorCode: 'notify.failed' })).toBe('notify.failed');
     expect(deliveryReason({ detail: 'HTTP 500' })).toBe('HTTP 500');
     expect(deliveryReason({})).toBe('');
+  });
+});
+
+describe('a field that applies only to some choices', () => {
+  const withServer: NotificationKind = {
+    kind: 'email',
+    fields: [
+      { name: 'server', kind: 'choice', required: true, default: 'system', choices: ['own', 'system'], secret: false },
+      { name: 'host', kind: 'text', required: true, default: null, choices: [], secret: false, visibleWhen: 'server=own|' },
+      { name: 'password', kind: 'secret', required: false, default: null, choices: [], secret: true, visibleWhen: 'server=own|' },
+      { name: 'to', kind: 'list', required: true, default: null, choices: [], secret: false }
+    ]
+  };
+
+  it('is shown for a listed value and for no value at all', () => {
+    expect(fieldVisible({ visibleWhen: 'server=own|' }, { server: 'own' })).toBe(true);
+    expect(fieldVisible({ visibleWhen: 'server=own|' }, {})).toBe(true);
+    expect(fieldVisible({ visibleWhen: 'server=own|' }, { server: 'system' })).toBe(false);
+    expect(fieldVisible({ visibleWhen: null }, { server: 'system' })).toBe(true);
+  });
+
+  it('is neither checked nor sent while it does not apply', () => {
+    const form = { ...newChannelForm(withServer, { ...options, kinds: [withServer] }, 'en'), name: 'Ops' };
+    form.values = { ...form.values, host: 'smtp.example.com', password: 'kept-out', to: 'ops@example.com' };
+
+    const request = channelRequestOf(form, withServer, []);
+
+    expect(form.values.server).toBe('system');
+    expect(request.settings).toEqual({ server: 'system', to: ['ops@example.com'] });
+    expect(request.secrets).toEqual({});
+    expect(channelFormIssues({ ...form, values: { ...form.values, host: '' } }, withServer, [], { t: (key: string) => key }).map((issue) => issue.field)).toEqual([]);
+  });
+
+  it('keeps the first choice for a saved channel that has no value for the choice yet', () => {
+    const saved = { id: 'ops', name: 'Ops', kind: 'email', enabled: true, language: 'en', events: [], sourceIds: null, settings: { host: 'smtp.example.com', to: ['ops@example.com'] }, secrets: [] } as unknown as NotificationChannel;
+
+    const form = channelFormOf(saved, withServer);
+
+    expect(form.values.server).toBe('own');
+    expect(fieldVisible(withServer.fields[1]!, form.values)).toBe(true);
   });
 });

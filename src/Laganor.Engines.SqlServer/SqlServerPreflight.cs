@@ -347,7 +347,7 @@ public sealed class SqlServerPreflight : IEnginePreflight
             if (denied.Count > 0)
             {
                 arguments[PreflightArguments.Databases] = string.Join(PreflightArguments.Separator, denied);
-                run.Add(PreflightCheckKinds.BackupPermission, CheckStatus.Error, PreflightFindings.BackupPermissionDenied, arguments);
+                run.Add(PreflightCheckKinds.BackupPermission, CheckStatus.Error, SqlServerPreflightFindings.BackupPermissionDenied, arguments);
             }
             else if (environment.IsSysAdmin)
             {
@@ -363,6 +363,12 @@ public sealed class SqlServerPreflight : IEnginePreflight
         {
             run.Add(PreflightCheckKinds.BackupPermission, CheckStatus.Warning, PreflightFindings.BackupPermissionQueryFailed, arguments, ex.Message);
         }
+
+        run.Add(
+            SqlServerPreflightChecks.VerifyPermission,
+            environment.MayVerifyBackups ? CheckStatus.Ok : CheckStatus.Warning,
+            environment.MayVerifyBackups ? SqlServerPreflightFindings.VerifyPermissionGranted : SqlServerPreflightFindings.VerifyPermissionMissing,
+            new Dictionary<string, string> { [PreflightArguments.LoginName] = environment.LoginName });
     }
 
     private static async Task<bool> CheckStagingAsync(PreflightReportBuilder run, StagingPathMap map, CancellationToken cancellationToken)

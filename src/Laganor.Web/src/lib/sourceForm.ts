@@ -29,6 +29,7 @@ export interface SourceForm {
   includeSystem: boolean;
   stagingAgent: string;
   stagingServer: string;
+  stagingEdited: boolean;
 }
 
 export function emptyForm(engine: Engine | null): SourceForm {
@@ -52,7 +53,8 @@ export function emptyForm(engine: Engine | null): SourceForm {
     excluded: [],
     includeSystem: false,
     stagingAgent: '',
-    stagingServer: ''
+    stagingServer: '',
+    stagingEdited: false
   };
   return engine === null ? form : withEngine(form, engine);
 }
@@ -178,7 +180,8 @@ export function formFromDraft(draft: SourceDraft): SourceForm {
     excluded: draft.databases.mode === 'explicit-list' ? [] : [...draft.databases.exclude],
     includeSystem: draft.databases.includeSystemDatabases,
     stagingAgent: draft.stagingDirectory,
-    stagingServer: draft.serverStagingDirectory ?? ''
+    stagingServer: draft.serverStagingDirectory ?? '',
+    stagingEdited: draft.serverStagingDirectory != null
   };
 }
 

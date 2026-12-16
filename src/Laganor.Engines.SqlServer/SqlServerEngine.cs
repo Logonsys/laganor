@@ -72,6 +72,7 @@ public sealed class SqlServerEngine : IDatabaseEngine
         SupportsEncryptionChoice = true,
         DatabaseDetail = SqlServerDatabaseDetails.RecoveryModel,
         PasswordSignInLabel = SqlServerDatabaseDetails.SqlLogin,
+        PermissionsHint = SqlServerDatabaseDetails.Permissions,
         DisplayOrder = 10,
     };
 

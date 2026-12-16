@@ -21,7 +21,22 @@ internal sealed class MemorySecrets : INotificationSecretSource
         return this;
     }
 
+    public MemorySecrets SetNamed(string name, string value)
+    {
+        _values[name] = value;
+        return this;
+    }
+
     public string? GetString(string name) => _values.GetValueOrDefault(name);
+}
+
+internal sealed class FixedOptions<T>(T value) : Microsoft.Extensions.Options.IOptionsMonitor<T>
+{
+    public T CurrentValue { get; set; } = value;
+
+    public T Get(string? name) => CurrentValue;
+
+    public IDisposable? OnChange(Action<T, string?> listener) => null;
 }
 
 internal static class Samples
