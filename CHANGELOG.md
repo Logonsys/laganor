@@ -7,6 +7,8 @@ text of its GitHub release.
 
 ## [Unreleased]
 
+## [1.1.0]
+
 ### Added
 
 - A mail server set up once under Notifications; e-mail channels can send
