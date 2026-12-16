@@ -8,6 +8,8 @@ public static class PreflightArguments
     public const string ProductVersion = "productVersion";
     public const string ProductName = "productName";
     public const string NetworkAccount = "networkAccount";
+    public const string AgentKind = "agentKind";
+    public const string AgentInContainer = "container";
     public const string LoginName = "loginName";
     public const string ServiceAccount = "serviceAccount";
     public const string DatabaseCount = "databaseCount";

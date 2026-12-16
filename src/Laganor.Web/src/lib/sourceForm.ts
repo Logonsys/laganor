@@ -145,6 +145,14 @@ export function toggleDatabase(form: SourceForm, name: string, on: boolean): Sou
   return { ...form, excluded: on ? excluded : [...excluded, name] };
 }
 
+export function setAllDatabases(form: SourceForm, on: boolean, databases: readonly DraftDatabase[]): SourceForm {
+  const names = userDatabases(databases).map((database) => database.name);
+  if (form.scope === 'explicit-list') {
+    return { ...form, picked: on ? names : [] };
+  }
+  return on ? { ...form, excluded: [] } : { ...form, scope: 'explicit-list', picked: [], excluded: [] };
+}
+
 export function changeScope(form: SourceForm, scope: Scope, databases: readonly DraftDatabase[]): SourceForm {
   if (scope === form.scope) {
     return form;

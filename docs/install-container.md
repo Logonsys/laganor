@@ -109,6 +109,32 @@ MariaDB stream their backups to Laganor and need no shared folder. A SQL Server
 source with direct write to storage ([storage.md](storage.md), section 2.2) needs
 no shared folder for backups or for restores from that target.
 
+For SQL Server on a Windows machine, share a folder on that machine and mount it into the container in `compose.override.yaml` next to `compose.yaml` (the install script never changes that file). On the SQL Server machine, as an administrator (`<account>` is the account the share is mounted with):
+
+```powershell
+New-Item -ItemType Directory -Force C:\LaganorStaging\erp | Out-Null
+New-SmbShare -Name laganor-staging -Path C:\LaganorStaging -ChangeAccess '<DOMAIN>\<account>'
+icacls C:\LaganorStaging /grant 'NT Service\MSSQLSERVER:(OI)(CI)M' '<DOMAIN>\<account>:(OI)(CI)M'
+```
+
+In `compose.override.yaml`, with the IP address of the SQL Server machine and `LAGANOR_SMB_PASSWORD` in `.env`:
+
+```yaml
+services:
+  laganor:
+    volumes:
+      - laganor-staging:/mnt/laganor-staging
+volumes:
+  laganor-staging:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: //192.0.2.10/laganor-staging
+      o: addr=192.0.2.10,username=<account>,password=${LAGANOR_SMB_PASSWORD},domain=<DOMAIN>,uid=10001,gid=10001,file_mode=0660,dir_mode=0770,vers=3.0
+```
+
+The source then uses `/mnt/laganor-staging/<source>` as Laganor's path and `C:\LaganorStaging\<source>` as the server's path. When the container cannot write to the staging folder, the check names this mount as the fix (`core.staging-not-writable.container.fix`).
+
 Point-in-time restores of PostgreSQL whole-server backups start a temporary
 PostgreSQL of the same major version. The image does not contain PostgreSQL
 server programs or a container runtime; mount the server programs of the needed

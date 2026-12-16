@@ -3,7 +3,7 @@
   import { formatBytes } from '../../lib/format';
   import { i18n, t } from '../../lib/i18n.svelte';
   import type { SourceDraftState } from '../../lib/sourceDraft.svelte';
-  import { changeScope, isSelected, selectionCounts, stateKey, systemDatabases, toggleDatabase, userDatabases, type Scope } from '../../lib/sourceForm';
+  import { changeScope, isSelected, selectionCounts, setAllDatabases, stateKey, systemDatabases, toggleDatabase, userDatabases, type Scope } from '../../lib/sourceForm';
   import Segmented from '../Segmented.svelte';
 
   interface Props {
@@ -19,6 +19,7 @@
   const system = $derived(systemDatabases(all));
   const counts = $derived(selectionCounts(form, all));
   const detailLabel = $derived(listing?.detailLabel ?? null);
+  const allOn = $derived(users.length > 0 && users.every((database) => isSelected(form, database)));
   const scopes = $derived<{ value: Scope; label: string }[]>([
     { value: 'all-user-databases', label: t('addSource.databases.all') },
     { value: 'explicit-list', label: t('addSource.databases.picked') }
@@ -54,7 +55,7 @@
           <th scope="col">{t('addSource.databases.state')}</th>
           <th scope="col" class="n">{t('addSource.databases.size')}</th>
           {#if detailLabel != null}<th scope="col">{detailLabel}</th>{/if}
-          <th scope="col" class="n">{t('addSource.databases.backUp')}</th>
+          <th scope="col" class="n"><span class="allsw">{t('addSource.databases.backUp')}<input type="checkbox" role="switch" class="sw" aria-label={t('addSource.databases.backUpAll')} checked={allOn} onchange={(event) => (source.form = setAllDatabases(source.form, event.currentTarget.checked, all))} /></span></th>
         </tr>
       </thead>
       <tbody>

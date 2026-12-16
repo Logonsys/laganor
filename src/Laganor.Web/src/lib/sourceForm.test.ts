@@ -15,6 +15,7 @@ import {
   isSelected,
   needsAcknowledgement,
   selectionCounts,
+  setAllDatabases,
   snapshot,
   stateKey,
   toggleDatabase,
@@ -114,6 +115,15 @@ describe('database selection', () => {
     expect(picked.picked).toEqual(['Billing', 'Ledger']);
     expect(selectionCounts(toggleDatabase(picked, 'Ledger', false), databases).selected).toBe(1);
     expect(changeScope(toggleDatabase(picked, 'Ledger', false), 'all-user-databases', databases).excluded).toEqual(['Ledger', 'ReportingTemp']);
+  });
+
+  it('switches every user database on or off at once', () => {
+    const picked = { ...emptyForm(sqlServer), scope: 'explicit-list' as const, picked: ['Billing'] };
+    expect(setAllDatabases(picked, true, databases).picked).toEqual(['Billing', 'Ledger', 'ReportingTemp']);
+    expect(setAllDatabases(picked, false, databases).picked).toEqual([]);
+    const all = { ...emptyForm(sqlServer), excluded: ['Ledger'] };
+    expect(setAllDatabases(all, true, databases)).toMatchObject({ scope: 'all-user-databases', excluded: [] });
+    expect(selectionCounts(setAllDatabases(all, false, databases), databases).selected).toBe(0);
   });
 
   it('switches a database off by excluding it from all user databases', () => {

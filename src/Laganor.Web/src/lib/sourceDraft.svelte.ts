@@ -96,7 +96,7 @@ export class SourceDraftState {
   }
 
   start(engine: Engine | null): void {
-    this.form = emptyForm(engine);
+    this.form = engine === null ? emptyForm(null) : withEngine(this.form.engine === '' ? this.form : emptyForm(null), engine);
   }
 
   chooseEngine(engine: Engine): void {

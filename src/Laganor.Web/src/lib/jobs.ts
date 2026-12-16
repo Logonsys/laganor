@@ -20,6 +20,7 @@ import type {
   WeekLane,
   WeekPlan
 } from './api/types';
+import { retentionFieldsOf, retentionProblem, retentionRequestOf, type RetentionFields, type RetentionRequest } from './retention';
 import { validTime, weekdays, wholeNumber } from './targetForm';
 import type { Tone } from './tone';
 
@@ -51,12 +52,7 @@ export const maxIntervalMinutes = 720;
 export const maxNameLength = 128;
 export const maxObjectiveMinutes = 525_600;
 
-export interface RetentionForm {
-  keepDaily: string;
-  keepWeekly: string;
-  keepMonthly: string;
-  keepYearly: string;
-}
+export type RetentionForm = RetentionFields;
 
 export interface TargetEntry {
   targetId: string;
@@ -169,6 +165,31 @@ function cronDayList(field: string): DayOfWeek[] | null {
   return weekdays.filter((day) => days.has(day));
 }
 
+export const maxTimesPerDay = 24;
+
+export function timesOf(text: string): string[] {
+  return text
+    .split(/[,;\s]+/)
+    .map((part) => part.trim())
+    .filter((part) => part !== '');
+}
+
+function normalTime(text: string): string {
+  const [hour, minute] = text.trim().split(':') as [string, string];
+  return `${hour.padStart(2, '0')}:${minute}`;
+}
+
+export function timesProblem(text: string): 'invalid' | 'tooMany' | 'repeated' | null {
+  const times = timesOf(text);
+  if (times.length === 0 || times.some((time) => !validTime(time))) {
+    return 'invalid';
+  }
+  if (times.length > maxTimesPerDay) {
+    return 'tooMany';
+  }
+  return new Set(times.map(normalTime)).size !== times.length ? 'repeated' : null;
+}
+
 export interface SimpleSchedule {
   repeat: Exclude<ScheduleRepeat, 'cron'>;
   days: DayOfWeek[];
@@ -195,6 +216,12 @@ export function simplifyCron(expression: string | null | undefined): SimpleSched
   if (minuteValue !== null && hourValue !== null) {
     return { repeat: 'on-days', days, at: `${pad(hourValue)}:${pad(minuteValue)}`, interval: 1 };
   }
+  if (minuteValue !== null && /^\d{1,2}(,\d{1,2})+$/.test(hour)) {
+    const hours = hour.split(',').map((part) => number(part, 23));
+    if (hours.every((value) => value !== null)) {
+      return { repeat: 'on-days', days, at: (hours as number[]).map((value) => `${pad(value)}:${pad(minuteValue)}`).join(', '), interval: 1 };
+    }
+  }
   const stepped = (text: string): { start: number; step: number } | null => {
     const match = /^(\d{1,2}|\*)\/(\d{1,2})$/.exec(text);
     if (match === null) {
@@ -216,6 +243,15 @@ export function simplifyCron(expression: string | null | undefined): SimpleSched
 const cronNames: Record<DayOfWeek, string> = { monday: 'MON', tuesday: 'TUE', wednesday: 'WED', thursday: 'THU', friday: 'FRI', saturday: 'SAT', sunday: 'SUN' };
 
 export function cronOf(form: Pick<JobForm, 'repeat' | 'days' | 'at' | 'interval'>): string {
+  if (form.repeat === 'on-days' && timesProblem(form.at) === null && form.days.length > 0) {
+    const times = timesOf(form.at).map(normalTime).sort();
+    const minutes = new Set(times.map((time) => Number(time.split(':')[1])));
+    if (minutes.size === 1) {
+      const dayList = form.days.length === 7 ? '*' : weekdays.filter((day) => form.days.includes(day)).map((day) => cronNames[day]).join(',');
+      return `0 ${[...minutes][0]} ${times.map((time) => Number(time.split(':')[0])).join(',')} ? * ${dayList}`;
+    }
+    return '';
+  }
   if (!validTime(form.at) || form.days.length === 0) {
     return '';
   }
@@ -235,15 +271,7 @@ export function cronOf(form: Pick<JobForm, 'repeat' | 'days' | 'at' | 'interval'
 }
 
 export function retentionForm(policy: RetentionPolicy | null | undefined): RetentionForm | null {
-  if (policy === null || policy === undefined) {
-    return null;
-  }
-  return {
-    keepDaily: String(policy.keepDaily ?? 0),
-    keepWeekly: String(policy.keepWeekly ?? 0),
-    keepMonthly: String(policy.keepMonthly ?? 0),
-    keepYearly: String(policy.keepYearly ?? 0)
-  };
+  return policy === null || policy === undefined ? null : retentionFieldsOf(policy);
 }
 
 export function formOf(job: Job): JobForm {
@@ -257,7 +285,7 @@ export function formOf(job: Job): JobForm {
     enabled: job.enabled,
     repeat,
     days: simple?.days ?? (schedule.days.length === 0 ? [...weekdays] : weekdays.filter((day) => schedule.days.includes(day))),
-    at: simple?.at ?? schedule.at,
+    at: simple?.at ?? (repeat === 'on-days' && (schedule.times?.length ?? 0) > 1 ? (schedule.times ?? []).join(', ') : schedule.at),
     interval: String(simple?.interval ?? Math.max(1, schedule.interval)),
     cron: repeat === 'cron' ? (schedule.cron ?? '') : '',
     scope: job.scope.mode,
@@ -340,24 +368,23 @@ export function uniqueName(name: string, existing: readonly string[]): string {
   }
 }
 
-function retentionRequest(form: RetentionForm): { keepDaily: number; keepWeekly: number; keepMonthly: number; keepYearly: number } {
-  return {
-    keepDaily: wholeNumber(form.keepDaily) ?? 0,
-    keepWeekly: wholeNumber(form.keepWeekly) ?? 0,
-    keepMonthly: wholeNumber(form.keepMonthly) ?? 0,
-    keepYearly: wholeNumber(form.keepYearly) ?? 0
-  };
+function retentionRequest(form: RetentionForm): RetentionRequest {
+  return retentionRequestOf(form);
 }
 
 export function scheduleRequest(form: Pick<JobForm, 'repeat' | 'days' | 'at' | 'interval' | 'cron'>): JobScheduleRequest {
   if (form.repeat === 'cron') {
     return { repeat: 'cron', cron: form.cron.trim() };
   }
+  if (form.repeat === 'on-days') {
+    const times = timesOf(form.at);
+    return { repeat: 'on-days', days: [...form.days], at: times[0] ?? form.at.trim(), times, interval: 1 };
+  }
   return {
     repeat: form.repeat,
     days: [...form.days],
     at: form.at.trim(),
-    interval: form.repeat === 'on-days' ? 1 : (wholeNumber(form.interval) ?? 0)
+    interval: wholeNumber(form.interval) ?? 0
   };
 }
 
@@ -487,8 +514,9 @@ export function validateJob(form: JobForm, units: readonly JobUnit[] | null): Fi
     if (form.days.length === 0) {
       issues.push({ field: 'schedule.days', key: 'jobs.issue.daysRequired' });
     }
-    if (!validTime(form.at)) {
-      issues.push({ field: 'schedule.at', key: 'jobs.issue.timeInvalid' });
+    const timeProblem = form.repeat === 'on-days' ? timesProblem(form.at) : validTime(form.at) ? null : 'invalid';
+    if (timeProblem !== null) {
+      issues.push({ field: 'schedule.at', key: timeProblem === 'tooMany' ? 'jobs.issue.timesTooMany' : timeProblem === 'repeated' ? 'jobs.issue.timesRepeated' : 'jobs.issue.timeInvalid', params: { max: maxTimesPerDay } });
     }
     if (form.repeat !== 'on-days') {
       const max = form.repeat === 'every-hours' ? maxIntervalHours : maxIntervalMinutes;
@@ -503,11 +531,9 @@ export function validateJob(form: JobForm, units: readonly JobUnit[] | null): Fi
   }
   (form.targets ?? []).forEach((target, index) => {
     if (target.retention !== null) {
-      const values = Object.values(target.retention).map((value) => wholeNumber(value));
-      if (values.some((value) => value === null)) {
-        issues.push({ field: `targets[${index}].retention`, key: 'jobs.issue.retentionInvalid' });
-      } else if (values.every((value) => value === 0)) {
-        issues.push({ field: `targets[${index}].retention`, key: 'jobs.issue.retentionEmpty' });
+      const problem = retentionProblem(target.retention);
+      if (problem !== null) {
+        issues.push({ field: `targets[${index}].retention`, key: problem === 'invalid' ? 'jobs.issue.retentionInvalid' : problem === 'daysRange' ? 'jobs.issue.retentionDays' : 'jobs.issue.retentionEmpty' });
       }
     }
   });
@@ -616,8 +642,10 @@ export function scheduleText(schedule: ScheduleShape, kit: TextKit): string {
       const text = shape.at === '00:00' ? kit.plural('jobs.runs.minutes', interval) : kit.plural('jobs.runs.minutesFrom', interval, { time: shape.at });
       return all ? text : kit.t('jobs.runs.onDays', { text, days: daysPart });
     }
-    default:
-      return all ? kit.t('jobs.runs.daily', { time: shape.at }) : kit.t('jobs.runs.days', { days: daysPart, time: shape.at });
+    default: {
+      const time = listText(timesOf(shape.at), kit.language);
+      return all ? kit.t('jobs.runs.daily', { time }) : kit.t('jobs.runs.days', { days: daysPart, time });
+    }
   }
 }
 
@@ -908,8 +936,10 @@ export function retentionText(policy: RetentionPolicy | null | undefined, kit: T
     const parts = tiers.filter(([value]) => (value ?? 0) > 0).map(([value, name]) => kit.t(`jobs.keep.tier.${name}`, { count: value ?? 0 }));
     return parts.length === 0 ? kit.t('jobs.keep.newestOnly') : parts.join(', ');
   }
-  const days = kit.plural('jobs.keep.days', policy.days);
-  return policy.keepLastPerUnit > 0 ? kit.t('jobs.keep.daysAndLast', { days, count: policy.keepLastPerUnit }) : days;
+  if (policy.keepLastPerUnit > 1) {
+    return kit.t('jobs.keep.daysAndLast', { days: kit.plural('jobs.keep.days', policy.days), count: policy.keepLastPerUnit });
+  }
+  return kit.plural('jobs.keep.everyDays', policy.days);
 }
 
 export function reachText(policy: RetentionPolicy | null | undefined, kit: TextKit): string {

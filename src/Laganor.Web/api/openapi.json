@@ -38235,6 +38235,13 @@
             "type": "string",
             "format": "time"
           },
+          "times": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "time"
+            }
+          },
           "interval": {
             "type": "integer",
             "format": "int32"
@@ -38283,6 +38290,12 @@
           },
           "canonical": {
             "type": "string"
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -38314,6 +38327,15 @@
               "null",
               "string"
             ]
+          },
+          "times": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           },
           "interval": {
             "type": [

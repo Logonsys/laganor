@@ -256,7 +256,7 @@
           {#if item.retention && item.retention.keepDaily != null}
             {t('target.retentionTiers', { daily: i18n.number(item.retention.keepDaily ?? 0), weekly: i18n.number(item.retention.keepWeekly ?? 0), monthly: i18n.number(item.retention.keepMonthly ?? 0), yearly: i18n.number(item.retention.keepYearly ?? 0) })}
           {:else if item.retention}
-            {t('target.retentionPolicy', { days: i18n.number(item.retention.days), keep: i18n.number(item.retention.keepLastPerUnit) })}
+            {item.retention.keepLastPerUnit > 1 ? t('target.retentionPolicy', { days: i18n.number(item.retention.days), keep: i18n.number(item.retention.keepLastPerUnit) }) : i18n.plural('target.retentionDays', item.retention.days)}
           {:else}
             {t('target.retentionDefault')}
           {/if}

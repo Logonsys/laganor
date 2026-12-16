@@ -451,6 +451,8 @@ public static class SourceEndpoints
         _ => OperationState.Failed,
     };
 
+    public const string ContainerSuffix = ".container";
+
     public static PreflightCheckDto CheckDto(PreflightCheck check, string? engineId, string? engineName = null, IReadOnlyDictionary<string, string>? extra = null)
     {
         ArgumentNullException.ThrowIfNull(check);
@@ -477,9 +479,11 @@ public static class SourceEndpoints
         };
     }
 
-    private static string? FixText(string finding, string? engineId, IReadOnlyDictionary<string, string> arguments, string engineName)
+    private static string? FixText(string finding, string? engineId, Dictionary<string, string> arguments, string engineName)
     {
-        var fix = DiagnosticText.Fix(finding, engineId);
+        var inContainer = arguments.TryGetValue(PreflightArguments.AgentKind, out var agentKind) && agentKind == PreflightArguments.AgentInContainer;
+        var fix = (inContainer && finding == PreflightFindings.StagingNotWritable ? DiagnosticText.Fix(finding + ContainerSuffix, engineId) : null)
+                  ?? DiagnosticText.Fix(finding, engineId);
         if (fix is null)
         {
             return null;

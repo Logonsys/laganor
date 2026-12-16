@@ -62,7 +62,8 @@ describe('target form', () => {
     expect(request.bandwidthLimitBytesPerSecond).toBe(40_000_000);
     expect(request.bandwidthWindow).toEqual({ days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'], from: '08:00', to: '18:00' });
     expect(request.retry).toEqual({ maxAttempts: 4, initialDelaySeconds: 2, maxDelaySeconds: 60 });
-    expect(request.retention).toEqual({ keepDaily: 7, keepWeekly: 5, keepMonthly: 12, keepYearly: 0 });
+    expect(request.retention).toEqual({ days: 30, keepLastPerUnit: 1 });
+    expect(toTargetRequest({ ...form, retentionMode: 'tiers' }, s3Kind).retention).toEqual({ keepDaily: 7, keepWeekly: 5, keepMonthly: 12, keepYearly: 0 });
     expect(snapshotTarget({ ...request, secrets: null })).not.toContain('xyz');
   });
 
@@ -89,9 +90,11 @@ describe('target form', () => {
 
   it('knows when a short rule waits for a longer lock', () => {
     const form = { ...emptyTargetForm(s3Kind), lockOn: true, lockDays: '30' };
-    expect(retentionWaitsForLock(form)).toBe(true);
-    expect(retentionWaitsForLock({ ...form, keepDaily: '45' })).toBe(false);
-    expect(retentionWaitsForLock({ ...form, lockOn: false })).toBe(false);
+    expect(retentionWaitsForLock(form)).toBe(false);
+    expect(retentionWaitsForLock({ ...form, keepDays: '14' })).toBe(true);
+    expect(retentionWaitsForLock({ ...form, retentionMode: 'tiers' })).toBe(true);
+    expect(retentionWaitsForLock({ ...form, retentionMode: 'tiers', keepDaily: '45' })).toBe(false);
+    expect(retentionWaitsForLock({ ...form, keepDays: '14', lockOn: false })).toBe(false);
   });
 
   it('parses limits, times and day ranges', () => {

@@ -36,7 +36,10 @@ public static class JobCodes
     ];
 }
 
-public sealed record JobScheduleDto(ScheduleRepeat Repeat, IReadOnlyList<DayOfWeek> Days, string At, int Interval, string? Cron, string Canonical);
+public sealed record JobScheduleDto(ScheduleRepeat Repeat, IReadOnlyList<DayOfWeek> Days, string At, int Interval, string? Cron, string Canonical)
+{
+    public IReadOnlyList<string> Times { get; init; } = [];
+}
 
 public sealed record JobScopeDto(JobScopeMode Mode, IReadOnlyList<string> Databases);
 
@@ -292,6 +295,8 @@ public sealed class JobScheduleRequest
     public List<DayOfWeek>? Days { get; set; }
 
     public string? At { get; set; }
+
+    public List<string>? Times { get; set; }
 
     public int? Interval { get; set; }
 

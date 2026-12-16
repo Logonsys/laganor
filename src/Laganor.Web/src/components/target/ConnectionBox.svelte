@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { formatBytes } from '../../lib/format';
   import { i18n, t } from '../../lib/i18n.svelte';
+  import { kindGuideFor } from '../../lib/kindGuide';
   import { redirectHostProblem, tunnelTo, type ConsoleLocation } from '../../lib/redirectAddress';
   import { fieldsBeforeAccount, missingFields } from '../../lib/targetAccount';
   import { hostKeySetting, type TargetDraftState } from '../../lib/targetDraft.svelte';
@@ -22,6 +23,7 @@
   const fields = $derived((kind?.description.fields ?? []).filter((field) => field.kind !== 'switch' && isVisible(field, form.values)));
   const switches = $derived((kind?.description.fields ?? []).filter((field) => field.kind === 'switch' && isVisible(field, form.values)));
   const test = $derived(target.test);
+  const guide = $derived(kind === null ? null : kindGuideFor(form.kind, form.values, i18n.language));
   const hostKey = $derived(target.hostKey);
   const pinned = $derived(typeof form.values[hostKeySetting] === 'string' ? (form.values[hostKeySetting] as string) : '');
   const accountField = $derived(fields.find((field) => field.kind === 'authorization') ?? null);
@@ -78,6 +80,15 @@
   {#if kind === null}
     <p class="msg">{t('addTarget.connection.chooseKind')}</p>
   {:else if part === 'fields'}
+    {#if guide !== null}
+      <div class="kind-guide" role="note" aria-labelledby="t-guide-title">
+        <p><strong id="t-guide-title">{t(`${guide.key}.title`)}</strong> <a href={guide.siteUrl} target="_blank" rel="noopener noreferrer">{guide.site}</a></p>
+        <ol>
+          {#each guide.steps as step (step)}<li>{t(`${guide.key}.step${step}`)}</li>{/each}
+        </ol>
+        <p><a href={guide.docsUrl} target="_blank" rel="noopener noreferrer">{t('addTarget.guide.more')}</a></p>
+      </div>
+    {/if}
     <div class="f">
       {#each fields.filter((item) => item.kind !== 'authorization') as field (field.name)}
         {#if accountField !== null && field === firstPlain}

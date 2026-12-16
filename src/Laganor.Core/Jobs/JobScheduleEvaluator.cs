@@ -64,7 +64,7 @@ public static class JobScheduleEvaluator
         ArgumentNullException.ThrowIfNull(schedule);
         if (schedule.Repeat == ScheduleRepeat.OnDays)
         {
-            return [schedule.At];
+            return schedule.DailyTimes;
         }
 
         var step = schedule.Step.Ticks;

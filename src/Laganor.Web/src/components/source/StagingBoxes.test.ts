@@ -93,6 +93,26 @@ const staging: PreflightCheck = {
   technicalDetail: null
 };
 
+describe('starting the form', () => {
+  it('keeps what was typed before the engines were loaded', () => {
+    const state = new SourceDraftState(() => [sqlServer], i18n.t);
+    state.form = { ...state.form, name: 'ERP', host: 'sql-01', port: '1434', portEdited: true };
+
+    state.start(sqlServer);
+
+    expect(state.form).toMatchObject({ engine: 'sqlserver', name: 'ERP', host: 'sql-01', port: '1434', signIn: 'service-account' });
+  });
+
+  it('uses the default port when none was typed', () => {
+    const state = new SourceDraftState(() => [sqlServer], i18n.t);
+    state.form = { ...state.form, name: 'ERP' };
+
+    state.start(sqlServer);
+
+    expect(state.form).toMatchObject({ name: 'ERP', port: '1433' });
+  });
+});
+
 function source(): SourceDraftState {
   const state = new SourceDraftState(() => [sqlServer], i18n.t);
   state.start(sqlServer);

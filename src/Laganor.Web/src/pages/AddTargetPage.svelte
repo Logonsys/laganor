@@ -12,6 +12,7 @@
   import { allows } from '../lib/permissions';
   import { hrefFor, paths, router } from '../lib/router.svelte';
   import { backTarget, continueTarget, isReachable, resolveStep } from '../lib/setup';
+  import { retentionProblem } from '../lib/retention';
   import { identifierProblem } from '../lib/sourceForm';
   import { fieldsBeforeAccount, missingFields } from '../lib/targetAccount';
   import { TargetDraftState } from '../lib/targetDraft.svelte';
@@ -123,10 +124,8 @@
   const transferDone = $derived(
     !target.form.limitOn || (megabytes(target.form.limitMegabytes) !== null && validTime(target.form.from) && validTime(target.form.to) && daysInRange(target.form.days) !== null)
   );
-  const retentionDone = $derived.by(() => {
-    const values = [target.form.keepDaily, target.form.keepWeekly, target.form.keepMonthly, target.form.keepYearly].map(wholeNumber);
-    return values.every((value) => value !== null) && values.some((value) => (value ?? 0) > 0);
-  });
+  const retentionIssue = $derived(retentionProblem(target.form));
+  const retentionDone = $derived(retentionIssue === null);
   const steps = $derived(
     targetSteps({
       hasAccount,
@@ -202,8 +201,8 @@
     if (shownKey === 'transfer' && !transferDone) {
       return t('addTarget.wizard.needTransfer');
     }
-    if (shownKey === 'retention' && !retentionDone) {
-      return t('addTarget.retention.keepsNothing');
+    if (shownKey === 'retention' && retentionIssue !== null) {
+      return t(retentionIssue === 'keepsNothing' ? 'addTarget.retention.keepsNothing' : retentionIssue === 'daysRange' ? 'addTarget.retention.daysRange' : 'addTarget.retention.invalid');
     }
     return '';
   });
@@ -248,7 +247,9 @@
     });
     rows.push({
       key: 'retention',
-      text: t('addTarget.review.retention', { daily: form.keepDaily, weekly: form.keepWeekly, monthly: form.keepMonthly, yearly: form.keepYearly })
+      text: form.retentionMode === 'days'
+        ? i18n.plural('addTarget.review.retentionDays', wholeNumber(form.keepDays) ?? 0)
+        : t('addTarget.review.retention', { daily: form.keepDaily, weekly: form.keepWeekly, monthly: form.keepMonthly, yearly: form.keepYearly })
     });
     return rows;
   });

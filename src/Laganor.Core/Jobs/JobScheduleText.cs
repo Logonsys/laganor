@@ -9,9 +9,14 @@ public static class JobScheduleText
     public static string Canonical(JobSchedule schedule)
     {
         ArgumentNullException.ThrowIfNull(schedule);
-        return ToCron(schedule) ?? string.Create(
-            CultureInfo.InvariantCulture,
-            $"PT{(int)schedule.Step.TotalMinutes}M@{schedule.At:HH\\:mm} {Days(schedule.Days)}");
+        if (ToCron(schedule) is { } cron)
+        {
+            return cron;
+        }
+
+        return schedule.Repeat == ScheduleRepeat.OnDays
+            ? string.Create(CultureInfo.InvariantCulture, $"T@{string.Join(",", schedule.DailyTimes.Select(t => t.ToString("HH:mm", CultureInfo.InvariantCulture)))} {Days(schedule.Days)}")
+            : string.Create(CultureInfo.InvariantCulture, $"PT{(int)schedule.Step.TotalMinutes}M@{schedule.At:HH\\:mm} {Days(schedule.Days)}");
     }
 
     public static string? ToCron(JobSchedule schedule)
@@ -23,7 +28,13 @@ public static class JobScheduleText
             case ScheduleRepeat.Cron:
                 return schedule.Cron?.Trim();
             case ScheduleRepeat.OnDays:
-                return string.Create(CultureInfo.InvariantCulture, $"0 {schedule.At.Minute} {schedule.At.Hour} ? * {days}");
+                var times = schedule.DailyTimes;
+                if (times.Any(t => t.Minute != times[0].Minute))
+                {
+                    return null;
+                }
+
+                return string.Create(CultureInfo.InvariantCulture, $"0 {times[0].Minute} {string.Join(",", times.Select(t => t.Hour))} ? * {days}");
             case ScheduleRepeat.EveryHours:
                 var hourPhase = schedule.At.Hour % schedule.Interval;
                 return string.Create(CultureInfo.InvariantCulture, $"0 {schedule.At.Minute} {hourPhase}/{schedule.Interval} ? * {days}");

@@ -13,10 +13,13 @@ import {
   quantity,
   rangeSegments,
   missedStartText,
+  retentionText,
   rowTint,
   savePlan,
+  scheduleRequest,
   scheduleText,
   simplifyCron,
+  timesProblem,
   toJobRequest,
   weekSentences,
   withKind,
@@ -100,6 +103,30 @@ describe('schedule text', () => {
     expect(cronOf({ repeat: 'every-hours', days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'], at: '03:00', interval: '6' })).toBe('0 0 3/6 ? * *');
     expect(cronOf({ repeat: 'every-minutes', days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'], at: '00:05', interval: '15' })).toBe('0 5/15 * ? * *');
     expect(cronOf({ repeat: 'every-minutes', days: ['monday'], at: '00:00', interval: '90' })).toBe('');
+  });
+
+  it('starts at several times of the chosen days', () => {
+    const form = { repeat: 'on-days' as const, days: ['monday' as const], at: '22:00, 08:00 12:00;16:00', interval: '1', cron: '' };
+
+    expect(scheduleRequest(form)).toEqual({ repeat: 'on-days', days: ['monday'], at: '22:00', times: ['22:00', '08:00', '12:00', '16:00'], interval: 1 });
+    expect(cronOf(form)).toBe('0 0 8,12,16,22 ? * MON');
+    expect(cronOf({ ...form, at: '08:00, 12:30' })).toBe('');
+    expect(scheduleText({ repeat: 'on-days', days: [], at: '08:00, 12:00, 16:00', interval: 1 }, en)).toBe('Every day at 08:00, 12:00, and 16:00');
+    expect(simplifyCron('0 0 8,12,16,22 ? * *')).toEqual({ repeat: 'on-days', days: expect.any(Array), at: '08:00, 12:00, 16:00, 22:00', interval: 1 });
+    expect(formOf(job({ schedule: { repeat: 'on-days', days: ['monday'], at: '08:00', times: ['08:00', '16:00'], interval: 1, cron: null, canonical: '0 0 8,16 ? * MON' } })).at).toBe('08:00, 16:00');
+  });
+
+  it('names what is wrong with the times', () => {
+    expect(timesProblem('08:00, 25:00')).toBe('invalid');
+    expect(timesProblem('')).toBe('invalid');
+    expect(timesProblem('8:00, 08:00')).toBe('repeated');
+    expect(timesProblem(Array.from({ length: 25 }, (_, i) => `00:${String(i).padStart(2, '0')}`).join(','))).toBe('tooMany');
+    expect(timesProblem('08:00, 16:00')).toBeNull();
+  });
+
+  it('describes a day rule that keeps every backup of the last days', () => {
+    expect(retentionText({ days: 30, keepLastPerUnit: 1, keepDaily: null, keepWeekly: null, keepMonthly: null, keepYearly: null }, en)).toBe('every backup of the last 30 days');
+    expect(retentionText({ days: 14, keepLastPerUnit: 7, keepDaily: null, keepWeekly: null, keepMonthly: null, keepYearly: null }, en)).toBe('14 days, at least the last 7 per database');
   });
 
   it('writes quantities with a non-breaking space and singular forms', () => {

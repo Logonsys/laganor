@@ -40,7 +40,7 @@ the cron of the request or of the global schedule.
 
 | `repeat` | Fields | Starts |
 |---|---|---|
-| `on-days` | `days` (empty: every day), `at` (`HH:mm`) | on each listed day at the local time `at` |
+| `on-days` | `days` (one to seven days), `at` (`HH:mm`) or `times` (1 to 24 distinct `HH:mm` values; `at` is then the earliest) | on each listed day at the local time `at`, or at each of `times` |
 | `every-hours` | `interval` (1 to 23), `at`, `days` | every `interval` hours, phase-anchored at `at` (the local times that differ from `at` by a multiple of the interval), on the listed days |
 | `every-minutes` | `interval` (1 to 720), `at`, `days` | the same in minutes |
 | `cron` | `cron` (Quartz syntax with seconds, at most 128 characters) | the cron expression |
@@ -59,7 +59,11 @@ section. Local times are converted with these rules:
 
 `canonical` is the schedule as one string: the cron expression when the
 schedule has a cron form (for example `0 0 0/6 ? * *` or `0 0 3 ? * MON`), and
-otherwise `PT<minutes>M@HH:mm <days>` (for example `PT90M@03:00 *`).
+otherwise `PT<minutes>M@HH:mm <days>` (for example `PT90M@03:00 *`). Several
+times of day share one cron form when their minutes are equal (`0 0 8,12,16,22 ? * *`)
+and are written `T@<times> <days>` otherwise (for example `T@08:00,12:30 MON,FRI`).
+The response lists the times of an `on-days` schedule in `times`; a request with
+`at` and without `times` sets one time.
 
 ### 1.2 Scope
 

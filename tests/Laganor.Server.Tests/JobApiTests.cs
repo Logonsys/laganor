@@ -211,6 +211,32 @@ public sealed class JobApiTests
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
     }
 
+    private static readonly string[] _monday = ["monday"];
+    private static readonly string[] _fourTimes = ["22:00", "08:00", "12:00", "16:00"];
+    private static readonly string[] _badTimes = ["08:00", "8 pm", "08:00"];
+
+    [Fact]
+    public async Task AJobStartsAtSeveralTimesOfTheChosenDays()
+    {
+        await using var world = await JobWorld.CreateAsync();
+
+        var created = await world.CreateJobAsync(new { name = "Four a day", kind = "full", schedule = new { repeat = "on-days", days = _everyDay, times = _fourTimes } });
+        var schedule = created.GetProperty("schedule");
+        Assert.Equal(["08:00", "12:00", "16:00", "22:00"], schedule.GetProperty("times").EnumerateArray().Select(t => t.GetString()));
+        Assert.Equal("08:00", schedule.GetProperty("at").GetString());
+        Assert.Equal("0 0 8,12,16,22 ? * *", schedule.GetProperty("canonical").GetString());
+
+        using var get = await world.Admin.GetAsync("/api/v1/sources/erp/jobs/four-a-day");
+        using var single = await world.Admin.PutAsync("/api/v1/sources/erp/jobs/four-a-day", new { schedule = new { repeat = "on-days", days = _monday, at = "09:30" } }, get.ETag());
+        var changed = (await single.Body()).GetProperty("schedule");
+        Assert.Equal(["09:30"], changed.GetProperty("times").EnumerateArray().Select(t => t.GetString()));
+
+        using var invalid = await world.Admin.PostAsync("/api/v1/sources/erp/jobs", new { name = "Bad times", kind = "full", schedule = new { repeat = "on-days", days = _monday, times = _badTimes } });
+        var errors = (await invalid.Body()).GetProperty("errors").EnumerateArray().Select(e => e.GetProperty("field").GetString()).ToList();
+        Assert.Contains("schedule.times[1]", errors);
+        Assert.Contains("schedule.times", errors);
+    }
+
     [Fact]
     public async Task AJobCanCoverTheWholeServerWhereTheEngineBacksItUpAsOne()
     {

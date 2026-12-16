@@ -24,6 +24,7 @@ public sealed class JobSchedule
     public const int MaxIntervalHours = 23;
     public const int MaxIntervalMinutes = 720;
     public const int MaxCronLength = 128;
+    public const int MaxTimes = 24;
 
     public static IReadOnlyList<DayOfWeek> EveryDay { get; } =
     [
@@ -36,6 +37,8 @@ public sealed class JobSchedule
 
     public TimeOnly At { get; set; } = new(3, 0);
 
+    public List<TimeOnly> Times { get; set; } = [];
+
     public int Interval { get; set; } = 1;
 
     public string? Cron { get; set; }
@@ -47,16 +50,20 @@ public sealed class JobSchedule
         Repeat = Repeat,
         Days = [.. Days],
         At = At,
+        Times = [.. Times],
         Interval = Interval,
         Cron = Cron,
     };
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<TimeOnly> DailyTimes => Times.Count > 0 ? [.. Times.Distinct().Order()] : [At];
 
     [System.Text.Json.Serialization.JsonIgnore]
     public TimeSpan Step => Repeat switch
     {
         ScheduleRepeat.EveryHours => TimeSpan.FromHours(Interval),
         ScheduleRepeat.EveryMinutes => TimeSpan.FromMinutes(Interval),
-        _ => TimeSpan.FromDays(1),
+        _ => TimeSpan.FromDays(1) / DailyTimes.Count,
     };
 
     public IEnumerable<string> Validate()
@@ -73,6 +80,12 @@ public sealed class JobSchedule
             case ScheduleRepeat.EveryHours when Interval is < 1 or > MaxIntervalHours:
             case ScheduleRepeat.EveryMinutes when Interval is < 1 or > MaxIntervalMinutes:
                 yield return "interval";
+                break;
+            case ScheduleRepeat.OnDays when Times.Count > MaxTimes || Times.Distinct().Count() != Times.Count:
+                yield return "times";
+                break;
+            case ScheduleRepeat.EveryHours or ScheduleRepeat.EveryMinutes when Times.Count > 0:
+                yield return "times";
                 break;
             case ScheduleRepeat.OnDays:
             case ScheduleRepeat.EveryHours:

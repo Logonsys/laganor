@@ -2,8 +2,10 @@
   import type { TargetKeep } from '../../../lib/api/types';
   import { formatBytes } from '../../../lib/format';
   import { i18n, t } from '../../../lib/i18n.svelte';
+  import Segmented from '../../Segmented.svelte';
   import { lockText, materializeTargets, reachText, retentionForm, retentionText, zonedShort, type JobDraft, type RetentionForm, type TextKit } from '../../../lib/jobs';
   import type { JobsPageState } from '../../../lib/jobsPage.svelte';
+  import { retentionFieldsOf, retentionModes, type RetentionMode, type TierKey } from '../../../lib/retention';
 
   interface Props {
     jobs: JobsPageState;
@@ -17,7 +19,8 @@
   const index = $derived(jobs.drafts.findIndex((item) => item.key === draft.key));
   const rows = $derived(jobs.plan !== null && jobs.plan.keep.length === jobs.drafts.length ? (jobs.plan.keep[index]?.targets ?? null) : null);
   let editing = $state<string | null>(null);
-  const tiers: { key: keyof RetentionForm; label: string }[] = [
+  const modes = $derived(retentionModes.map((mode) => ({ value: mode, label: t(`addTarget.retention.mode.${mode}`) })));
+  const tiers: { key: TierKey; label: string }[] = [
     { key: 'keepDaily', label: 'jobs.keep.daily' },
     { key: 'keepWeekly', label: 'jobs.keep.weekly' },
     { key: 'keepMonthly', label: 'jobs.keep.monthly' },
@@ -47,14 +50,14 @@
   function startEditing(row: TargetKeep): void {
     const entry = entryFor(row.targetId);
     if (entry?.retention == null) {
-      change(row, { retention: retentionForm(row.retention) ?? { keepDaily: '7', keepWeekly: '0', keepMonthly: '0', keepYearly: '0' } });
+      change(row, { retention: retentionFieldsOf(row.retention) });
     }
     editing = row.targetId;
   }
 
-  function setTier(row: TargetKeep, key: keyof RetentionForm, value: string): void {
-    const current = entryFor(row.targetId)?.retention ?? retentionForm(row.retention) ?? { keepDaily: '0', keepWeekly: '0', keepMonthly: '0', keepYearly: '0' };
-    change(row, { retention: { ...current, [key]: value } });
+  function setRetention(row: TargetKeep, patch: Partial<RetentionForm>): void {
+    const current = entryFor(row.targetId)?.retention ?? retentionForm(row.retention) ?? retentionFieldsOf(null);
+    change(row, { retention: { ...current, ...patch } });
   }
 
   function sourceText(row: TargetKeep): string {
@@ -143,10 +146,17 @@
             <tr class="editrow">
               <td colspan="7">
                 <div class="f short" role="group" aria-label={t('jobs.keep.editLabel', { name: row.targetName })}>
-                  {#each tiers as tier (tier.key)}
-                    <label for="k-{row.targetId}-{tier.key}">{t(tier.label)}</label>
-                    <input id="k-{row.targetId}-{tier.key}" type="text" class="mono num" inputmode="numeric" autocomplete="off" value={entry?.retention?.[tier.key] ?? ''} aria-invalid={problem !== null} oninput={(event) => setTier(row, tier.key, event.currentTarget.value)} />
-                  {/each}
+                  <span id="k-{row.targetId}-mode">{t('addTarget.retention.mode')}</span>
+                  <Segmented name="k-{row.targetId}-mode" label={t('addTarget.retention.mode')} options={modes} value={entry?.retention?.retentionMode ?? 'days'} onchange={(value: RetentionMode) => setRetention(row, { retentionMode: value })} />
+                  {#if (entry?.retention?.retentionMode ?? 'days') === 'days'}
+                    <label for="k-{row.targetId}-days">{t('addTarget.retention.daysLabel')}</label>
+                    <input id="k-{row.targetId}-days" type="text" class="mono num" inputmode="numeric" autocomplete="off" value={entry?.retention?.keepDays ?? ''} aria-invalid={problem !== null} oninput={(event) => setRetention(row, { keepDays: event.currentTarget.value })} />
+                  {:else}
+                    {#each tiers as tier (tier.key)}
+                      <label for="k-{row.targetId}-{tier.key}">{t(tier.label)}</label>
+                      <input id="k-{row.targetId}-{tier.key}" type="text" class="mono num" inputmode="numeric" autocomplete="off" value={entry?.retention?.[tier.key] ?? ''} aria-invalid={problem !== null} oninput={(event) => setRetention(row, { [tier.key]: event.currentTarget.value })} />
+                    {/each}
+                  {/if}
                   {#if problem !== null}<p class="error">{problem}</p>{/if}
                   <span></span>
                   <span class="hint">{t('jobs.keep.editHint')}</span>

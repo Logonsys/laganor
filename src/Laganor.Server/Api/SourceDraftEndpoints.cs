@@ -904,7 +904,7 @@ public static class SourceDraftEndpoints
         DraftChecksDto? checks = null;
         if (draft.Preflight is { } run)
         {
-            var extra = run.NetworkAccount is null ? null : new Dictionary<string, string> { [PreflightArguments.NetworkAccount] = run.NetworkAccount };
+            var extra = Extra(run.NetworkAccount, services.Machine.Describe().Kind);
             checks = new DraftChecksDto(run.RunUtc, run.Revision == draft.Revision, run.Report.Errors, run.Report.Warnings, Result(run.Report, engine.Id, engineName, extra));
         }
 
@@ -948,7 +948,23 @@ public static class SourceDraftEndpoints
         => new(report.Ready, report.Errors, report.Warnings, [.. report.Checks.Select(c => SourceEndpoints.CheckDto(c, engineId, engineName, extra))]);
 
     private static Dictionary<string, string>? Extra(StagingAssessment assessment)
-        => assessment.SeenAs is null ? null : new Dictionary<string, string> { [PreflightArguments.NetworkAccount] = assessment.SeenAs };
+        => Extra(assessment.SeenAs, assessment.Agent.Kind);
+
+    private static Dictionary<string, string>? Extra(string? networkAccount, MachineKind agentKind)
+    {
+        var extra = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (networkAccount is not null)
+        {
+            extra[PreflightArguments.NetworkAccount] = networkAccount;
+        }
+
+        if (agentKind == MachineKind.Container)
+        {
+            extra[PreflightArguments.AgentKind] = PreflightArguments.AgentInContainer;
+        }
+
+        return extra.Count == 0 ? null : extra;
+    }
 
     private static async Task<(StagingAssessment Assessment, DiagnosticDto? Diagnostic)> AssessAsync(SourceDraft draft, DraftServices services, CancellationToken cancellationToken)
     {

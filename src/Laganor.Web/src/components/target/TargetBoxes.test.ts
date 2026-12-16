@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PreflightCheck, TargetDraft } from '../../lib/api/types';
 import { i18n } from '../../lib/i18n.svelte';
@@ -94,7 +95,7 @@ describe('add storage target boxes', () => {
     expect(screen.queryByLabelText('Locked for')).toBeNull();
     await fireEvent.click(screen.getByRole('switch', { name: 'Lock every backup written here (S3 Object Lock)' }));
     expect((screen.getByLabelText('Locked for') as HTMLSelectElement).value).toBe('30');
-    expect(screen.getByText('A rule that keeps backups for fewer than 30 days waits until the lock ends.')).toBeTruthy();
+    expect(screen.getByText('Every backup is kept for at least 30 days, so retention never waits for the lock.')).toBeTruthy();
     expect(screen.getByText('Nobody can remove it.')).toBeTruthy();
     expect(screen.getByText('Locked backups are paid for until the lock ends, even if the source is removed.')).toBeTruthy();
   });
@@ -122,16 +123,30 @@ describe('add storage target boxes', () => {
     expect(screen.getByText('Monday to Thursday')).toBeTruthy();
   });
 
-  it('explains every retention number from its value', async () => {
+  it('keeps every backup of the last days by default and says when a backup is deleted', async () => {
     const target = state();
     render(RetentionBox, { props: { target } });
+    expect((screen.getByLabelText('Days') as HTMLInputElement).value).toBe('30');
+    expect(screen.getByText('every backup of the last 30 days')).toBeTruthy();
+    expect(screen.getByText('A backup is deleted 30 days after it was taken.')).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('Days'), { target: { value: '0' } });
+    expect(screen.getAllByText('Enter a number from 1 to 3650.').length).toBeGreaterThan(0);
+    expect(target.form.keepDays).toBe('0');
+  });
+
+  it('explains every calendar number from its value and how far back the rows reach', async () => {
+    const target = state();
+    render(RetentionBox, { props: { target } });
+    await fireEvent.click(screen.getByRole('radio', { name: 'Thin out by calendar' }));
+    expect(screen.getByText('A backup stays if it matches one of the rows; all others are deleted.')).toBeTruthy();
     expect(screen.getByText('newest backup of each of the last 7 days')).toBeTruthy();
     expect(screen.getByText('first backup of each of the last 5 weeks')).toBeTruthy();
     expect(screen.getByText('first backup of each of the last 12 months')).toBeTruthy();
     expect(screen.getByText('none')).toBeTruthy();
+    expect(screen.getByText('At most 24 restore points per database; the oldest about 12 months ago.')).toBeTruthy();
     await fireEvent.input(screen.getByLabelText('Keep yearly'), { target: { value: '1' } });
     expect(screen.getByText('first backup of this year')).toBeTruthy();
-    expect(screen.getByText('Differential and log backups are kept as long as the full backup they depend on.')).toBeTruthy();
+    expect(screen.getByText('Differential and log backups stay as long as the full backup they depend on. The newest successful backup of every database is never deleted.')).toBeTruthy();
   });
 
   it('shows the warning with the switch to acknowledge it and a link to check again', () => {
@@ -223,6 +238,29 @@ describe('add storage target boxes', () => {
     render(ConnectionBox, { props: { target, part: 'account', location: { hostname: 'backup.example.com', port: '8443', protocol: 'https:' } } });
     expect(screen.getByText('Publish the app first.')).toBeTruthy();
     expect(screen.queryByText(/refuse a redirect address/)).toBeNull();
+  });
+
+  it('lists the preparation steps in Google Cloud for the kind of Google Drive account', async () => {
+    const driveKind = {
+      ...s3Kind,
+      kind: 'google-drive',
+      description: {
+        ...s3Kind.description,
+        displayName: 'Google Drive',
+        fields: []
+      }
+    } as unknown as typeof s3Kind;
+    const target = new TargetDraftState(() => [driveKind], (key) => key);
+    target.start(driveKind);
+
+    render(ConnectionBox, { props: { target, part: 'fields', location: { hostname: 'backup.example.com', port: '8443', protocol: 'https:' } } });
+    const guide = screen.getByRole('note');
+    expect(guide.textContent).toContain('Google Auth Platform, Clients: create a client of type Web application');
+    expect(screen.getByRole('link', { name: 'console.cloud.google.com' }).getAttribute('href')).toBe(['https:', '', 'console.cloud.google.com'].join('/'));
+    expect(screen.getByRole('link', { name: 'Step-by-step guide' }).getAttribute('href')).toBe(['https:', '', 'laganor.com/docs/storage-google-drive/'].join('/'));
+    target.form = { ...target.form, values: { ...target.form.values, account: 'shared-drive' } };
+    await tick();
+    expect(screen.getByRole('note').textContent).toContain('IAM & Admin, Service accounts');
   });
 
   it('keeps the connection step done when a later step changes and opens it again when a connection field changes', async () => {

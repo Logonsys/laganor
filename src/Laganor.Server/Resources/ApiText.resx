@@ -855,6 +855,9 @@
   <data name="core.staging-not-writable.fix" xml:space="preserve">
     <value>Give the Laganor service account write access to the staging directory.</value>
   </data>
+  <data name="core.staging-not-writable.container.fix" xml:space="preserve">
+    <value>Laganor runs in a container, where only mounted folders are writable. Mount the share at {agentPath} in compose.override.yaml next to compose.yaml (see the installation guide for containers, staging), then run docker compose up -d.</value>
+  </data>
   <data name="core.staging-writable" xml:space="preserve">
     <value>The staging directory is writable.</value>
   </data>
@@ -1228,7 +1231,7 @@
     <value>Client ID</value>
   </data>
   <data name="storage-field.google-drive.clientId.hint" xml:space="preserve">
-    <value>In the Google Cloud console: enable the Google Drive API, set up Google Auth Platform, then under Clients create a client of type Web application and add the redirect address above to its Authorized redirect URIs. The ID ends in .apps.googleusercontent.com.</value>
+    <value>The ID ends in .apps.googleusercontent.com.</value>
   </data>
   <data name="storage-field.google-drive.deleteMode" xml:space="preserve">
     <value>Deleted backups</value>

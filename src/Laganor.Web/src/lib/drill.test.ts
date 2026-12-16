@@ -31,7 +31,7 @@ describe('the drill plan form', () => {
     const form = drillFormOf(plan);
     expect(drillRequestOf(form)).toEqual({
       enabled: true,
-      schedule: { repeat: 'on-days', days: ['sunday'], at: '04:00', interval: 1 },
+      schedule: { repeat: 'on-days', days: ['sunday'], at: '04:00', times: ['04:00'], interval: 1 },
       selection: 'one-at-a-time',
       databases: [],
       targetSourceId: 'erp',

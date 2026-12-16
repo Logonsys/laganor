@@ -601,7 +601,7 @@ async function addTargets(page: Page): Promise<void> {
   await wideVariants(page, 'target-06-folder-checks');
   await acknowledgeWarnings(checks);
   await saveTarget(page, 'nas-share', 'NAS share');
-  await expect(page.getByRole('main')).toContainText('daily 7, weekly 5, monthly 12, yearly 0');
+  await expect(page.getByRole('main')).toContainText('every backup of the last 30 days');
   const least = page.getByRole('region', { name: 'Least access' });
   await least.getByRole('button', { name: 'Show' }).click();
   await expect(least.locator('pre')).not.toBeEmpty();
@@ -701,7 +701,7 @@ async function addTargets(page: Page): Promise<void> {
     const protection = wizardCard(page);
     await expect(protection).toContainText('Versioning is off. Object Lock is not enabled.');
     await protection.getByRole('switch', { name: 'Lock every backup written here (S3 Object Lock)' }).check();
-    await expect(protection).toContainText('A rule that keeps backups for fewer than 30 days waits until the lock ends.');
+    await expect(protection).toContainText('Every backup is kept for at least 30 days, so retention never waits for the lock.');
     await singleLine(page, protection.getByRole('radiogroup', { name: 'Mode' }));
     await variants(page, 'target-15-s3-lock-unsupported');
     await checkChoices(page, 'add an S3 target with a lock');

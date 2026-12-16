@@ -7,6 +7,32 @@ text of its GitHub release.
 
 ## [Unreleased]
 
+## [1.2.0]
+
+### Added
+
+- Retention can keep every backup of the last N days; new targets keep 30
+  days. Thinning out by calendar stays available, and jobs can set either rule.
+- A job can start at several times of the chosen days, for example 08:00,
+  12:00, 16:00 and 22:00, without a cron expression.
+- The databases step has a switch that turns every user database on or off.
+- The Google Drive connection step lists the preparation in Google Cloud.
+
+### Changed
+
+- In a container, a staging folder that cannot be written points to mounting
+  the share in `compose.override.yaml`; the container guide has a verified SMB
+  example.
+- The Turkish texts call log backups "log" instead of the word that also means
+  daily.
+- The staging step says that a service account without a network identity
+  writes only to folders on its own machine.
+
+### Fixed
+
+- Values typed into the add source form before the engines were loaded were
+  lost.
+
 ## [1.1.0]
 
 ### Added

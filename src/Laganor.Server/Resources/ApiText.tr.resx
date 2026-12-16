@@ -855,6 +855,9 @@
   <data name="core.staging-not-writable.fix" xml:space="preserve">
     <value>Laganor hizmet hesabına hazırlık dizinine yazma erişimi verin.</value>
   </data>
+  <data name="core.staging-not-writable.container.fix" xml:space="preserve">
+    <value>Laganor bir container içinde çalışıyor; orada yalnızca bağlanan klasörlere yazılabilir. Paylaşımı compose.yaml dosyasının yanındaki compose.override.yaml ile {agentPath} konumuna bağlayın (container kurulum rehberi, hazırlık klasörü), ardından docker compose up -d çalıştırın.</value>
+  </data>
   <data name="core.staging-writable" xml:space="preserve">
     <value>Hazırlık dizini yazılabilir.</value>
   </data>
@@ -985,7 +988,7 @@
     <value>SQL Server kullanılabilirlik grubunun ikincil kopyasında fark yedeği almaz.</value>
   </data>
   <data name="sqlserver.ag-secondary-no-differential.fix" xml:space="preserve">
-    <value>Fark işlerini birincil kopyaya karşı çalıştırın ya da ikincilde günlük yedeği kullanın.</value>
+    <value>Fark işlerini birincil kopyaya karşı çalıştırın ya da ikincilde log yedeği kullanın.</value>
   </data>
   <data name="sqlserver.ag-some-elsewhere" xml:space="preserve">
     <value>Kullanılabilirlik grubu ayrıntıda adı geçen veritabanları için başka bir sunucuyu tercih ediyor; bu yüzden onların yedeği burada atlanır ve orada alınır.</value>
@@ -1228,7 +1231,7 @@
     <value>İstemci kimliği</value>
   </data>
   <data name="storage-field.google-drive.clientId.hint" xml:space="preserve">
-    <value>Google Cloud konsolunda: Google Drive API'yi etkinleştirin, Google Auth Platform'u kurun, ardından Clients altında türü Web application olan bir istemci oluşturup yukarıdaki yönlendirme adresini Authorized redirect URIs listesine ekleyin. Kimlik .apps.googleusercontent.com ile biter.</value>
+    <value>Kimlik .apps.googleusercontent.com ile biter.</value>
   </data>
   <data name="storage-field.google-drive.deleteMode" xml:space="preserve">
     <value>Silinen yedekler</value>
@@ -2623,7 +2626,7 @@
     <value>Bu veritabanını kapsayan işler hedefin izin verdiğinden daha seyrek çalışıyor.</value>
   </data>
   <data name="job.no-full-base" xml:space="preserve">
-    <value>Bu veritabanının fark ve günlük yedekleri bir tam yedek işi gerektirir; onu kapsayan bir tam yedek işi yok.</value>
+    <value>Bu veritabanının fark ve log yedekleri bir tam yedek işi gerektirir; onu kapsayan bir tam yedek işi yok.</value>
   </data>
   <data name="job.no-restore-drill" xml:space="preserve">
     <value>Bir geri yüklemenin ne kadar sürdüğünü henüz hiçbir geri yükleme tatbikatı ölçmedi.</value>
@@ -2638,7 +2641,7 @@
     <value>Yalnızca kopya olmayan son tam yedekten bu yana yapılan değişiklikler; geri yükleme o tam yedeği gerektirir.</value>
   </data>
   <data name="job.kind-meaning-log" xml:space="preserve">
-    <value>Önceki günlük yedeğinden bu yana tutulan değişiklik günlüğü; herhangi bir ana geri dönmeyi sağlar ve bir tam yedeğe kadar kesintisiz bir zincir gerektirir.</value>
+    <value>Önceki log yedeğinden bu yana tutulan değişiklik günlüğü; herhangi bir ana geri dönmeyi sağlar ve bir tam yedeğe kadar kesintisiz bir zincir gerektirir.</value>
   </data>
   <data name="job.scope-all" xml:space="preserve">
     <value>Bu kaynağın tüm veritabanları.</value>
@@ -2671,7 +2674,7 @@
     <value>Bu zincirin gerektirdiği bir yedek bu hedefte bulunmuyor; veritabanı yalnızca bu hedeften en son ana geri yüklenemez.</value>
   </data>
   <data name="core.chain-log-gap" xml:space="preserve">
-    <value>Günlük yedekleri kesintisiz değil: tutulan iki günlük yedeği arasında en az bir yedek eksik.</value>
+    <value>Log yedekleri kesintisiz değil: tutulan iki log yedeği arasında en az bir yedek eksik.</value>
   </data>
   <data name="core.chain-log-gap.fix" xml:space="preserve">
     <value>Yeni bir zincir başlatmak için tam yedek alın.</value>
@@ -2704,19 +2707,19 @@
     <value>Veritabanı motoru bu yedek türünü bildirmiyor.</value>
   </data>
   <data name="sqlserver.recovery-model-simple" xml:space="preserve">
-    <value>Veritabanı basit kurtarma modelini kullanıyor; günlük yedekleri mümkün değil.</value>
+    <value>Veritabanı basit kurtarma modelini kullanıyor; log yedekleri mümkün değil.</value>
   </data>
   <data name="sqlserver.recovery-model-simple.fix" xml:space="preserve">
-    <value>Veritabanını tam kurtarma modeline geçirip tam yedek alın ya da günlük işlerinin dışında bırakın.</value>
+    <value>Veritabanını tam kurtarma modeline geçirip tam yedek alın ya da log işlerinin dışında bırakın.</value>
   </data>
   <data name="sqlserver.master-full-only" xml:space="preserve">
     <value>SQL Server master veritabanı için yalnızca tam yedeğe izin verir.</value>
   </data>
   <data name="sqlserver.recovery-model-changed" xml:space="preserve">
-    <value>Günlük zinciri sıfırlandı, örneğin kurtarma modeli değiştirildi; günlük yedekleri önce yeni bir tam yedek gerektirir.</value>
+    <value>Log zinciri sıfırlandı, örneğin kurtarma modeli değiştirildi; log yedekleri önce yeni bir tam yedek gerektirir.</value>
   </data>
   <data name="sqlserver.log-chain-not-started" xml:space="preserve">
-    <value>Veritabanı tam kurtarma modeline geçtiğinden beri tam yedeği alınmadı; günlük yedekleri henüz başlayamaz.</value>
+    <value>Veritabanı tam kurtarma modeline geçtiğinden beri tam yedeği alınmadı; log yedekleri henüz başlayamaz.</value>
   </data>
   <data name="sqlserver.eligible-log" xml:space="preserve">
     <value>Yalnızca tam veya toplu günlüklü kurtarma modelindeki veritabanları</value>
@@ -2725,7 +2728,7 @@
     <value>master dışındaki tüm veritabanları</value>
   </data>
   <data name="sqlserver.chain-metadata-unavailable" xml:space="preserve">
-    <value>SQL Server yedeği aldı ancak günlük sıra numaraları okunamadı; yedek bir zincire yerleştirilemez.</value>
+    <value>SQL Server yedeği aldı ancak log sıra numaraları okunamadı; yedek bir zincire yerleştirilemez.</value>
   </data>
   <data name="sqlserver.chain-metadata-unavailable.fix" xml:space="preserve">
     <value>Yedekleme oturumunun msdb yedek geçmişini veya yedek başlığını okumasına izin verin.</value>
@@ -2791,10 +2794,10 @@
     <value>Bu veritabanının saklanan bir yedeği yok.</value>
   </data>
   <data name="core.restore-no-log-backups" xml:space="preserve">
-    <value>Bu veritabanının günlük yedeği yok; bu nedenle yalnızca yedeklerinden birinin alındığı ana geri yüklenebilir.</value>
+    <value>Bu veritabanının log yedeği yok; bu nedenle yalnızca yedeklerinden birinin alındığı ana geri yüklenebilir.</value>
   </data>
   <data name="core.restore-no-log-backups.fix" xml:space="preserve">
-    <value>İşler sekmesinde bu veritabanı için bir günlük yedeği işi ekleyin.</value>
+    <value>İşler sekmesinde bu veritabanı için bir log yedeği işi ekleyin.</value>
   </data>
   <data name="core.restore-point-before-earliest" xml:space="preserve">
     <value>Bu zaman, saklanan yedeklerin geri yükleyebileceği en erken andan önce.</value>
@@ -2803,7 +2806,7 @@
     <value>Bu zaman, saklanan yedeklerin geri yükleyebileceği en son andan sonra.</value>
   </data>
   <data name="core.restore-point-in-gap" xml:space="preserve">
-    <value>Saklanan yedekler bu zamana ulaşmıyor: aradaki bir günlük yedeği eksik.</value>
+    <value>Saklanan yedekler bu zamana ulaşmıyor: aradaki bir log yedeği eksik.</value>
   </data>
   <data name="core.restore-backup-not-restorable" xml:space="preserve">
     <value>Bu yedek geri yüklenemez: hiçbir depolama hedefinde saklanmıyor ya da eksik yedeklere ihtiyaç duyuyor.</value>

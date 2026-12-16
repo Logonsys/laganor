@@ -182,8 +182,8 @@
 
         <label for="j-at">{form.repeat === 'on-days' ? t('jobs.editor.at') : t('jobs.editor.from')}</label>
         <div class="stack">
-          <input id="j-at" type="text" class="mono num" inputmode="numeric" autocomplete="off" value={form.at} aria-invalid={issue('schedule.at') !== null} aria-describedby="j-at-hint" oninput={(event) => jobs.update(draft.key, { at: event.currentTarget.value }, true)} />
-          <span class="hint" id="j-at-hint">{dst ? t('jobs.editor.zoneDst', { zone }) : t('jobs.editor.zone', { zone })}</span>
+          <input id="j-at" type="text" class={form.repeat === 'on-days' ? 'mono narrow' : 'mono num'} inputmode={form.repeat === 'on-days' ? 'text' : 'numeric'} autocomplete="off" value={form.at} aria-invalid={issue('schedule.at') !== null} aria-describedby="j-at-hint" oninput={(event) => jobs.update(draft.key, { at: event.currentTarget.value }, true)} />
+          <span class="hint" id="j-at-hint">{form.repeat === 'on-days' ? `${t('jobs.editor.times')} ` : ''}{dst ? t('jobs.editor.zoneDst', { zone }) : t('jobs.editor.zone', { zone })}</span>
         </div>
         {#if issue('schedule.at') !== null}<p class="error">{issue('schedule.at')}</p>{/if}
       {/if}

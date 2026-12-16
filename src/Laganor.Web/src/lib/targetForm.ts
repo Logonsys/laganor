@@ -1,4 +1,5 @@
 import type { DayOfWeek, ExternalSecretReferenceRequest, StorageField, StorageKind, TargetDraft, TargetDraftRequest } from './api/types';
+import { defaultRetention, keepsDaysOf, retentionFieldsOf, retentionRequestOf, type RetentionFields } from './retention';
 import { choiceOf, referenceRequest, type SecretChoice } from './secretSources';
 import type { FieldIssue } from './setup';
 import { deriveIdentifier } from './sourceForm';
@@ -36,6 +37,9 @@ export interface TargetForm {
   parallel: string;
   retry: RetryChoice;
   storageClass: string;
+  retentionMode: RetentionFields['retentionMode'];
+  keepDays: string;
+  keepLast: number;
   keepDaily: string;
   keepWeekly: string;
   keepMonthly: string;
@@ -62,10 +66,7 @@ export function emptyTargetForm(kind: StorageKind | null): TargetForm {
     parallel: '',
     retry: 'retry-5',
     storageClass: '',
-    keepDaily: '7',
-    keepWeekly: '5',
-    keepMonthly: '12',
-    keepYearly: '0'
+    ...defaultRetention
   };
   return kind === null ? form : withKind(form, kind);
 }
@@ -181,12 +182,7 @@ export function toTargetRequest(form: TargetForm, kind: StorageKind | null): Tar
     name: form.name.trim(),
     id: form.identifierEdited ? form.identifier.trim() : null,
     settings: settings as TargetDraftRequest['settings'],
-    retention: {
-      keepDaily: wholeNumber(form.keepDaily) ?? 0,
-      keepWeekly: wholeNumber(form.keepWeekly) ?? 0,
-      keepMonthly: wholeNumber(form.keepMonthly) ?? 0,
-      keepYearly: wholeNumber(form.keepYearly) ?? 0
-    },
+    retention: retentionRequestOf(form),
     bandwidthLimitBytesPerSecond: form.limitOn ? (limit === null ? 0 : Math.round(limit * bytesPerMegabyte)) : null,
     bandwidthWindow: form.limitOn ? { days: [...form.days], from: form.from.trim(), to: form.to.trim() } : null,
     retry: { ...retryPolicies[form.retry] }
@@ -285,10 +281,7 @@ export function targetFormFromDraft(draft: TargetDraft, kind: StorageKind | null
     parallel: parallel ?? base.parallel,
     retry: retryChoiceOf(draft.retry.maxAttempts),
     storageClass: storageClass ?? base.storageClass,
-    keepDaily: String(retention?.keepDaily ?? 0),
-    keepWeekly: String(retention?.keepWeekly ?? 0),
-    keepMonthly: String(retention?.keepMonthly ?? 0),
-    keepYearly: String(retention?.keepYearly ?? 0)
+    ...retentionFieldsOf(retention)
   };
 }
 
@@ -310,7 +303,7 @@ export function isTargetDirty(form: TargetForm, initial: TargetForm, kind: Stora
     return true;
   }
   const typed = (value: TargetForm): string =>
-    JSON.stringify([value.limitOn, value.limitMegabytes, value.days, value.from, value.to, value.retry, value.keepDaily, value.keepWeekly, value.keepMonthly, value.keepYearly, value.lockOn]);
+    JSON.stringify([value.limitOn, value.limitMegabytes, value.days, value.from, value.to, value.retry, value.retentionMode, value.keepDays, value.keepDaily, value.keepWeekly, value.keepMonthly, value.keepYearly, value.lockOn]);
   if (typed(form) !== typed(initial)) {
     return true;
   }
@@ -324,8 +317,8 @@ export function isTargetDirty(form: TargetForm, initial: TargetForm, kind: Stora
 
 export function retentionWaitsForLock(form: TargetForm): boolean {
   const lock = wholeNumber(form.lockDays);
-  const daily = wholeNumber(form.keepDaily) ?? 0;
-  return form.lockOn && lock !== null && daily < lock;
+  const days = keepsDaysOf(form) ?? 0;
+  return form.lockOn && lock !== null && days < lock;
 }
 
 export function daysInRange(days: readonly DayOfWeek[]): { first: DayOfWeek; last: DayOfWeek } | null {

@@ -108,6 +108,45 @@ public sealed class JobScheduleEvaluatorTests
     }
 
     [Fact]
+    public void SeveralTimesOfDayStartOnEachChosenDayInOrder()
+    {
+        var schedule = Daily(22, 0);
+        schedule.Times = [new TimeOnly(16, 0), new TimeOnly(8, 0), new TimeOnly(12, 0), new TimeOnly(22, 0)];
+
+        var runs = JobScheduleEvaluator.Between(schedule, _istanbul, Utc(5, 4, 0), Utc(5, 5, 0));
+
+        Assert.Equal([Utc(5, 4, 5), Utc(5, 4, 9), Utc(5, 4, 13), Utc(5, 4, 19)], runs);
+        Assert.Equal("0 0 8,12,16,22 ? * *", JobScheduleText.Canonical(schedule));
+        Assert.Equal(TimeSpan.FromHours(6), schedule.Step);
+    }
+
+    [Fact]
+    public void TimesWithDifferentMinutesHaveNoCronForm()
+    {
+        var schedule = Daily(8, 0, DayOfWeek.Monday, DayOfWeek.Friday);
+        schedule.Times = [new TimeOnly(8, 0), new TimeOnly(12, 30)];
+
+        Assert.Null(JobScheduleText.ToCron(schedule));
+        Assert.Equal("T@08:00,12:30 MON,FRI", JobScheduleText.Canonical(schedule));
+        Assert.Equal([new TimeOnly(8, 0), new TimeOnly(12, 30)], JobScheduleEvaluator.TimesOfDay(schedule));
+    }
+
+    [Fact]
+    public void RepeatedTimesTooManyTimesAndTimesOnOtherRepeatsAreRefused()
+    {
+        var repeated = Daily(8, 0);
+        repeated.Times = [new TimeOnly(8, 0), new TimeOnly(8, 0)];
+        var many = Daily(0, 0);
+        many.Times = [.. Enumerable.Range(0, JobSchedule.MaxTimes + 1).Select(i => new TimeOnly(0, i))];
+        var hourly = new JobSchedule { Repeat = ScheduleRepeat.EveryHours, Interval = 4, Times = [new TimeOnly(8, 0)] };
+
+        Assert.Equal(["times"], repeated.Validate());
+        Assert.Equal(["times"], many.Validate());
+        Assert.Equal(["times"], hourly.Validate());
+        Assert.Empty(Daily(8, 0).Validate());
+    }
+
+    [Fact]
     public void AnIntervalThatDoesNotDivideAnHourHasNoCronForm()
     {
         var schedule = new JobSchedule { Repeat = ScheduleRepeat.EveryMinutes, Interval = 90 };

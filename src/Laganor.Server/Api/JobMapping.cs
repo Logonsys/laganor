@@ -171,6 +171,32 @@ public static class JobMapping
             }
         }
 
+        if (request.Times is { } times)
+        {
+            var parsed = new List<TimeOnly>();
+            for (var i = 0; i < times.Count; i++)
+            {
+                if (TryParseTime(times[i], out var time))
+                {
+                    parsed.Add(time);
+                }
+                else
+                {
+                    errors.Add((field + ".times[" + i.ToString(CultureInfo.InvariantCulture) + "]", ValidationCodes.InvalidFormat));
+                }
+            }
+
+            schedule.Times = parsed;
+            if (parsed.Count > 0)
+            {
+                schedule.At = parsed.Min();
+            }
+        }
+        else if (request.At is not null || schedule.Repeat != ScheduleRepeat.OnDays)
+        {
+            schedule.Times = [];
+        }
+
         schedule.Interval = request.Interval ?? schedule.Interval;
         schedule.Cron = request.Cron is { } cron ? cron.Trim() : schedule.Cron;
         if (schedule.Repeat != ScheduleRepeat.Cron)
@@ -204,7 +230,10 @@ public static class JobMapping
             schedule.At.ToString("HH:mm", CultureInfo.InvariantCulture),
             schedule.Interval,
             schedule.Cron,
-            JobScheduleText.Canonical(schedule));
+            JobScheduleText.Canonical(schedule))
+        {
+            Times = schedule.Repeat == ScheduleRepeat.OnDays ? [.. schedule.DailyTimes.Select(t => t.ToString("HH:mm", CultureInfo.InvariantCulture))] : [],
+        };
     }
 
     public static BackupWindowDto? WindowDto(BackupWindow? window)

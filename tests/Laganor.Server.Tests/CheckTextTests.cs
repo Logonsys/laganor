@@ -95,4 +95,26 @@ public sealed class CheckTextTests
 
         Assert.Equal("The database server was denied access to the staging directory.", detail);
     }
+
+    [Fact]
+    public void InAContainerAStagingFolderThatCannotBeWrittenNeedsAMount()
+    {
+        var check = new PreflightCheck(PreflightCheckKinds.Staging, CheckStatus.Error, PreflightFindings.StagingNotWritable, new Dictionary<string, string> { [PreflightArguments.AgentPath] = "/mnt/laganor-staging/erp" });
+        var container = new Dictionary<string, string> { [PreflightArguments.AgentKind] = PreflightArguments.AgentInContainer };
+        var previous = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = _english;
+        try
+        {
+            var inContainer = SourceEndpoints.CheckDto(check, "sqlserver", "SQL Server", container);
+            var onHost = SourceEndpoints.CheckDto(check, "sqlserver", "SQL Server");
+
+            Assert.Contains("compose.override.yaml", inContainer.Fix, StringComparison.Ordinal);
+            Assert.Contains("/mnt/laganor-staging/erp", inContainer.Fix, StringComparison.Ordinal);
+            Assert.Equal("Give the Laganor service account write access to the staging directory.", onHost.Fix);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
 }

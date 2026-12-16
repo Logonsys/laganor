@@ -1052,6 +1052,30 @@ th.n {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
+.kind-guide {
+  padding: 10px;
+  border-bottom: 1px solid var(--ln2);
+}
+
+.kind-guide p {
+  margin: 0;
+}
+
+.kind-guide ol {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+
+.kind-guide li {
+  margin: 2px 0;
+}
+
+.allsw {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .app table a {
   color: var(--fg);
 }
