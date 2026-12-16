@@ -30,14 +30,18 @@ public sealed class SqlServerPreflight : IEnginePreflight
         ISqlServerCatalog catalog,
         ISqlServerBackup backup,
         AppPaths paths,
-        IHostIdentity? hostIdentity = null)
+        IHostIdentity? hostIdentity = null,
+        StagingShares? shares = null)
     {
         _options = options;
         _catalog = catalog;
         _backup = backup;
         _paths = paths;
         _hostIdentity = hostIdentity;
+        _shares = shares;
     }
+
+    private readonly StagingShares? _shares;
 
     public async Task<PreflightReport> RunAsync(
         ServerProfile server,
@@ -128,6 +132,12 @@ public sealed class SqlServerPreflight : IEnginePreflight
 
         var map = options.StagingMapFor(server, _paths);
         var stagingWritable = await CheckStagingAsync(run, map, cancellationToken).ConfigureAwait(false);
+        if (stagingWritable && map.Share is not null)
+        {
+            var compressedSizes = options.Backup.Compression && environment.SupportsBackupCompression;
+            stagingWritable = await CheckShareAsync(run, map, online.Select(d => d.SizeBytes).ToList(), compressedSizes, cancellationToken).ConfigureAwait(false);
+        }
+
         if (stagingWritable)
         {
             var localPathOnRemoteServer = sqlServerIsRemote == true && !map.IsMapped && !IsUncPath(map.AgentDirectory);
@@ -390,6 +400,108 @@ public sealed class SqlServerPreflight : IEnginePreflight
         }
     }
 
+    private async Task<bool> CheckShareAsync(PreflightReportBuilder run, StagingPathMap map, List<long> sizes, bool compressed, CancellationToken cancellationToken)
+    {
+        var share = map.Share!;
+        var arguments = new Dictionary<string, string>
+        {
+            [PreflightArguments.Share] = share.Address,
+            [PreflightArguments.ShareAccount] = ShareAccount(share),
+            [PreflightArguments.ServerPath] = map.ServerDirectory,
+            [PreflightArguments.ShareRoot] = share.ServerRoot,
+        };
+        try
+        {
+            var folder = map.ShareFolder;
+            var session = await ShareStaging.Required(_shares).OpenAsync(share, cancellationToken).ConfigureAwait(false);
+            await using (session.ConfigureAwait(false))
+            {
+                arguments[PreflightArguments.ShareDialect] = session.Connection.Dialect;
+                if (folder.Length > 0)
+                {
+                    await session.CreateFolderAsync(folder, cancellationToken).ConfigureAwait(false);
+                }
+
+                var probe = map.SharePath($"{WriteTestFilePrefix}{Guid.NewGuid():N}.tmp");
+                var stream = await session.OpenWriteAsync(probe, 0, cancellationToken).ConfigureAwait(false);
+                await using (stream.ConfigureAwait(false))
+                {
+                    await stream.WriteAsync(System.Text.Encoding.ASCII.GetBytes(WriteTestFilePrefix), cancellationToken).ConfigureAwait(false);
+                }
+
+                await session.DeleteAsync(probe, cancellationToken).ConfigureAwait(false);
+                var space = await session.SpaceAsync(folder, cancellationToken).ConfigureAwait(false);
+                arguments[PreflightArguments.FreeBytes] = Format(space.FreeBytes);
+                var required = sizes.Count == 0 ? 0 : (long)(sizes.Max() * (compressed ? CompressedSizeRatio : UncompressedSizeRatio));
+                arguments[PreflightArguments.RequiredBytes] = Format(required);
+                if (required > 0 && space.FreeBytes < required)
+                {
+                    run.Add(PreflightCheckKinds.StagingShare, CheckStatus.Warning, StagingShareCodes.DiskLow, arguments);
+                }
+                else if (!session.Connection.IsEncrypted)
+                {
+                    run.Add(PreflightCheckKinds.StagingShare, CheckStatus.Warning, StagingShareCodes.NotEncrypted, arguments);
+                }
+                else
+                {
+                    run.Add(PreflightCheckKinds.StagingShare, CheckStatus.Ok, PreflightFindings.ShareReady, arguments);
+                }
+
+                return true;
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            run.Add(PreflightCheckKinds.StagingShare, CheckStatus.Error, StagingShareCodes.FolderOutside, arguments, ex.Message);
+        }
+        catch (EngineOperationException ex)
+        {
+            run.Add(PreflightCheckKinds.StagingShare, CheckStatus.Error, ex.Code, arguments, ex.Message);
+        }
+        catch (StagingShareException ex)
+        {
+            run.Add(PreflightCheckKinds.StagingShare, CheckStatus.Error, ex.Code, arguments, ex.Message);
+        }
+
+        run.Add(PreflightCheckKinds.ServerWriteAccess, CheckStatus.Skipped, PreflightFindings.ServerWriteSkippedStagingNotWritable);
+        run.Add(PreflightCheckKinds.ServerFileReadable, CheckStatus.Skipped, PreflightFindings.ServerFileReadSkipped);
+        return false;
+    }
+
+    internal static string ShareAccount(StagingShareSettings share)
+        => string.IsNullOrWhiteSpace(share.Domain) ? share.UserName : share.Domain + @"\" + share.UserName;
+
+    private async Task ReportShareProbeResultAsync(PreflightReportBuilder run, StagingPathMap map, string fileName, Dictionary<string, string> arguments, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var session = await ShareStaging.Required(_shares).OpenAsync(map.Share!, cancellationToken).ConfigureAwait(false);
+            await using (session.ConfigureAwait(false))
+            {
+                var remote = map.SharePath(fileName);
+                if (await session.GetAsync(remote, cancellationToken).ConfigureAwait(false) is null)
+                {
+                    run.Add(PreflightCheckKinds.ServerWriteAccess, CheckStatus.Ok, PreflightFindings.ServerWriteOk, arguments);
+                    run.Add(PreflightCheckKinds.ServerFileReadable, CheckStatus.Error, PreflightFindings.ServerWriteFileNotVisible, arguments);
+                    return;
+                }
+
+                run.Add(PreflightCheckKinds.ServerWriteAccess, CheckStatus.Ok, PreflightFindings.ServerWriteOk, arguments);
+                var stream = await session.OpenReadAsync(remote, 0, cancellationToken).ConfigureAwait(false);
+                await using (stream.ConfigureAwait(false))
+                {
+                    _ = await stream.ReadAsync(new byte[1], cancellationToken).ConfigureAwait(false);
+                }
+
+                run.Add(PreflightCheckKinds.ServerFileReadable, CheckStatus.Ok, PreflightFindings.ServerFileReadableOk, arguments);
+            }
+        }
+        catch (Exception ex) when (ex is StagingShareException or EngineOperationException)
+        {
+            run.Add(PreflightCheckKinds.ServerFileReadable, CheckStatus.Error, PreflightFindings.ServerWriteFileNotReadable, arguments, ex.Message);
+        }
+    }
+
     private async Task CheckServerWriteAsync(
         PreflightReportBuilder run,
         ServerProfile server,
@@ -458,7 +570,15 @@ public sealed class SqlServerPreflight : IEnginePreflight
                     return;
                 }
 
-                ReportProbeResult(run, agentPath, localPathOnRemoteServer, arguments);
+                if (map.Share is not null)
+                {
+                    await ReportShareProbeResultAsync(run, map, fileName, arguments, cancellationToken).ConfigureAwait(false);
+                }
+                else
+                {
+                    ReportProbeResult(run, agentPath, localPathOnRemoteServer, arguments);
+                }
+
                 return;
             }
 
@@ -469,6 +589,7 @@ public sealed class SqlServerPreflight : IEnginePreflight
         finally
         {
             SqlServerBackupService.TryDeleteFile(agentPath);
+            await ShareStaging.RemoveAsync(_shares, map, agentPath).ConfigureAwait(false);
         }
     }
 

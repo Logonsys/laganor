@@ -22,6 +22,10 @@ public static class PreflightArguments
     public const string FreeBytes = "freeBytes";
     public const string RequiredBytes = "requiredBytes";
     public const string RetentionDays = "retentionDays";
+    public const string Share = "share";
+    public const string ShareAccount = "shareAccount";
+    public const string ShareDialect = "shareDialect";
+    public const string ShareRoot = "shareRoot";
     public const string Servers = "servers";
     public const string Schedule = "schedule";
     public const string Separator = ", ";

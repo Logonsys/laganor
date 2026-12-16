@@ -33,7 +33,10 @@ internal static class SqlStatements
                SUSER_SNAME(),
                ISNULL(IS_SRVROLEMEMBER('sysadmin'), 0),
                DEFAULT_DOMAIN(),
-               ISNULL(HAS_PERMS_BY_NAME(N'master', N'DATABASE', N'CREATE DATABASE'), 0);
+               ISNULL(HAS_PERMS_BY_NAME(N'master', N'DATABASE', N'CREATE DATABASE'), 0),
+               CAST(SERVERPROPERTY('InstanceName') AS nvarchar(128)),
+               CAST(CONNECTIONPROPERTY('client_net_address') AS nvarchar(64)),
+               ISNULL(CAST(SERVERPROPERTY('IsClustered') AS int), 0);
         """;
 
     public const string ServiceAccount = """
@@ -110,6 +113,12 @@ internal static class SqlStatements
 
     public const string GrantBackupOperator = """
         DECLARE @user sysname = (SELECT TOP (1) name FROM sys.database_principals WHERE sid = SUSER_SID(@login));
+        IF @user IS NULL AND EXISTS (SELECT 1 FROM sys.database_principals WHERE name = @login AND type IN (N'S', N'U') AND SUSER_SNAME(sid) IS NULL)
+        BEGIN
+            DECLARE @remap nvarchar(max) = N'ALTER USER ' + QUOTENAME(@login) + N' WITH LOGIN = ' + QUOTENAME(@login) + N';';
+            EXEC (@remap);
+            SET @user = @login;
+        END
         IF @user IS NULL
         BEGIN
             DECLARE @sql nvarchar(max) = N'CREATE USER ' + QUOTENAME(@login) + N' FOR LOGIN ' + QUOTENAME(@login) + N';';

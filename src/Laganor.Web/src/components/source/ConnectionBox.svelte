@@ -6,6 +6,7 @@
   import MonoText from '../MonoText.svelte';
   import Segmented from '../Segmented.svelte';
   import SecretChoice from '../secrets/SecretChoice.svelte';
+  import ProvisionLogin from './ProvisionLogin.svelte';
 
   interface Props {
     source: SourceDraftState;
@@ -77,6 +78,9 @@
       </SecretChoice>
     {/if}
   </div>
+  {#if engine?.supportsProvisioning && form.signIn === 'password'}
+    <ProvisionLogin {source} />
+  {/if}
   {#if engine?.supportsEncryptionChoice}
     <div class="swl sep">
       <label><span>{t('addSource.connection.encrypt')}</span><input type="checkbox" role="switch" class="sw" checked={form.encrypt} onchange={(event) => update({ encrypt: event.currentTarget.checked })} /></label>

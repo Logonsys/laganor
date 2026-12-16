@@ -29,3 +29,10 @@ public sealed record EngineEnvironment
 
     public IReadOnlyDictionary<string, string> Details { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 }
+
+public static class EngineEnvironmentDetails
+{
+    public const string ServiceName = "serviceName";
+    public const string ClientAddress = "clientAddress";
+    public const string Clustered = "clustered";
+}

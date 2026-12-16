@@ -56,6 +56,10 @@ public sealed class KeysPaneTests
         Assert.NotNull(retired.GetProperty("retiredUtc").GetString());
         Assert.Equal(1, summary.GetProperty("activeKeys").GetInt32());
         Assert.Equal(1, summary.GetProperty("retiredKeys").GetInt32());
+        var vault = summary.GetProperty("vault");
+        Assert.Equal(
+            vault.GetProperty("protector").GetString() == "keyfile" && vault.GetProperty("keyFilePath").GetString()!.StartsWith(Path.GetDirectoryName(vault.GetProperty("vaultPath").GetString()!)!, StringComparison.Ordinal),
+            vault.GetProperty("keyBesideVault").GetBoolean());
 
         using var refused = await world.Admin.DeleteAsync($"/api/v1/keys/{first}?confirmation={first}");
         Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);

@@ -33,6 +33,27 @@ public static partial class StagingNames
         return rooted && !path.Split('\\').Contains("..") && path.IndexOf(':', 2) < 0;
     }
 
+    public static bool IsSystemWindowsFolder(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        if (!(char.IsAsciiLetter(path[0]) && path.Length > 2 && path[1] == ':'))
+        {
+            return true;
+        }
+
+        var parts = path[2..].Split('\\', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(p => p != ".").ToArray();
+        if (parts.Length == 0)
+        {
+            return true;
+        }
+
+        var first = parts[0];
+        return _systemFolders.Contains(first, StringComparer.OrdinalIgnoreCase)
+               || (string.Equals(first, "Users", StringComparison.OrdinalIgnoreCase) && parts.Length <= 2);
+    }
+
+    private static readonly string[] _systemFolders = ["Windows", "Program Files", "Program Files (x86)", "ProgramData", "Recovery", "System Volume Information", "$Recycle.Bin"];
+
     public static bool IsValidUnixPath(string? path)
         => path is { Length: > 1 and <= MaxPathLength } && path[0] == '/' && !HasControl(path) && !path.Split('/').Contains("..");
 
@@ -83,6 +104,7 @@ public static partial class StagingNames
 public static class StagingFixCodes
 {
     public const string InvalidName = "staging.invalid-name";
+    public const string SystemFolder = "staging.system-folder";
     public const string PrivilegeRequired = "staging.fix-privilege-required";
     public const string ShareNameTaken = "staging.share-name-taken";
     public const string AccountNotFound = "staging.account-not-found";

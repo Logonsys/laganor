@@ -3,6 +3,7 @@ import { ApiError } from './api/client';
 import type {
   DraftConnectionTest,
   DraftDatabases,
+  DraftProvisionResult,
   Engine,
   Operation,
   PreflightCheck,
@@ -11,14 +12,16 @@ import type {
   SourceDraftRequest,
   StagingFacts,
   StagingFix,
-  StagingFixResult
+  StagingFixResult,
+  StagingShareScript,
+  StagingShareTest
 } from './api/types';
 import { describeError, type ErrorText } from './errors';
 import { pollInterval, waitForOperation } from './operations';
-import { emptyForm, fixableCheck, formFromDraft, passwordChoiceIssues, snapshot, toRequest, withEngine, type SourceForm } from './sourceForm';
+import { emptyForm, fixableCheck, formFromDraft, passwordChoiceIssues, shareFolderFor, shareFormOf, snapshot, toRequest, withEngine, type ShareAccount, type SourceForm } from './sourceForm';
 import type { FieldIssue } from './setup';
 
-export type DraftAction = 'sync' | 'test' | 'databases' | 'staging' | 'checks' | 'acknowledge' | 'fix' | 'apply' | 'script' | 'save' | 'discard';
+export type DraftAction = 'sync' | 'test' | 'databases' | 'staging' | 'checks' | 'acknowledge' | 'fix' | 'apply' | 'script' | 'share' | 'shareScript' | 'provision' | 'save' | 'discard';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 
@@ -33,7 +36,12 @@ export const fieldMap: Record<string, string> = {
   signIn: 'signIn',
   certificateAuthorityPath: 'certificateAuthorityPath',
   stagingDirectory: 'stagingAgent',
-  serverStagingDirectory: 'stagingServer'
+  serverStagingDirectory: 'stagingServer',
+  'stagingShare.host': 'shareHost',
+  'stagingShare.share': 'shareName',
+  'stagingShare.serverRoot': 'shareRoot',
+  'stagingShare.userName': 'shareUser',
+  'stagingShare.port': 'sharePort'
 };
 
 export { pollInterval };
@@ -55,6 +63,9 @@ export class SourceDraftState {
   issues = $state<FieldIssue[]>([]);
   failure = $state<{ action: DraftAction; error: ErrorText } | null>(null);
   showCommands = $state(false);
+  shareTest = $state<StagingShareTest | null>(null);
+  shareScript = $state<StagingShareScript | null>(null);
+  provisioned = $state<DraftProvisionResult | null>(null);
   #synced: string | null = null;
   #t: Translate;
   #engines: () => readonly Engine[];
@@ -92,7 +103,7 @@ export class SourceDraftState {
   }
 
   get fixable(): PreflightCheck | null {
-    return this.draft?.checks?.current ? fixableCheck(this.checks, this.engine) : null;
+    return this.draft?.checks?.current ? fixableCheck(this.checks, this.engine, this.form) : null;
   }
 
   start(engine: Engine | null): void {
@@ -111,6 +122,8 @@ export class SourceDraftState {
     this.fix = null;
     this.fixLayout = null;
     this.applied = null;
+    this.shareTest = null;
+    this.shareScript = null;
   }
 
   request(): SourceDraftRequest {
@@ -180,10 +193,88 @@ export class SourceDraftState {
     }
     const facts = (await api.get<StagingFacts>(`${this.path()}/staging`)).data;
     this.staging = facts;
-    if (facts.required && !this.form.stagingEdited && facts.suggestedAgentDirectory != null) {
+    if (facts.required && !this.form.stagingEdited && facts.shareRecommended && facts.suggestedShare != null) {
+      const share = shareFormOf(facts.suggestedShare);
+      this.form = { ...this.form, stagingAccess: 'share', stagingAgent: '', share, stagingServer: shareFolderFor(share.root, this.draft.effectiveId) };
+    } else if (facts.required && !this.form.stagingEdited && facts.suggestedAgentDirectory != null) {
       const agent = facts.suggestedAgentDirectory === facts.defaultStagingDirectory ? '' : facts.suggestedAgentDirectory;
       this.form = { ...this.form, stagingAgent: agent, stagingServer: facts.suggestedServerDirectory ?? '' };
     }
+  }
+
+  useShare(on: boolean): void {
+    const facts = this.staging;
+    if (on) {
+      const share = this.form.share.host === '' ? shareFormOf(facts?.suggestedShare) : this.form.share;
+      const folder = this.form.stagingServer.trim() === '' || !this.form.stagingServer.startsWith(share.root) ? shareFolderFor(share.root, this.draft?.effectiveId ?? this.form.identifier) : this.form.stagingServer;
+      this.form = { ...this.form, stagingAccess: 'share', share, stagingAgent: '', stagingServer: folder, stagingEdited: true };
+    } else {
+      this.form = { ...this.form, stagingAccess: 'folder', stagingServer: facts?.suggestedServerDirectory ?? '', stagingEdited: true };
+    }
+    this.shareTest = null;
+    this.shareScript = null;
+  }
+
+  async testShare(quiet = false): Promise<boolean> {
+    let success = false;
+    const work = async (): Promise<void> => {
+      if (!(await this.sync())) {
+        return;
+      }
+      this.shareTest = (await api.post<StagingShareTest>(`${this.path()}/staging-share/test`)).data;
+      success = this.shareTest.success;
+      if (success && this.draft !== null) {
+        this.draft = (await api.get<SourceDraft>(this.path())).data;
+        this.form = { ...this.form, share: { ...this.form.share, passwordStored: this.draft.stagingShare?.passwordStored ?? this.form.share.passwordStored, password: '' } };
+      }
+    };
+    if (quiet) {
+      if (this.busy === null) {
+        try {
+          await work();
+        } catch {
+          success = false;
+        }
+      }
+      return success;
+    }
+    await this.run('share', work);
+    return success;
+  }
+
+  async provision(request: { adminUserName: string; adminPassword: string; loginName: string | null }): Promise<DraftProvisionResult | null> {
+    let result: DraftProvisionResult | null = null;
+    await this.run('provision', async () => {
+      if (!(await this.sync())) {
+        return;
+      }
+      result = (await api.post<DraftProvisionResult>(`${this.path()}/provision`, request)).data;
+      this.provisioned = result;
+      this.draft = result.draft;
+      this.form = { ...this.form, signIn: 'password', userName: result.loginName, password: '', secret: { ...this.form.secret, mode: 'stored' } };
+      this.#synced = snapshot({ ...this.request(), password: null });
+    });
+    if (result !== null) {
+      this.busy = null;
+      await this.testConnection();
+    }
+    return result;
+  }
+
+  async createShareScript(account: ShareAccount): Promise<StagingShareScript | null> {
+    let created: StagingShareScript | null = null;
+    await this.run('shareScript', async () => {
+      if (!(await this.sync())) {
+        return;
+      }
+      created = (await api.post<StagingShareScript>(`${this.path()}/staging-share/script`, { mode: account })).data;
+      this.shareScript = created;
+      this.shareTest = null;
+      this.draft = (await api.get<SourceDraft>(this.path())).data;
+      this.form = { ...this.form, share: { ...shareFormOf(this.draft.stagingShare), account }, stagingServer: this.draft.serverStagingDirectory ?? this.form.stagingServer, stagingEdited: true };
+      this.#synced = snapshot({ ...this.request(), password: null });
+    });
+    return created;
   }
 
   async runChecks(): Promise<void> {

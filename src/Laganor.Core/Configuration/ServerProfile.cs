@@ -44,6 +44,8 @@ public sealed class ServerProfile
 
     public DirectWriteSettings? DirectWrite { get; set; }
 
+    public StagingShareSettings? StagingShare { get; set; }
+
     public string DisplayName => string.IsNullOrWhiteSpace(Name) ? Id : Name;
 
     public string EffectiveStoragePrefix => string.IsNullOrWhiteSpace(StoragePrefix) ? Id : StoragePrefix.Trim();
@@ -69,6 +71,7 @@ public sealed class ServerProfile
         PausedUntilUtc = PausedUntilUtc,
         Drill = Drill?.Clone(),
         DirectWrite = DirectWrite is null ? null : DirectWrite with { },
+        StagingShare = StagingShare is null ? null : StagingShare with { },
     };
 
     public BackupJob? FindJob(string jobId) => Jobs.FirstOrDefault(j => string.Equals(j.Id, jobId, StringComparison.Ordinal));
@@ -158,6 +161,41 @@ public sealed record DirectWriteSettings
 
     public static bool IsValidCertificateName(string name)
         => !string.IsNullOrWhiteSpace(name) && name.Length <= MaxCertificateNameLength && name.Trim() == name && !name.Any(char.IsControl);
+}
+
+public sealed record StagingShareSettings
+{
+    public const int DefaultPort = 445;
+    public const int MaxShareNameLength = 80;
+
+    private static readonly System.Buffers.SearchValues<char> _invalidShareCharacters = System.Buffers.SearchValues.Create("\\/:*?\"<>|");
+
+    public string Host { get; init; } = "";
+
+    public int? Port { get; init; }
+
+    public string Share { get; init; } = "";
+
+    public string ServerRoot { get; init; } = "";
+
+    public string Domain { get; init; } = "";
+
+    public string UserName { get; init; } = "";
+
+    public string PasswordSecretName { get; init; } = "";
+
+    public bool RequireEncryption { get; init; } = true;
+
+    public int EffectivePort => Port ?? DefaultPort;
+
+    public string Address => @"\\" + Host + @"\" + Share;
+
+    public static bool IsValidShareName(string? name)
+        => !string.IsNullOrWhiteSpace(name)
+           && name.Length <= MaxShareNameLength
+           && name.Trim() == name
+           && name.AsSpan().IndexOfAny(_invalidShareCharacters) < 0
+           && !name.Any(char.IsControl);
 }
 
 public static class DirectWriteCodes

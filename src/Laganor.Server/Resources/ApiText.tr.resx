@@ -820,7 +820,7 @@
     <value>Veritabanı sunucusu hazırlık dizininin ağ yoluna ulaşamıyor.</value>
   </data>
   <data name="core.server-write-network-path-unreachable.fix" xml:space="preserve">
-    <value>Paylaşımı ve veritabanı sunucusunun ona aradaki tüm güvenlik duvarlarından geçerek SMB ile (TCP 445 numaralı port) ulaşabildiğini denetleyin.</value>
+    <value>Paylaşımı ve makineler arasında TCP 445'in açık olduğunu denetleyin.</value>
   </data>
   <data name="core.server-write-ok" xml:space="preserve">
     <value>Veritabanı sunucusu hazırlık dizinine yazabiliyor.</value>
@@ -856,7 +856,7 @@
     <value>Laganor hizmet hesabına hazırlık dizinine yazma erişimi verin.</value>
   </data>
   <data name="core.staging-not-writable.container.fix" xml:space="preserve">
-    <value>Laganor bir container içinde çalışıyor; orada yalnızca bağlanan klasörlere yazılabilir. Paylaşımı compose.yaml dosyasının yanındaki compose.override.yaml ile {agentPath} konumuna bağlayın (container kurulum rehberi, hazırlık klasörü), ardından docker compose up -d çalıştırın.</value>
+    <value>Hazırlık klasörü adımında SQL Server makinesindeki paylaşımı seçin.</value>
   </data>
   <data name="core.staging-writable" xml:space="preserve">
     <value>Hazırlık dizini yazılabilir.</value>
@@ -1003,7 +1003,7 @@
     <value>{loginName}, {databases} veritabanlarını yedekleyemez.</value>
   </data>
   <data name="sqlserver.backup-permission-denied.fix" xml:space="preserve">
-    <value>Bu veritabanlarının her birinde hesabı db_backupoperator rolüne ekleyin; bu rol BACKUP DATABASE ve BACKUP LOG yetkisini verir.</value>
+    <value>Hesabı bu veritabanlarında db_backupoperator rolüne ekleyin.</value>
   </data>
   <data name="sqlserver.direct-write-express" xml:space="preserve">
     <value>SQL Server Express yedekleri S3 uyumlu depolamaya yazamaz.</value>
@@ -1054,7 +1054,7 @@
     <value>Doğrudan yazma ayarlarından sertifikayı kaldırın ya da yedekleri Laganor'un şifrelemesi için doğrudan yazmayı kapatın.</value>
   </data>
   <data name="sqlserver.permissions" xml:space="preserve">
-    <value>Hesabın yedeklediği her veritabanında BACKUP DATABASE ve BACKUP LOG yetkisine (db_backupoperator rolü ikisini de verir), yedekleri doğrulamak için de CREATE ANY DATABASE yetkisine ihtiyacı var. VIEW SERVER STATE isteğe bağlıdır: verilirse hazırlık klasörü adımı SQL Server'ın hangi hesapla yazdığını gösterebilir.</value>
+    <value>Her veritabanında db_backupoperator ve CREATE ANY DATABASE yetkisi gerekir.</value>
   </data>
   <data name="sqlserver.verify-permission-granted" xml:space="preserve">
     <value>Hesap yedekleri doğrulayabilir.</value>
@@ -1066,10 +1066,10 @@
     <value>Hesap yedek alabilir ama yedekleri doğrulayamaz.</value>
   </data>
   <data name="sqlserver.verify-permission-missing.detail" xml:space="preserve">
-    <value>{loginName} hesabında RESTORE VERIFYONLY için gereken CREATE DATABASE yetkisi yok; her yedeği doğrulayan işler başarısız olur.</value>
+    <value>{loginName} yedekleri doğrulayamaz (RESTORE VERIFYONLY).</value>
   </data>
   <data name="sqlserver.verify-permission-missing.fix" xml:space="preserve">
-    <value>Yetkiyi GRANT CREATE ANY DATABASE ile hesaba verin ya da bu kaynağın işlerinde her yedeği doğrulamayı kapatın.</value>
+    <value>Hesaba CREATE ANY DATABASE yetkisi verin.</value>
   </data>
   <data name="sso.discovery-invalid" xml:space="preserve">
     <value>Kimlik sağlayıcı kullanılabilir bir OpenID Connect tanımı yayımlamıyor (https uç noktaları ve imza anahtarları).</value>
@@ -1219,13 +1219,13 @@
     <value>Google hesabı</value>
   </data>
   <data name="storage-field.google-drive.authorizedAccount.hint" xml:space="preserve">
-    <value>OAuth uygulaması Testing durumundayken yalnızca test kullanıcıları oturum açabilir ve Google bağlantıyı 7 gün sonra sonlandırır. Önce uygulamayı yayımlayın: Google Auth Platform, Audience, Publish app.</value>
+    <value>Testing durumunda Google bağlantıyı 7 gün sonra keser; uygulamayı Audience altında yayımlayın.</value>
   </data>
   <data name="storage-field.google-drive.client-secret" xml:space="preserve">
     <value>İstemci sırrı</value>
   </data>
   <data name="storage-field.google-drive.client-secret.hint" xml:space="preserve">
-    <value>Google bunu yalnızca bir kez, istemci oluşturulurken gösterir. Kaybolursa Google Auth Platform, Clients, istemci altında yeni bir sır ekleyin.</value>
+    <value>Google bunu yalnızca istemci oluşturulurken bir kez gösterir.</value>
   </data>
   <data name="storage-field.google-drive.clientId" xml:space="preserve">
     <value>İstemci kimliği</value>
@@ -1514,6 +1514,9 @@
   </data>
   <data name="source-draft.staging-not-shared" xml:space="preserve">
     <value>Bu motor paylaşılan bir hazırlık klasörüne ihtiyaç duymaz.</value>
+  </data>
+  <data name="staging.system-folder" xml:space="preserve">
+    <value>Sürücü kökü ya da sistem klasörü değil, ayrı bir klasör seçin.</value>
   </data>
   <data name="staging.invalid-name" xml:space="preserve">
     <value>Bir hesap, paylaşım ya da klasör adı güvenle kullanılamayacak karakterler içeriyor.</value>
@@ -2900,5 +2903,251 @@
   </data>
   <data name="overview.escrow-confirmation-due" xml:space="preserve">
     <value>Bu şifreleme anahtarının emanet kopyasının yeniden doğrulanma zamanı geldi.</value>
+  </data>
+  <data name="check.core.staging-share" xml:space="preserve">
+    <value>Laganor hazırlık paylaşımına ulaşıyor</value>
+  </data>
+  <data name="core.share-ready" xml:space="preserve">
+    <value>Hazırlık paylaşımı hazır.</value>
+  </data>
+  <data name="core.share-ready.detail" xml:space="preserve">
+    <value>{share} paylaşımına {shareAccount} olarak SMB {shareDialect} ile bağlanıldı; {freeBytes} boş.</value>
+  </data>
+  <data name="core.share-unavailable" xml:space="preserve">
+    <value>Bu Laganor kurulumunda paylaşım istemcisi yok.</value>
+  </data>
+  <data name="core.share-unavailable.fix" xml:space="preserve">
+    <value>Laganor'u güncelleyin.</value>
+  </data>
+  <data name="core.share-name-unresolved" xml:space="preserve">
+    <value>Paylaşım makinesinin adı çözümlenemiyor.</value>
+  </data>
+  <data name="core.share-name-unresolved.detail" xml:space="preserve">
+    <value>{share} içindeki ad çözümlenemiyor.</value>
+  </data>
+  <data name="core.share-name-unresolved.fix" xml:space="preserve">
+    <value>Makinenin IP adresini kullanın.</value>
+  </data>
+  <data name="core.share-unreachable" xml:space="preserve">
+    <value>Paylaşım makinesi TCP 445 üzerinden yanıt vermiyor.</value>
+  </data>
+  <data name="core.share-unreachable.detail" xml:space="preserve">
+    <value>{share} TCP 445 üzerinden yanıt vermiyor.</value>
+  </data>
+  <data name="core.share-unreachable.fix" xml:space="preserve">
+    <value>Betiği SQL Server makinesinde çalıştırın; bağlantı noktasını açar.</value>
+  </data>
+  <data name="core.share-refused" xml:space="preserve">
+    <value>Paylaşım makinesi TCP 445 bağlantılarını reddediyor.</value>
+  </data>
+  <data name="core.share-refused.detail" xml:space="preserve">
+    <value>{share} TCP 445 bağlantılarını reddediyor.</value>
+  </data>
+  <data name="core.share-refused.fix" xml:space="preserve">
+    <value>O makinede Server hizmetini başlatın.</value>
+  </data>
+  <data name="core.share-sign-in-failed" xml:space="preserve">
+    <value>Paylaşım kullanıcı adını veya parolayı reddetti.</value>
+  </data>
+  <data name="core.share-sign-in-failed.detail" xml:space="preserve">
+    <value>{share}, {shareAccount} hesabını reddetti.</value>
+  </data>
+  <data name="core.share-sign-in-failed.fix" xml:space="preserve">
+    <value>Betiği yeniden çalıştırın veya parolayı yeniden girin.</value>
+  </data>
+  <data name="core.share-password-expired" xml:space="preserve">
+    <value>Paylaşım parolasının süresi doldu.</value>
+  </data>
+  <data name="core.share-password-expired.detail" xml:space="preserve">
+    <value>{shareAccount} hesabının parolasının süresi doldu.</value>
+  </data>
+  <data name="core.share-password-expired.fix" xml:space="preserve">
+    <value>Betiği yeniden çalıştırın; yeni parola belirler.</value>
+  </data>
+  <data name="core.share-password-must-change" xml:space="preserve">
+    <value>Paylaşım hesabının parolasını değiştirmesi gerekiyor.</value>
+  </data>
+  <data name="core.share-password-must-change.detail" xml:space="preserve">
+    <value>{shareAccount} oturum açmadan önce parolasını değiştirmeli.</value>
+  </data>
+  <data name="core.share-password-must-change.fix" xml:space="preserve">
+    <value>Betiği yeniden çalıştırın; yeni parola belirler.</value>
+  </data>
+  <data name="core.share-account-locked" xml:space="preserve">
+    <value>Paylaşım hesabı kilitlendi.</value>
+  </data>
+  <data name="core.share-account-locked.detail" xml:space="preserve">
+    <value>{shareAccount} hesabı kilitlendi.</value>
+  </data>
+  <data name="core.share-account-locked.fix" xml:space="preserve">
+    <value>Hesabın kilidini SQL Server makinesinde açın.</value>
+  </data>
+  <data name="core.share-account-disabled" xml:space="preserve">
+    <value>Paylaşım hesabı devre dışı.</value>
+  </data>
+  <data name="core.share-account-disabled.detail" xml:space="preserve">
+    <value>{shareAccount} hesabı devre dışı.</value>
+  </data>
+  <data name="core.share-account-disabled.fix" xml:space="preserve">
+    <value>Hesabı SQL Server makinesinde etkinleştirin.</value>
+  </data>
+  <data name="core.share-account-restricted" xml:space="preserve">
+    <value>Paylaşım hesabı ağ üzerinden oturum açamıyor.</value>
+  </data>
+  <data name="core.share-account-restricted.detail" xml:space="preserve">
+    <value>Bir ilke {shareAccount} hesabının ağ üzerinden oturum açmasını engelliyor.</value>
+  </data>
+  <data name="core.share-account-restricted.fix" xml:space="preserve">
+    <value>Bunun yerine var olan bir domain hesabı kullanın.</value>
+  </data>
+  <data name="core.share-not-found" xml:space="preserve">
+    <value>Paylaşım yok.</value>
+  </data>
+  <data name="core.share-not-found.detail" xml:space="preserve">
+    <value>{share} yok.</value>
+  </data>
+  <data name="core.share-not-found.fix" xml:space="preserve">
+    <value>Betiği SQL Server makinesinde çalıştırın.</value>
+  </data>
+  <data name="core.share-access-denied" xml:space="preserve">
+    <value>Paylaşım hesabının paylaşıma erişimi yok.</value>
+  </data>
+  <data name="core.share-access-denied.detail" xml:space="preserve">
+    <value>{shareAccount} hesabı {share} paylaşımını kullanamıyor.</value>
+  </data>
+  <data name="core.share-access-denied.fix" xml:space="preserve">
+    <value>Betiği yeniden çalıştırın; erişimi verir.</value>
+  </data>
+  <data name="core.share-not-encrypted" xml:space="preserve">
+    <value>Paylaşım bağlantısı şifreli değil.</value>
+  </data>
+  <data name="core.share-not-encrypted.detail" xml:space="preserve">
+    <value>{share} bağlantıyı şifrelemeyi kabul etmedi.</value>
+  </data>
+  <data name="core.share-not-encrypted.fix" xml:space="preserve">
+    <value>Paylaşım için SMB şifrelemesini açın.</value>
+  </data>
+  <data name="core.share-dialect-unsupported" xml:space="preserve">
+    <value>Paylaşım, Laganor'un desteklemediği bir özellik istiyor.</value>
+  </data>
+  <data name="core.share-dialect-unsupported.detail" xml:space="preserve">
+    <value>{share}, Laganor'un desteklemediği bir SMB özelliği istedi.</value>
+  </data>
+  <data name="core.share-dialect-unsupported.fix" xml:space="preserve">
+    <value>DFS olmadan düz bir paylaşım kullanın.</value>
+  </data>
+  <data name="core.share-dfs-unsupported" xml:space="preserve">
+    <value>DFS paylaşımları desteklenmiyor.</value>
+  </data>
+  <data name="core.share-dfs-unsupported.fix" xml:space="preserve">
+    <value>DFS olmadan düz bir paylaşım kullanın.</value>
+  </data>
+  <data name="core.share-disk-full" xml:space="preserve">
+    <value>Paylaşım diski dolu.</value>
+  </data>
+  <data name="core.share-disk-full.fix" xml:space="preserve">
+    <value>SQL Server makinesinde yer açın.</value>
+  </data>
+  <data name="core.share-disk-low" xml:space="preserve">
+    <value>Paylaşım diskinde az boş alan var.</value>
+  </data>
+  <data name="core.share-disk-low.detail" xml:space="preserve">
+    <value>{freeBytes} boş; bir yedek yaklaşık {requiredBytes} ister.</value>
+  </data>
+  <data name="core.share-disk-low.fix" xml:space="preserve">
+    <value>Yer açın veya başka bir sürücüde klasör seçin.</value>
+  </data>
+  <data name="core.share-file-missing" xml:space="preserve">
+    <value>Paylaşımda bir dosya eksik.</value>
+  </data>
+  <data name="core.share-file-missing.fix" xml:space="preserve">
+    <value>Paylaşımla {serverPath} klasörünün aynı olduğunu denetleyin.</value>
+  </data>
+  <data name="core.share-password-missing" xml:space="preserve">
+    <value>Paylaşım parolası kasada yok.</value>
+  </data>
+  <data name="core.share-password-missing.fix" xml:space="preserve">
+    <value>Betiği yeniden çalıştırın veya parolayı yeniden girin.</value>
+  </data>
+  <data name="core.share-interrupted" xml:space="preserve">
+    <value>Paylaşım bağlantısı koptu.</value>
+  </data>
+  <data name="core.share-interrupted.fix" xml:space="preserve">
+    <value>Makineler arasındaki ağı denetleyin.</value>
+  </data>
+  <data name="core.share-failed" xml:space="preserve">
+    <value>Paylaşım başarısız oldu.</value>
+  </data>
+  <data name="core.share-failed.fix" xml:space="preserve">
+    <value>Paylaşımı yeniden sınayın.</value>
+  </data>
+  <data name="core.share-folder-outside" xml:space="preserve">
+    <value>SQL Server klasörü paylaşımın içinde değil.</value>
+  </data>
+  <data name="core.share-folder-outside.detail" xml:space="preserve">
+    <value>{serverPath}, {shareRoot} içinde değil.</value>
+  </data>
+  <data name="core.share-folder-outside.fix" xml:space="preserve">
+    <value>{shareRoot} içinde bir klasör seçin.</value>
+  </data>
+  <data name="core.share-script-windows-only" xml:space="preserve">
+    <value>Betik Windows üzerindeki SQL Server içindir.</value>
+  </data>
+  <data name="core.share-cluster-unsupported" xml:space="preserve">
+    <value>Yük devretme kümesi örneği betiği kullanamaz.</value>
+  </data>
+  <data name="staging-share.script.checking" xml:space="preserve">
+    <value>Makinenin {0} olduğunu ve {1} hizmetinin burada çalıştığını denetler.</value>
+  </data>
+  <data name="staging-share.script.wrong-machine" xml:space="preserve">
+    <value>Bu makine {0}, {1} değil. {1} üzerinde çalıştırın veya -Force ekleyin.</value>
+  </data>
+  <data name="staging-share.script.service-missing" xml:space="preserve">
+    <value>{0} hizmeti bu makinede yok.</value>
+  </data>
+  <data name="staging-share.script.domain-controller" xml:space="preserve">
+    <value>Domain controller'da yerel kullanıcı yok; var olan bir domain hesabı kullanın.</value>
+  </data>
+  <data name="staging-share.script.share-taken" xml:space="preserve">
+    <value>{0} paylaşımı zaten {1} klasörünü gösteriyor.</value>
+  </data>
+  <data name="staging-share.script.password-cleared" xml:space="preserve">
+    <value>Bu betik zaten çalıştı ve parolasını sildi. Yenisini indirin.</value>
+  </data>
+  <data name="staging-share.script.creating-user" xml:space="preserve">
+    <value>{0} yerel kullanıcısını oluşturur.</value>
+  </data>
+  <data name="staging-share.script.using-account" xml:space="preserve">
+    <value>{0} hesabını kullanır.</value>
+  </data>
+  <data name="staging-share.script.creating-folder" xml:space="preserve">
+    <value>{0} klasörünü oluşturur.</value>
+  </data>
+  <data name="staging-share.script.sharing" xml:space="preserve">
+    <value>Klasörü {0} adıyla, şifreli olarak paylaşır.</value>
+  </data>
+  <data name="staging-share.script.encryption-unavailable" xml:space="preserve">
+    <value>Bu Windows paylaşımı şifreleyemiyor.</value>
+  </data>
+  <data name="staging-share.script.firewall" xml:space="preserve">
+    <value>{0} adresinden TCP 445'e izin verir.</value>
+  </data>
+  <data name="staging-share.script.firewall-skipped" xml:space="preserve">
+    <value>Güvenlik duvarına dokunmaz.</value>
+  </data>
+  <data name="staging-share.script.testing" xml:space="preserve">
+    <value>Paylaşımı sınar.</value>
+  </data>
+  <data name="staging-share.script.test-failed" xml:space="preserve">
+    <value>Yerel sınama başarısız: {0}</value>
+  </data>
+  <data name="staging-share.script.done" xml:space="preserve">
+    <value>Hazır: {0}. Laganor kendisi sınar.</value>
+  </data>
+  <data name="staging-share.script.undone" xml:space="preserve">
+    <value>Paylaşım, güvenlik duvarı kuralı ve kullanıcı kaldırıldı. {0} yerinde kalır.</value>
+  </data>
+  <data name="source.provision-login-exists" xml:space="preserve">
+    <value>Login zaten var. Parolasını girin veya başka bir ad seçin.</value>
   </data>
 </root>

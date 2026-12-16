@@ -37,6 +37,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<IBackupEncryptor, BackupEncryptor>();
         services.TryAddSingleton<IRunLock, FileRunLock>();
         services.TryAddSingleton<UploadThrottles>();
+        services.TryAddSingleton<Staging.StagingShares>();
         services.TryAddSingleton<Notifications.INotificationProviderRegistry, Notifications.NotificationProviderRegistry>();
         services.TryAddSingleton<IRetentionService, RetentionService>();
         services.TryAddSingleton<IManualDeletion, ManualDeletion>();

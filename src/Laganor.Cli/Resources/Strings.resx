@@ -1531,4 +1531,13 @@ directory directly, so run it on the server as the service account or as an admi
   <data name="NetworkResetNothing" xml:space="preserve">
     <value>The web console has not stored network settings ({0} does not exist); nothing was changed.</value>
   </data>
+  <data name="Cmd.source-drafts.test-staging-share" xml:space="preserve">
+    <value>Test the staging share of a draft.</value>
+  </data>
+  <data name="Cmd.source-drafts.staging-share-script" xml:space="preserve">
+    <value>Create the script that sets up the staging share on the SQL Server machine.</value>
+  </data>
+  <data name="Cmd.source-drafts.provision" xml:space="preserve">
+    <value>Create the backup login of a draft with a sysadmin sign-in used once.</value>
+  </data>
 </root>

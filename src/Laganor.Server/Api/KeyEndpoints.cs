@@ -49,6 +49,8 @@ public sealed record KeyVaultDto(string Protector, string VaultPath, string? Key
     public string? ManagedKey { get; init; }
 
     public int? KeyCacheMinutes { get; init; }
+
+    public bool KeyBesideVault { get; init; }
 }
 
 public sealed record KeyRotationDto(bool Enabled, int IntervalMonths, DateTimeOffset? NextUtc);
@@ -462,6 +464,7 @@ public sealed class KeyReports
         var activeKey = keys.FirstOrDefault(k => k.State == MasterKeyState.Active);
         var vaultStatus = _vault.GetStatus();
         var protector = vaultStatus.ProtectorId ?? vaultStatus.ConfiguredProtectorId;
+        var keyFile = protector == VaultProtectorIds.KeyFile ? _vaultOptions.Value.KeyFile ?? _paths.DefaultVaultKeyFile : null;
         return new KeySummaryDto(
             details,
             keys.Count(k => k.State == MasterKeyState.Active),
@@ -470,13 +473,21 @@ public sealed class KeyReports
             new KeyVaultDto(
                 protector,
                 _paths.VaultPath,
-                protector == VaultProtectorIds.KeyFile ? _vaultOptions.Value.KeyFile ?? _paths.DefaultVaultKeyFile : null)
+                keyFile)
             {
                 ManagedKey = ManagedKey(),
                 KeyCacheMinutes = VaultProtectorIds.KeyManagementServices.Contains(protector, StringComparer.Ordinal) ? _vaultOptions.Value.KeyCacheMinutes : null,
+                KeyBesideVault = keyFile is not null && IsInside(_paths.RootDirectory, keyFile),
             },
             new KeyRotationDto(options.Encryption.RotationEnabled, options.Encryption.RotationIntervalMonths, KeyLifecycle.NextRotation(options.Encryption, activeKey?.CreatedUtc)),
             await ProofAsync(cancellationToken).ConfigureAwait(false));
+    }
+
+    internal static bool IsInside(string directory, string file)
+    {
+        var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)) + Path.DirectorySeparatorChar;
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        return Path.GetFullPath(file).StartsWith(root, comparison);
     }
 
     private string? ManagedKey()

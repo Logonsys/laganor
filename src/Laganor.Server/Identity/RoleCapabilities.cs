@@ -60,7 +60,7 @@ public static class RoleCapabilities
             "DeleteJob", "EnableJob", "DisableJob", "SetSourceObjective", "SetDrillPlan", "EnableDirectWrite", "DisableDirectWrite", "SetSourceBackupWindow", "ClearSourceBackupWindow", "PauseSource", "ResumeSource",
             "CreateSourceDraft", "GetSourceDraft", "UpdateSourceDraft", "DeleteSourceDraft", "TestSourceDraftConnection", "ListSourceDraftDatabases",
             "GetSourceDraftStaging", "StartSourceDraftPreflight", "AcknowledgeSourceDraftCheck", "GetSourceDraftStagingFix", "DownloadSourceDraftStagingScript",
-            "ApplySourceDraftStagingFix", "ReportSourceDraftStagingFix", "SaveSourceDraft", "CreateStorageTargetDraft", "GetStorageTargetDraft", "UpdateStorageTargetDraft",
+            "ApplySourceDraftStagingFix", "ReportSourceDraftStagingFix", "TestSourceDraftStagingShare", "CreateSourceDraftStagingShareScript", "ProvisionSourceDraftLogin", "SaveSourceDraft", "CreateStorageTargetDraft", "GetStorageTargetDraft", "UpdateStorageTargetDraft",
             "DeleteStorageTargetDraft", "ScanStorageTargetDraftHostKey", "GetStorageTargetAccessPolicy", "StartStorageTargetDraftAuthorization", "TestStorageTargetDraftConnection", "GetStorageTargetDraftProtection",
             "GetStorageTargetDraftAccessPolicy", "StartStorageTargetDraftPreflight", "AcknowledgeStorageTargetDraftChecks", "SaveStorageTargetDraft",
         ]),

@@ -236,6 +236,8 @@ public sealed class ServerProfileDocument
 
     public DirectWriteSettings? DirectWrite { get; set; }
 
+    public StagingShareSettings? StagingShare { get; set; }
+
     public static ServerProfileDocument From(ServerProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
@@ -264,6 +266,7 @@ public sealed class ServerProfileDocument
             Objective = profile.Objective?.Clone(),
             Drill = profile.Drill?.Clone(),
             DirectWrite = profile.DirectWrite,
+            StagingShare = profile.StagingShare,
         };
     }
 
@@ -293,6 +296,7 @@ public sealed class ServerProfileDocument
             Objective = Objective?.Clone(),
             Drill = Drill?.Clone(),
             DirectWrite = DirectWrite,
+            StagingShare = StagingShare,
         };
 }
 

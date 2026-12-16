@@ -35,4 +35,17 @@ public static class DatabaseEngineExtensions
         var all = await catalog.ListDatabasesAsync(server, credential: null, cancellationToken).ConfigureAwait(false);
         return DatabaseSelector.Apply(server.Databases, all);
     }
+
+    public static async Task<IReadOnlyList<DatabaseInfo>> ListSelectedDatabasesAsync(
+        this IEngineCatalog catalog,
+        ServerProfile server,
+        TransientCredential? credential,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(server);
+
+        var all = await catalog.ListDatabasesAsync(server, credential, cancellationToken).ConfigureAwait(false);
+        return DatabaseSelector.Apply(server.Databases, all);
+    }
 }

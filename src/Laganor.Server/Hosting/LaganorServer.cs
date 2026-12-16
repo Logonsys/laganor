@@ -16,6 +16,7 @@ using Laganor.Secrets.Aws;
 using Laganor.Secrets.Azure;
 using Laganor.Secrets.Google;
 using Laganor.Secrets.HashiCorp;
+using Laganor.Shares.Smb;
 using Laganor.Server.Api;
 using Laganor.Server.Drafts;
 using Laganor.Server.Identity;
@@ -33,6 +34,7 @@ using Laganor.Storage.S3;
 using Laganor.Storage.GoogleDrive;
 using Laganor.Storage.Sftp;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
@@ -163,6 +165,7 @@ public static class LaganorServer
         services.AddLaganorPlatform();
         services.AddLaganorPersistence();
         services.AddLaganorSqlServerEngine();
+        services.AddLaganorSmbShares();
         services.AddLaganorPostgreSqlEngine();
         services.AddLaganorMySqlEngines();
         services.AddLaganorServiceLifetime();
@@ -320,6 +323,7 @@ public static class LaganorServer
 
     private static void AddWebSecurity(IServiceCollection services)
     {
+        services.AddDataProtection().UseEphemeralDataProtectionProvider();
         services.AddAuthentication(AuthenticationSchemes.Default)
             .AddPolicyScheme(AuthenticationSchemes.Default, AuthenticationSchemes.Default, options =>
                 options.ForwardDefaultSelector = context => ApiTokenAuthenticationHandler.HasBearer(context.Request)

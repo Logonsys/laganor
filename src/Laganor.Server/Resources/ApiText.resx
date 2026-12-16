@@ -820,7 +820,7 @@
     <value>The database server cannot reach the network path of the staging directory.</value>
   </data>
   <data name="core.server-write-network-path-unreachable.fix" xml:space="preserve">
-    <value>Check the share, and that the database server reaches it over SMB, TCP port 445, through every firewall between them.</value>
+    <value>Check the share and that TCP port 445 is open between the machines.</value>
   </data>
   <data name="core.server-write-ok" xml:space="preserve">
     <value>The database server can write to the staging directory.</value>
@@ -856,7 +856,7 @@
     <value>Give the Laganor service account write access to the staging directory.</value>
   </data>
   <data name="core.staging-not-writable.container.fix" xml:space="preserve">
-    <value>Laganor runs in a container, where only mounted folders are writable. Mount the share at {agentPath} in compose.override.yaml next to compose.yaml (see the installation guide for containers, staging), then run docker compose up -d.</value>
+    <value>Choose the share on the SQL Server machine in the staging folder step.</value>
   </data>
   <data name="core.staging-writable" xml:space="preserve">
     <value>The staging directory is writable.</value>
@@ -1003,7 +1003,7 @@
     <value>{loginName} may not back up {databases}.</value>
   </data>
   <data name="sqlserver.backup-permission-denied.fix" xml:space="preserve">
-    <value>In each of these databases add the login to the db_backupoperator role, which gives BACKUP DATABASE and BACKUP LOG.</value>
+    <value>Add the login to db_backupoperator in these databases.</value>
   </data>
   <data name="sqlserver.direct-write-express" xml:space="preserve">
     <value>SQL Server Express cannot write backups to S3-compatible storage.</value>
@@ -1054,7 +1054,7 @@
     <value>Remove the certificate from the direct write settings, or turn direct writing off so that Laganor encrypts the backups.</value>
   </data>
   <data name="sqlserver.permissions" xml:space="preserve">
-    <value>The login needs BACKUP DATABASE and BACKUP LOG in every database it backs up (the db_backupoperator role gives both), and CREATE ANY DATABASE to verify the backups. VIEW SERVER STATE is optional: with it the staging folder step can show which account SQL Server writes as.</value>
+    <value>Needs db_backupoperator in each database and CREATE ANY DATABASE.</value>
   </data>
   <data name="sqlserver.verify-permission-granted" xml:space="preserve">
     <value>The login may verify backups.</value>
@@ -1066,10 +1066,10 @@
     <value>The login may back up but not verify the backups.</value>
   </data>
   <data name="sqlserver.verify-permission-missing.detail" xml:space="preserve">
-    <value>{loginName} lacks the CREATE DATABASE permission that RESTORE VERIFYONLY needs, so jobs that verify each backup fail.</value>
+    <value>{loginName} cannot verify backups (RESTORE VERIFYONLY).</value>
   </data>
   <data name="sqlserver.verify-permission-missing.fix" xml:space="preserve">
-    <value>Grant it with GRANT CREATE ANY DATABASE TO the login, or switch off verifying each backup in the jobs of this source.</value>
+    <value>Grant CREATE ANY DATABASE to the login.</value>
   </data>
   <data name="sso.discovery-invalid" xml:space="preserve">
     <value>The identity provider does not publish a usable OpenID Connect description (endpoints over https and signing keys).</value>
@@ -1219,13 +1219,13 @@
     <value>Google account</value>
   </data>
   <data name="storage-field.google-drive.authorizedAccount.hint" xml:space="preserve">
-    <value>While the OAuth app is in Testing status, only its test users can sign in and Google ends the connection after 7 days. Publish the app first: Google Auth Platform, Audience, Publish app.</value>
+    <value>In Testing status Google ends the connection after 7 days; publish the app under Audience.</value>
   </data>
   <data name="storage-field.google-drive.client-secret" xml:space="preserve">
     <value>Client secret</value>
   </data>
   <data name="storage-field.google-drive.client-secret.hint" xml:space="preserve">
-    <value>Google shows it only once, when the client is created. If it is lost, add a new secret under Google Auth Platform, Clients, the client.</value>
+    <value>Google shows it only once, when the client is created.</value>
   </data>
   <data name="storage-field.google-drive.clientId" xml:space="preserve">
     <value>Client ID</value>
@@ -1514,6 +1514,9 @@
   </data>
   <data name="source-draft.staging-not-shared" xml:space="preserve">
     <value>This engine does not need a shared staging folder.</value>
+  </data>
+  <data name="staging.system-folder" xml:space="preserve">
+    <value>Choose a folder of its own, not a drive root or a system folder.</value>
   </data>
   <data name="staging.invalid-name" xml:space="preserve">
     <value>An account, share or folder name contains characters that cannot be used safely.</value>
@@ -2900,5 +2903,251 @@
   </data>
   <data name="overview.escrow-confirmation-due" xml:space="preserve">
     <value>The escrow copy of this encryption key is due to be confirmed again.</value>
+  </data>
+  <data name="check.core.staging-share" xml:space="preserve">
+    <value>Laganor reaches the staging share</value>
+  </data>
+  <data name="core.share-ready" xml:space="preserve">
+    <value>The staging share is ready.</value>
+  </data>
+  <data name="core.share-ready.detail" xml:space="preserve">
+    <value>Signed in to {share} as {shareAccount} over SMB {shareDialect}; {freeBytes} free.</value>
+  </data>
+  <data name="core.share-unavailable" xml:space="preserve">
+    <value>This Laganor has no share client.</value>
+  </data>
+  <data name="core.share-unavailable.fix" xml:space="preserve">
+    <value>Update Laganor.</value>
+  </data>
+  <data name="core.share-name-unresolved" xml:space="preserve">
+    <value>The share host name cannot be resolved.</value>
+  </data>
+  <data name="core.share-name-unresolved.detail" xml:space="preserve">
+    <value>The name in {share} cannot be resolved.</value>
+  </data>
+  <data name="core.share-name-unresolved.fix" xml:space="preserve">
+    <value>Use the IP address of the machine.</value>
+  </data>
+  <data name="core.share-unreachable" xml:space="preserve">
+    <value>The share machine does not answer on TCP 445.</value>
+  </data>
+  <data name="core.share-unreachable.detail" xml:space="preserve">
+    <value>{share} does not answer on TCP 445.</value>
+  </data>
+  <data name="core.share-unreachable.fix" xml:space="preserve">
+    <value>Run the script on the SQL Server machine; it opens the port.</value>
+  </data>
+  <data name="core.share-refused" xml:space="preserve">
+    <value>The share machine refuses connections on TCP 445.</value>
+  </data>
+  <data name="core.share-refused.detail" xml:space="preserve">
+    <value>{share} refuses connections on TCP 445.</value>
+  </data>
+  <data name="core.share-refused.fix" xml:space="preserve">
+    <value>Start the Server service on that machine.</value>
+  </data>
+  <data name="core.share-sign-in-failed" xml:space="preserve">
+    <value>The share rejected the user name or password.</value>
+  </data>
+  <data name="core.share-sign-in-failed.detail" xml:space="preserve">
+    <value>{share} rejected {shareAccount}.</value>
+  </data>
+  <data name="core.share-sign-in-failed.fix" xml:space="preserve">
+    <value>Run the script again or enter the password again.</value>
+  </data>
+  <data name="core.share-password-expired" xml:space="preserve">
+    <value>The share password has expired.</value>
+  </data>
+  <data name="core.share-password-expired.detail" xml:space="preserve">
+    <value>The password of {shareAccount} has expired.</value>
+  </data>
+  <data name="core.share-password-expired.fix" xml:space="preserve">
+    <value>Run the script again; it sets a new password.</value>
+  </data>
+  <data name="core.share-password-must-change" xml:space="preserve">
+    <value>The share account must change its password.</value>
+  </data>
+  <data name="core.share-password-must-change.detail" xml:space="preserve">
+    <value>{shareAccount} must change its password before it can sign in.</value>
+  </data>
+  <data name="core.share-password-must-change.fix" xml:space="preserve">
+    <value>Run the script again; it sets a new password.</value>
+  </data>
+  <data name="core.share-account-locked" xml:space="preserve">
+    <value>The share account is locked out.</value>
+  </data>
+  <data name="core.share-account-locked.detail" xml:space="preserve">
+    <value>{shareAccount} is locked out.</value>
+  </data>
+  <data name="core.share-account-locked.fix" xml:space="preserve">
+    <value>Unlock the account on the SQL Server machine.</value>
+  </data>
+  <data name="core.share-account-disabled" xml:space="preserve">
+    <value>The share account is disabled.</value>
+  </data>
+  <data name="core.share-account-disabled.detail" xml:space="preserve">
+    <value>{shareAccount} is disabled.</value>
+  </data>
+  <data name="core.share-account-disabled.fix" xml:space="preserve">
+    <value>Enable the account on the SQL Server machine.</value>
+  </data>
+  <data name="core.share-account-restricted" xml:space="preserve">
+    <value>The share account may not sign in over the network.</value>
+  </data>
+  <data name="core.share-account-restricted.detail" xml:space="preserve">
+    <value>A policy keeps {shareAccount} from signing in over the network.</value>
+  </data>
+  <data name="core.share-account-restricted.fix" xml:space="preserve">
+    <value>Use an existing domain account instead.</value>
+  </data>
+  <data name="core.share-not-found" xml:space="preserve">
+    <value>The share does not exist.</value>
+  </data>
+  <data name="core.share-not-found.detail" xml:space="preserve">
+    <value>{share} does not exist.</value>
+  </data>
+  <data name="core.share-not-found.fix" xml:space="preserve">
+    <value>Run the script on the SQL Server machine.</value>
+  </data>
+  <data name="core.share-access-denied" xml:space="preserve">
+    <value>The share account has no access to the share.</value>
+  </data>
+  <data name="core.share-access-denied.detail" xml:space="preserve">
+    <value>{shareAccount} may not use {share}.</value>
+  </data>
+  <data name="core.share-access-denied.fix" xml:space="preserve">
+    <value>Run the script again; it grants the access.</value>
+  </data>
+  <data name="core.share-not-encrypted" xml:space="preserve">
+    <value>The share connection is not encrypted.</value>
+  </data>
+  <data name="core.share-not-encrypted.detail" xml:space="preserve">
+    <value>{share} did not agree to encrypt the connection.</value>
+  </data>
+  <data name="core.share-not-encrypted.fix" xml:space="preserve">
+    <value>Turn on SMB encryption for the share.</value>
+  </data>
+  <data name="core.share-dialect-unsupported" xml:space="preserve">
+    <value>The share needs a feature Laganor does not support.</value>
+  </data>
+  <data name="core.share-dialect-unsupported.detail" xml:space="preserve">
+    <value>{share} asked for an SMB feature Laganor does not support.</value>
+  </data>
+  <data name="core.share-dialect-unsupported.fix" xml:space="preserve">
+    <value>Use a plain share without DFS.</value>
+  </data>
+  <data name="core.share-dfs-unsupported" xml:space="preserve">
+    <value>DFS shares are not supported.</value>
+  </data>
+  <data name="core.share-dfs-unsupported.fix" xml:space="preserve">
+    <value>Use a plain share without DFS.</value>
+  </data>
+  <data name="core.share-disk-full" xml:space="preserve">
+    <value>The share disk is full.</value>
+  </data>
+  <data name="core.share-disk-full.fix" xml:space="preserve">
+    <value>Free space on the SQL Server machine.</value>
+  </data>
+  <data name="core.share-disk-low" xml:space="preserve">
+    <value>The share disk has little free space.</value>
+  </data>
+  <data name="core.share-disk-low.detail" xml:space="preserve">
+    <value>{freeBytes} free; a backup needs about {requiredBytes}.</value>
+  </data>
+  <data name="core.share-disk-low.fix" xml:space="preserve">
+    <value>Free space or choose a folder on another drive.</value>
+  </data>
+  <data name="core.share-file-missing" xml:space="preserve">
+    <value>A file is missing on the share.</value>
+  </data>
+  <data name="core.share-file-missing.fix" xml:space="preserve">
+    <value>Check that the share and {serverPath} are the same folder.</value>
+  </data>
+  <data name="core.share-password-missing" xml:space="preserve">
+    <value>The share password is not in the vault.</value>
+  </data>
+  <data name="core.share-password-missing.fix" xml:space="preserve">
+    <value>Run the script again or enter the password again.</value>
+  </data>
+  <data name="core.share-interrupted" xml:space="preserve">
+    <value>The connection to the share broke.</value>
+  </data>
+  <data name="core.share-interrupted.fix" xml:space="preserve">
+    <value>Check the network between the machines.</value>
+  </data>
+  <data name="core.share-failed" xml:space="preserve">
+    <value>The share failed.</value>
+  </data>
+  <data name="core.share-failed.fix" xml:space="preserve">
+    <value>Test the share again.</value>
+  </data>
+  <data name="core.share-folder-outside" xml:space="preserve">
+    <value>The SQL Server folder is not inside the share.</value>
+  </data>
+  <data name="core.share-folder-outside.detail" xml:space="preserve">
+    <value>{serverPath} is not inside {shareRoot}.</value>
+  </data>
+  <data name="core.share-folder-outside.fix" xml:space="preserve">
+    <value>Choose a folder inside {shareRoot}.</value>
+  </data>
+  <data name="core.share-script-windows-only" xml:space="preserve">
+    <value>The script is for SQL Server on Windows.</value>
+  </data>
+  <data name="core.share-cluster-unsupported" xml:space="preserve">
+    <value>A failover cluster instance cannot use the script.</value>
+  </data>
+  <data name="staging-share.script.checking" xml:space="preserve">
+    <value>Checks that this is {0} and that {1} runs here.</value>
+  </data>
+  <data name="staging-share.script.wrong-machine" xml:space="preserve">
+    <value>This is {0}, not {1}. Run it on {1}, or add -Force.</value>
+  </data>
+  <data name="staging-share.script.service-missing" xml:space="preserve">
+    <value>The service {0} is not on this machine.</value>
+  </data>
+  <data name="staging-share.script.domain-controller" xml:space="preserve">
+    <value>A domain controller has no local users; use an existing domain account.</value>
+  </data>
+  <data name="staging-share.script.share-taken" xml:space="preserve">
+    <value>The share {0} already points to {1}.</value>
+  </data>
+  <data name="staging-share.script.password-cleared" xml:space="preserve">
+    <value>This script already ran and cleared its password. Download a new one.</value>
+  </data>
+  <data name="staging-share.script.creating-user" xml:space="preserve">
+    <value>Creates the local user {0}.</value>
+  </data>
+  <data name="staging-share.script.using-account" xml:space="preserve">
+    <value>Uses the account {0}.</value>
+  </data>
+  <data name="staging-share.script.creating-folder" xml:space="preserve">
+    <value>Creates the folder {0}.</value>
+  </data>
+  <data name="staging-share.script.sharing" xml:space="preserve">
+    <value>Shares it as {0}, encrypted.</value>
+  </data>
+  <data name="staging-share.script.encryption-unavailable" xml:space="preserve">
+    <value>This Windows cannot encrypt the share.</value>
+  </data>
+  <data name="staging-share.script.firewall" xml:space="preserve">
+    <value>Allows TCP 445 from {0}.</value>
+  </data>
+  <data name="staging-share.script.firewall-skipped" xml:space="preserve">
+    <value>Leaves the firewall as it is.</value>
+  </data>
+  <data name="staging-share.script.testing" xml:space="preserve">
+    <value>Tests the share.</value>
+  </data>
+  <data name="staging-share.script.test-failed" xml:space="preserve">
+    <value>The local test failed: {0}</value>
+  </data>
+  <data name="staging-share.script.done" xml:space="preserve">
+    <value>Ready: {0}. Laganor tests it by itself.</value>
+  </data>
+  <data name="staging-share.script.undone" xml:space="preserve">
+    <value>Removed the share, the firewall rule and the user. {0} stays.</value>
+  </data>
+  <data name="source.provision-login-exists" xml:space="preserve">
+    <value>The login exists. Enter its password or choose another name.</value>
   </data>
 </root>

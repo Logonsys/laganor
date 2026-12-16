@@ -28,6 +28,14 @@ public sealed record SqlServerEnvironment
 
     public string? HostPlatform { get; init; }
 
+    public string? InstanceName { get; init; }
+
+    public string? ClientAddress { get; init; }
+
+    public bool IsClustered { get; init; }
+
+    public string ServiceName => string.IsNullOrWhiteSpace(InstanceName) ? "MSSQLSERVER" : "MSSQL$" + InstanceName.Trim();
+
     public bool IsExpress => EngineEdition == ExpressEngineEdition;
 
     public bool IsWeb => Edition.Contains("Web", StringComparison.OrdinalIgnoreCase);
@@ -63,6 +71,13 @@ public sealed record SqlServerEnvironment
         if (!string.IsNullOrWhiteSpace(DefaultDomain))
         {
             details[SqlServerEnvironmentDetails.DefaultDomain] = DefaultDomain;
+        }
+
+        details[EngineEnvironmentDetails.ServiceName] = ServiceName;
+        details[EngineEnvironmentDetails.Clustered] = EngineSettingValues.Format(IsClustered);
+        if (!string.IsNullOrWhiteSpace(ClientAddress))
+        {
+            details[EngineEnvironmentDetails.ClientAddress] = ClientAddress.Trim();
         }
 
         return new EngineEnvironment

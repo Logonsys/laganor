@@ -57,6 +57,8 @@ public static class SourceDraftEndpoints
             .Returns<IReadOnlyList<CheckAcknowledgementDto>>("ListSourceCheckAcknowledgements");
 
         var drafts = api.MapGroup("/source-drafts").RequireAuthorization(Policies.Administer);
+        StagingShareEndpoints.Map(drafts);
+        DraftProvisionEndpoints.Map(drafts);
         drafts.MapPost("/", CreateAsync).Returns<SourceDraftDto>("CreateSourceDraft", StatusCodes.Status201Created);
         drafts.MapGet("/{id}", Get).Returns<SourceDraftDto>("GetSourceDraft");
         drafts.MapPut("/{id}", UpdateAsync).Returns<SourceDraftDto>("UpdateSourceDraft");
@@ -240,7 +242,43 @@ public static class SourceDraftEndpoints
             diagnostic)
         {
             SeenAsKnownHere = assessment.SeenAsKnownHere,
+            SuggestedShare = await SuggestedShareAsync(assessment, profile, services, context.RequestAborted).ConfigureAwait(false),
+            ShareRecommended = ShareRecommended(assessment),
         });
+    }
+
+    internal static bool ShareRecommended(StagingAssessment assessment)
+        => assessment.Server?.Platform == ServerPlatform.Windows
+           && assessment.Location == ServerLocation.OtherMachine
+           && (assessment.Agent.OperatingSystem != HostOperatingSystem.Windows
+               || assessment.Agent.Kind == MachineKind.Container
+               || assessment.Scenario is StagingScenario.Mixed or StagingScenario.Workgroup
+               || assessment.SeenAsKind is NetworkIdentityKind.None or NetworkIdentityKind.Local);
+
+    private static async Task<StagingShareDto?> SuggestedShareAsync(StagingAssessment assessment, ServerProfile profile, DraftServices services, CancellationToken cancellationToken)
+    {
+        if (assessment.Server is not { Platform: ServerPlatform.Windows } server || assessment.Location != ServerLocation.OtherMachine)
+        {
+            return null;
+        }
+
+        var host = StagingShareEndpoints.HostOf(profile.Connection.Host);
+        if (await StagingShareEndpoints.KnownShareAsync(host, services, cancellationToken).ConfigureAwait(false) is { } known)
+        {
+            return StagingShareEndpoints.ToDto(known, services.Secrets);
+        }
+
+        return StagingShareEndpoints.ToDto(
+            new StagingShareSettings
+            {
+                Host = host,
+                Share = StagingShareSetup.DefaultShareName,
+                ServerRoot = StagingShareSetup.DefaultServerRoot,
+                Domain = server.MachineName,
+                UserName = StagingShareSetup.DefaultLocalUser,
+                PasswordSecretName = StagingShareEndpoints.SecretNameFor(host, StagingShareSetup.DefaultShareName),
+            },
+            services.Secrets);
     }
 
     private static async Task<IResult> StartPreflightAsync(HttpContext context, string id, DraftServices services, OperationManager operations)
@@ -623,6 +661,12 @@ public static class SourceDraftEndpoints
         return TypedResults.Ok(SourceEndpoints.ToDto(updated, services.Secrets));
     }
 
+    internal static SourceDraft RequireDraft(HttpContext context, string id, DraftServices services) => Require(context, id, services);
+
+    internal static Task<SourceDraftDto> DraftDtoAsync(SourceDraft draft, DraftServices services, CancellationToken cancellationToken) => DtoAsync(draft, services, cancellationToken);
+
+    internal static Task<ServerProfile> ProfileForRunAsync(SourceDraft draft, DraftServices services, CancellationToken cancellationToken) => RunProfileAsync(draft, services, cancellationToken);
+
     private static SourceDraft Require(HttpContext context, string id, DraftServices services)
         => services.Drafts.Find(id, context.User.RequireUserId()) ?? throw EndpointSupport.NotFound();
 
@@ -739,6 +783,16 @@ public static class SourceDraftEndpoints
         }
 
         var profile = SourceEndpoints.Build(source, draft.Original, services.Engines);
+        var shareErrors = new List<(string, string)>();
+        profile.StagingShare = request.StagingShare is null || !engine.Capabilities.RequiresSharedStaging
+            ? null
+            : StagingShareEndpoints.Build(request.StagingShare, draft.Profile.StagingShare, shareErrors);
+        if (shareErrors.Count > 0)
+        {
+            throw new ApiException(StatusCodes.Status400BadRequest, ApiCodes.ValidationFailed, shareErrors);
+        }
+
+        StagingShareEndpoints.ApplyPassword(services.Secrets, profile.StagingShare, request.StagingShare);
         profile.Connection.PasswordSecretName = draft.SecretName;
         if (!engine.Capabilities.RequiresSharedStaging)
         {
@@ -941,6 +995,7 @@ public static class SourceDraftEndpoints
             PasswordStored = draft.StoredPasswordSecretName is { } stored && services.Secrets.Exists(stored),
             PasswordReference = ExternalSecretBinding.Dto((services.Secrets as IExternalSecretReferences)?.Find(draft.PasswordSet ? draft.SecretName : draft.StoredPasswordSecretName ?? draft.SecretName)),
             SourceEnabled = draft.Original?.Enabled ?? false,
+            StagingShare = StagingShareEndpoints.ToDto(draft.Profile.StagingShare, services.Secrets),
         };
     }
 

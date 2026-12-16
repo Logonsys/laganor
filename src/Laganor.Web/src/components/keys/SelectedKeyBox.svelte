@@ -69,7 +69,7 @@
       <dt>{t('keys.selected.usedBy')}</dt>
       <dd>{key.sources === 0 && key.targets === 0 ? t('keys.selected.unused') : `${i18n.plural('keys.selected.sources', key.sources)}, ${i18n.plural('keys.selected.targets', key.targets)}`}</dd>
       <dt>{t('keys.selected.protection')}</dt>
-      <dd><MonoText template={t(protectionKey)} values={{ account: page.machine.data?.account ?? '', keyFile: summary.vault.keyFilePath ?? '', variable: 'LAGANOR_VAULT_KEY', protector: summary.vault.protector, service: i18n.has(`keys.service.${summary.vault.protector}`) ? t(`keys.service.${summary.vault.protector}`) : summary.vault.protector, managedKey: summary.vault.managedKey ?? '', minutes: String(summary.vault.keyCacheMinutes ?? 0) }} /></dd>
+      <dd><MonoText template={t(protectionKey)} values={{ account: page.machine.data?.account ?? '', keyFile: summary.vault.keyFilePath ?? '', variable: 'LAGANOR_VAULT_KEY', protector: summary.vault.protector, service: i18n.has(`keys.service.${summary.vault.protector}`) ? t(`keys.service.${summary.vault.protector}`) : summary.vault.protector, managedKey: summary.vault.managedKey ?? '', minutes: String(summary.vault.keyCacheMinutes ?? 0) }} />{#if summary.vault.keyBesideVault}<span class="sub tx-warn">{t('keys.selected.protection.beside')}</span>{/if}</dd>
     </dl>
   {/if}
 </section>

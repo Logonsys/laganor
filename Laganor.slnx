@@ -12,6 +12,7 @@
     <Project Path="src/Laganor.Secrets.Azure/Laganor.Secrets.Azure.csproj" />
     <Project Path="src/Laganor.Secrets.Google/Laganor.Secrets.Google.csproj" />
     <Project Path="src/Laganor.Secrets.HashiCorp/Laganor.Secrets.HashiCorp.csproj" />
+    <Project Path="src/Laganor.Shares.Smb/Laganor.Shares.Smb.csproj" />
     <Project Path="src/Laganor.Server/Laganor.Server.csproj" />
     <Project Path="src/Laganor.Storage.AzureBlob/Laganor.Storage.AzureBlob.csproj" />
     <Project Path="src/Laganor.Storage.FileSystem/Laganor.Storage.FileSystem.csproj" />
@@ -42,5 +43,6 @@
     <Project Path="tests/Laganor.Storage.S3.Tests/Laganor.Storage.S3.Tests.csproj" />
     <Project Path="tests/Laganor.Storage.GoogleDrive.Tests/Laganor.Storage.GoogleDrive.Tests.csproj" />
     <Project Path="tests/Laganor.Storage.Sftp.Tests/Laganor.Storage.Sftp.Tests.csproj" />
+    <Project Path="tests/Laganor.Shares.Smb.Tests/Laganor.Shares.Smb.Tests.csproj" />
   </Folder>
 </Solution>

@@ -9,6 +9,8 @@ public interface IEngineBackup
 
     Task VerifyAsync(StagedArtifact artifact, CancellationToken cancellationToken = default);
 
+    Task ReleaseAsync(StagedArtifact artifact, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
     Task RestoreAsNewDatabaseAsync(
         StagedArtifact artifact,
         string newDatabaseName,

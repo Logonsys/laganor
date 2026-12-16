@@ -49,7 +49,7 @@ public sealed class LaganorOptions
     public StagingPathMap StagingMapFor(ServerProfile server, AppPaths paths, bool sharedStaging = true)
     {
         ArgumentNullException.ThrowIfNull(server);
-        return new StagingPathMap(StagingFor(server, paths), sharedStaging ? server.ServerStagingDirectory : null);
+        return new StagingPathMap(StagingFor(server, paths), sharedStaging ? server.ServerStagingDirectory : null, sharedStaging ? server.StagingShare : null);
     }
 
     public IReadOnlyList<Jobs.BackupJob> JobsFor(ServerProfile server)

@@ -173,7 +173,7 @@ describe('staging folder and its fix', () => {
 
     expect(screen.getByLabelText('As SQL Server sees it').getAttribute('placeholder')).toBeNull();
     expect(screen.getByText('SQL Server runs on another machine, so it needs its own path to this folder.')).toBeTruthy();
-    expect(screen.getByText(/TCP port 445/)).toBeTruthy();
+    expect(screen.getByText(/SMB \(TCP 445\)/)).toBeTruthy();
     expect(screen.getByText(/This machine cannot find/).textContent).toContain('CORP\\SQL01$');
   });
 

@@ -108,8 +108,7 @@ public sealed class CheckTextTests
             var inContainer = SourceEndpoints.CheckDto(check, "sqlserver", "SQL Server", container);
             var onHost = SourceEndpoints.CheckDto(check, "sqlserver", "SQL Server");
 
-            Assert.Contains("compose.override.yaml", inContainer.Fix, StringComparison.Ordinal);
-            Assert.Contains("/mnt/laganor-staging/erp", inContainer.Fix, StringComparison.Ordinal);
+            Assert.Equal("Choose the share on the SQL Server machine in the staging folder step.", inContainer.Fix);
             Assert.Equal("Give the Laganor service account write access to the staging directory.", onHost.Fix);
         }
         finally

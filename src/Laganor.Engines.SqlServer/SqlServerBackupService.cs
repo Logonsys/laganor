@@ -18,11 +18,13 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
 
     private readonly SqlConnectionFactory _connections;
     private readonly ILogger<SqlServerBackupService> _logger;
+    private readonly StagingShares? _shares;
 
-    public SqlServerBackupService(SqlConnectionFactory connections, ILogger<SqlServerBackupService> logger)
+    public SqlServerBackupService(SqlConnectionFactory connections, ILogger<SqlServerBackupService> logger, StagingShares? shares = null)
     {
         _connections = connections;
         _logger = logger;
+        _shares = shares;
     }
 
     public async Task<BackupArtifact> BackupAsync(
@@ -52,7 +54,9 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
 
         var agentPath = request.AgentPath;
         var sqlServerPath = request.Staging.ServerPath(request.FileName);
+        var share = request.Staging.Share;
         TryCreateDirectory(request.Staging.AgentDirectory);
+        await ShareStaging.EnsureFolderAsync(_shares, request.Staging, cancellationToken).ConfigureAwait(false);
         Func<bool, string> statement = kind switch
         {
             BackupKind.Differential => compress => SqlStatements.BackupDifferential(settings.Checksum, compress),
@@ -91,11 +95,13 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
             catch (Exception ex) when (cancellationToken.IsCancellationRequested && ex is not OperationCanceledException)
             {
                 TryDeleteFile(agentPath);
+                await ShareStaging.RemoveAsync(_shares, request.Staging, agentPath).ConfigureAwait(false);
                 throw new OperationCanceledException("The backup was cancelled.", ex, cancellationToken);
             }
             catch
             {
                 TryDeleteFile(agentPath);
+                await ShareStaging.RemoveAsync(_shares, request.Staging, agentPath).ConfigureAwait(false);
                 throw;
             }
             finally
@@ -105,6 +111,20 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
 
             metadata = await ReadBackupSetAsync(connection, database, sqlServerPath, settings.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
             metadata = await WithFilesAsync(connection, database, metadata, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (share is not null)
+        {
+            try
+            {
+                await ShareStaging.FetchAsync(_shares, request.Staging, request.FileName, agentPath, request.BytesWritten, cancellationToken).ConfigureAwait(false);
+            }
+            catch
+            {
+                TryDeleteFile(agentPath);
+                await ShareStaging.RemoveAsync(_shares, request.Staging, agentPath).ConfigureAwait(false);
+                throw;
+            }
         }
 
         if (!File.Exists(agentPath))
@@ -118,6 +138,7 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
         if (kind != BackupKind.Full && !metadata.ContainsKey(SqlServerChainMetadata.LastLsn))
         {
             TryDeleteFile(agentPath);
+            await ShareStaging.RemoveAsync(_shares, request.Staging, agentPath).ConfigureAwait(false);
             throw new EngineOperationException(
                 SqlServerChainCodes.MetadataUnavailable,
                 $"SQL Server took the {kind} backup of '{database}', but its log sequence numbers could not be read from msdb or the backup header.");
@@ -480,6 +501,7 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
     public async Task VerifyAsync(StagedArtifact artifact, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(artifact);
+        await ShareStaging.EnsureOnShareAsync(_shares, artifact.Staging, artifact.Path, cancellationToken).ConfigureAwait(false);
         var server = artifact.Server;
         var sqlServerPath = artifact.Staging.ToServerPath(artifact.Path);
         var timeout = SqlServerSettings.From(server).CommandTimeoutSeconds;
@@ -502,6 +524,12 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
         }
     }
 
+    public Task ReleaseAsync(StagedArtifact artifact, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(artifact);
+        return ShareStaging.RemoveAsync(_shares, artifact.Staging, artifact.Path);
+    }
+
     public async Task RestoreAsNewDatabaseAsync(
         StagedArtifact artifact,
         string newDatabaseName,
@@ -510,6 +538,23 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
     {
         ArgumentNullException.ThrowIfNull(artifact);
         SqlStatements.ValidateIdentifier(newDatabaseName, nameof(newDatabaseName));
+        await ShareStaging.EnsureOnShareAsync(_shares, artifact.Staging, artifact.Path, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await RestoreAsNewCoreAsync(artifact, newDatabaseName, percent, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            await ShareStaging.RemoveAsync(_shares, artifact.Staging, artifact.Path).ConfigureAwait(false);
+        }
+    }
+
+    private async Task RestoreAsNewCoreAsync(
+        StagedArtifact artifact,
+        string newDatabaseName,
+        IProgress<int>? percent,
+        CancellationToken cancellationToken)
+    {
         var server = artifact.Server;
         var sqlServerPath = artifact.Staging.ToServerPath(artifact.Path);
         var timeout = SqlServerSettings.From(server).CommandTimeoutSeconds;

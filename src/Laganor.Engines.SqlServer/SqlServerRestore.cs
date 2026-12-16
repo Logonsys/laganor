@@ -23,10 +23,13 @@ public sealed partial class SqlServerRestore : IEngineRestore
     private readonly SqlConnectionFactory _connections;
     private readonly ILogger<SqlServerRestore> _logger;
 
-    public SqlServerRestore(SqlConnectionFactory connections, ILogger<SqlServerRestore> logger)
+    private readonly Laganor.Core.Staging.StagingShares? _shares;
+
+    public SqlServerRestore(SqlConnectionFactory connections, ILogger<SqlServerRestore> logger, Laganor.Core.Staging.StagingShares? shares = null)
     {
         _connections = connections;
         _logger = logger;
+        _shares = shares;
     }
 
     public static RestoreCapabilities Capabilities { get; } = new()
@@ -205,20 +208,35 @@ public sealed partial class SqlServerRestore : IEngineRestore
                     var path = step.Remote is { } remote ? SqlServerBackupService.S3Url(remote.Location, remote.Key) : request.Staging.ToServerPath(step.Path);
                     progress?.Report(new EngineRestoreProgress(current, 0));
                     LogRestoreStep(request.Server.DisplayName, database, step.Artifact.Kind, current, request.Steps.Count);
-                    switch (step.Artifact.Kind)
+                    if (!fromUrl)
                     {
-                        case BackupKind.Full when i == 0:
-                            await RestoreFullAsync(connection, request, step, path, existingFiles, replace, fromUrl, cancellationToken).ConfigureAwait(false);
-                            restoring = true;
-                            break;
-                        case BackupKind.Differential:
-                            await ExecuteAsync(connection, Source(SqlStatements.RestoreChainDifferential, fromUrl), database, path, null, cancellationToken).ConfigureAwait(false);
-                            break;
-                        case BackupKind.Log:
-                            await ExecuteAsync(connection, Source(SqlStatements.RestoreChainLog(stopAt is not null), fromUrl), database, path, stopAt, cancellationToken).ConfigureAwait(false);
-                            break;
-                        default:
-                            throw new RestoreException(RestoreFailures.ChainInvalid, "A chain restore has exactly one full backup, at its start.");
+                        await ShareStaging.EnsureOnShareAsync(_shares, request.Staging, step.Path, cancellationToken).ConfigureAwait(false);
+                    }
+
+                    try
+                    {
+                        switch (step.Artifact.Kind)
+                        {
+                            case BackupKind.Full when i == 0:
+                                await RestoreFullAsync(connection, request, step, path, existingFiles, replace, fromUrl, cancellationToken).ConfigureAwait(false);
+                                restoring = true;
+                                break;
+                            case BackupKind.Differential:
+                                await ExecuteAsync(connection, Source(SqlStatements.RestoreChainDifferential, fromUrl), database, path, null, cancellationToken).ConfigureAwait(false);
+                                break;
+                            case BackupKind.Log:
+                                await ExecuteAsync(connection, Source(SqlStatements.RestoreChainLog(stopAt is not null), fromUrl), database, path, stopAt, cancellationToken).ConfigureAwait(false);
+                                break;
+                            default:
+                                throw new RestoreException(RestoreFailures.ChainInvalid, "A chain restore has exactly one full backup, at its start.");
+                        }
+                    }
+                    finally
+                    {
+                        if (!fromUrl)
+                        {
+                            await ShareStaging.RemoveAsync(_shares, request.Staging, step.Path).ConfigureAwait(false);
+                        }
                     }
 
                     progress?.Report(new EngineRestoreProgress(current, 100));
@@ -240,7 +258,12 @@ public sealed partial class SqlServerRestore : IEngineRestore
                         cancellationToken);
                 }
 
-                var code = ex is SqlException sql && SqlErrors.IsPermissionError(SqlErrors.Describe(sql)) ? RestoreCodes.PermissionMissing : RestoreFailures.RestoreFailed;
+                var code = ex switch
+                {
+                    SqlException sql when SqlErrors.IsPermissionError(SqlErrors.Describe(sql)) => RestoreCodes.PermissionMissing,
+                    EngineOperationException { InnerException: Laganor.Core.Staging.StagingShareException share } => share.Code,
+                    _ => RestoreFailures.RestoreFailed,
+                };
                 throw new RestoreException(code, $"Restoring step {current} of {request.Steps.Count} into '{database}' failed: {ex.Message}", ex)
                 {
                     Condition = condition,

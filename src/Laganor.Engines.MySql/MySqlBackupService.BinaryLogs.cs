@@ -51,7 +51,13 @@ public sealed partial class MySqlBackupService
             {
                 while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
                 {
-                    logs.Add(new ServerBinaryLog(reader.GetString(0), Convert.ToInt64(reader.GetValue(1), CultureInfo.InvariantCulture)));
+                    var name = reader.GetString(0);
+                    if (!BinaryLogPosition.IsSafeName(name))
+                    {
+                        throw new InvalidDataException($"The server names a binary log '{name}' that is not a plain file name.");
+                    }
+
+                    logs.Add(new ServerBinaryLog(name, Convert.ToInt64(reader.GetValue(1), CultureInfo.InvariantCulture)));
                 }
             }
         }
@@ -115,6 +121,10 @@ public sealed partial class MySqlBackupService
             {
                 throw Error(MySqlErrorNames.BinaryLogPrivilege, "The backup account may not flush or list the binary logs; it needs RELOAD (or BINLOG_ADMIN) and REPLICATION CLIENT.", ex);
             }
+            catch (InvalidDataException ex)
+            {
+                throw Error(MySqlErrorNames.BinaryLogReadFailed, ex.Message, ex);
+            }
         }
 
         if (!plan.Possible)
@@ -134,7 +144,7 @@ public sealed partial class MySqlBackupService
                         tool,
                         request.Server,
                         database: null,
-                        optionFile => [optionFile, "--read-from-remote-server", "--raw", "--result-file=" + workDirectory + Path.DirectorySeparatorChar, .. plan.Files],
+                        optionFile => [optionFile, "--read-from-remote-server", "--raw", "--result-file=" + workDirectory + Path.DirectorySeparatorChar, "--", .. plan.Files],
                         writeInput: null,
                         async (output, token) => await output.CopyToAsync(Stream.Null, token).ConfigureAwait(false),
                         RunTimeoutOverride ?? settings.RunTimeout,

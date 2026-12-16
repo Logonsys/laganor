@@ -27,6 +27,7 @@ public static class PreflightCheckKinds
     public const string Scope = "core.scope";
     public const string BackupPermission = "core.backup-permission";
     public const string Staging = "core.staging";
+    public const string StagingShare = "core.staging-share";
     public const string ServerWriteAccess = "core.server-write-access";
     public const string ServerFileReadable = "core.server-file-readable";
     public const string DiskSpace = "core.disk-space";
@@ -60,6 +61,7 @@ public static class PreflightFindings
 
     public const string StagingWritable = "core.staging-writable";
     public const string StagingNotWritable = "core.staging-not-writable";
+    public const string ShareReady = "core.share-ready";
 
     public const string ServerWriteOk = "core.server-write-ok";
     public const string ServerWriteSkippedStagingNotWritable = "core.server-write-skipped-staging-not-writable";

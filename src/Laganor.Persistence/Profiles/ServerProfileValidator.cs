@@ -1,4 +1,5 @@
 using Laganor.Core.Configuration;
+using Laganor.Core.Staging;
 using Laganor.Core.Secrets;
 using Laganor.Core.Storage;
 using Laganor.Persistence.Settings;
@@ -79,6 +80,11 @@ public static class ServerProfileValidator
             }
         }
 
+        if (profile.StagingShare is { } share)
+        {
+            ValidateStagingShare(profile, share, errors);
+        }
+
         if (profile.Objective is { } objective)
         {
             if (objective.MaxDataLossMinutes is { } loss)
@@ -146,6 +152,40 @@ public static class ServerProfileValidator
             connection.ConnectTimeoutSeconds,
             ServerProfileLimits.MinConnectTimeoutSeconds,
             ServerProfileLimits.MaxConnectTimeoutSeconds);
+    }
+
+    private static void ValidateStagingShare(ServerProfile profile, StagingShareSettings share, List<ValidationError> errors)
+    {
+        Validation.Required(errors, "stagingShare.host", share.Host);
+        Validation.MaxLength(errors, "stagingShare.host", share.Host?.Trim(), ServerProfileLimits.MaxHostLength);
+        if (share.Port is { } port)
+        {
+            Validation.Range(errors, "stagingShare.port", port, 1, 65535);
+        }
+
+        if (!StagingShareSettings.IsValidShareName(share.Share))
+        {
+            errors.Add(new ValidationError("stagingShare.share", ValidationCodes.InvalidFormat));
+        }
+
+        Validation.Required(errors, "stagingShare.serverRoot", share.ServerRoot);
+        Validation.MaxLength(errors, "stagingShare.serverRoot", share.ServerRoot, ServerProfileLimits.MaxPathLength);
+        Validation.MaxLength(errors, "stagingShare.domain", share.Domain, ServerProfileLimits.MaxUserNameLength);
+        Validation.Required(errors, "stagingShare.userName", share.UserName);
+        Validation.MaxLength(errors, "stagingShare.userName", share.UserName, ServerProfileLimits.MaxUserNameLength);
+        if (!SecretNames.IsValid(share.PasswordSecretName))
+        {
+            errors.Add(new ValidationError("stagingShare.passwordSecretName", ValidationCodes.InvalidFormat));
+        }
+
+        if (string.IsNullOrWhiteSpace(profile.ServerStagingDirectory))
+        {
+            errors.Add(new ValidationError("serverStagingDirectory", ValidationCodes.Required));
+        }
+        else if (!string.IsNullOrWhiteSpace(share.ServerRoot) && StagingPathMap.ShareFolderOf(share.ServerRoot, profile.ServerStagingDirectory) is null)
+        {
+            errors.Add(new ValidationError("serverStagingDirectory", StagingShareCodes.FolderOutside));
+        }
     }
 
     private static void ValidateDatabases(DatabaseSelectionOptions? databases, List<ValidationError> errors)

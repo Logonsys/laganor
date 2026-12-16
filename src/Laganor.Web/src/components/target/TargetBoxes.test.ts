@@ -146,7 +146,7 @@ describe('add storage target boxes', () => {
     expect(screen.getByText('At most 24 restore points per database; the oldest about 12 months ago.')).toBeTruthy();
     await fireEvent.input(screen.getByLabelText('Keep yearly'), { target: { value: '1' } });
     expect(screen.getByText('first backup of this year')).toBeTruthy();
-    expect(screen.getByText('Differential and log backups stay as long as the full backup they depend on. The newest successful backup of every database is never deleted.')).toBeTruthy();
+    expect(screen.getByText('Differential and log backups follow their full backup. The newest backup is never deleted.')).toBeTruthy();
   });
 
   it('shows the warning with the switch to acknowledge it and a link to check again', () => {
@@ -224,20 +224,20 @@ describe('add storage target boxes', () => {
     target.start(accountKind);
 
     const fields = render(ConnectionBox, { props: { target, part: 'fields', location: { hostname: '192.168.1.67', port: '9000', protocol: 'https:' } } });
-    expect(screen.getByText('Laganor builds this address from the address the console is open with. Connect the account from the same address later too.')).toBeTruthy();
-    expect(screen.getByText(/refuse a redirect address with an IP address/).textContent).toContain('localhost:9000');
+    expect(screen.getByText("Built from this console's address; connect from the same address.")).toBeTruthy();
+    expect(screen.getByText(/Google refuses IP addresses/).textContent).toContain('localhost:9000');
     expect(screen.getByText('ssh -L 9000:192.168.1.67:9000 192.168.1.67')).toBeTruthy();
     fields.unmount();
 
     const named = render(ConnectionBox, { props: { target, part: 'account', location: { hostname: 'yekdev.local', port: '8443', protocol: 'https:' } } });
     expect(screen.getByText('Publish the app first.')).toBeTruthy();
-    expect(screen.getByText(/refuse a redirect address with a local name like yekdev\.local/)).toBeTruthy();
+    expect(screen.getByText(/Google refuses local names like yekdev\.local/)).toBeTruthy();
     expect(screen.getByText('ssh -L 8443:localhost:8443 yekdev.local')).toBeTruthy();
     named.unmount();
 
     render(ConnectionBox, { props: { target, part: 'account', location: { hostname: 'backup.example.com', port: '8443', protocol: 'https:' } } });
     expect(screen.getByText('Publish the app first.')).toBeTruthy();
-    expect(screen.queryByText(/refuse a redirect address/)).toBeNull();
+    expect(screen.queryByText(/Google refuses/)).toBeNull();
   });
 
   it('lists the preparation steps in Google Cloud for the kind of Google Drive account', async () => {

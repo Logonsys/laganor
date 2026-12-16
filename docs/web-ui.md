@@ -273,6 +273,22 @@ server always checks what is on the screen.
 page also deletes it. After saving, the inventory is reloaded and the new
 source's page opens.
 
+The staging folder step for SQL Server on another Windows machine offers **How
+Laganor reaches it**: **Share on SERVER** (chosen when Laganor runs in a
+container, on Linux, or without a network identity for SQL Server) or **Folder on
+this machine**. With the share, the step asks for the folder on that machine and
+the account (a new local user or an existing account), and **Download script for
+SERVER** saves the setup script, lists what it does and waits: the console tests
+the share every five seconds and shows **Laganor reached the share** when it
+works. When Laganor already has a share on that machine the step says so and
+offers **Test the share**. **Use an existing share** takes the machine, share,
+shared folder, user and password instead ([staging-share.md](staging-share.md)).
+
+For an engine that can create its backup login, the connection step offers
+**Create the login for me**: a sysadmin user and password used once and never
+stored, and the login to create. Laganor creates it with a random password,
+grants the backup rights in the chosen databases and tests the connection with it.
+
 ## Source page
 
 `/sources/{id}` is the source object of the approved design. The header has

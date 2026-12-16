@@ -40,6 +40,8 @@ internal sealed class ServerProfileEntity
 
     public string? DirectWrite { get; set; }
 
+    public string? StagingShare { get; set; }
+
     public int? ObjectiveMaxDataLossMinutes { get; set; }
 
     public int? ObjectiveMaxDowntimeMinutes { get; set; }

@@ -7,7 +7,7 @@ public sealed class StagingPathMap
 
     private static readonly char[] _anySeparator = [WindowsSeparator, UnixSeparator];
 
-    public StagingPathMap(string agentDirectory, string? serverDirectory = null)
+    public StagingPathMap(string agentDirectory, string? serverDirectory = null, Configuration.StagingShareSettings? share = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(agentDirectory);
 
@@ -15,7 +15,44 @@ public sealed class StagingPathMap
         IsMapped = !string.IsNullOrWhiteSpace(serverDirectory);
         ServerDirectory = IsMapped ? serverDirectory!.Trim() : AgentDirectory;
         ServerSeparator = IsMapped ? SeparatorOf(ServerDirectory) : Path.DirectorySeparatorChar;
+        Share = IsMapped ? share : null;
     }
+
+    public Configuration.StagingShareSettings? Share { get; }
+
+    public string ShareFolder => Share is null ? "" : ShareFolderOf(Share.ServerRoot, ServerDirectory)
+        ?? throw new InvalidOperationException("The server-side staging path is not inside the folder of the staging share.");
+
+    public string SharePath(string fileName) => CombineSharePath(ShareFolder, ValidFileName(fileName));
+
+    public string ToSharePath(string agentPath)
+    {
+        var serverPath = ToServerPath(agentPath);
+        return ShareFolderOf(Share?.ServerRoot ?? "", serverPath)
+            ?? throw new ArgumentException("The path is outside the folder of the staging share.", nameof(agentPath));
+    }
+
+    public static string? ShareFolderOf(string serverRoot, string serverPath)
+    {
+        if (string.IsNullOrWhiteSpace(serverRoot) || string.IsNullOrWhiteSpace(serverPath))
+        {
+            return null;
+        }
+
+        var root = serverRoot.Trim().TrimEnd(_anySeparator).Split(_anySeparator);
+        var path = serverPath.Trim().TrimEnd(_anySeparator).Split(_anySeparator);
+        var comparison = SeparatorOf(serverRoot) == WindowsSeparator ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        if (path.Length < root.Length || root.Where((segment, i) => !string.Equals(segment, path[i], comparison)).Any())
+        {
+            return null;
+        }
+
+        var rest = path[root.Length..];
+        return rest.Any(segment => segment is "" or "." or "..") ? null : string.Join(WindowsSeparator, rest);
+    }
+
+    public static string CombineSharePath(string folder, string relativePath)
+        => string.IsNullOrEmpty(folder) ? relativePath : folder + WindowsSeparator + relativePath.TrimStart(_anySeparator);
 
     public string AgentDirectory { get; }
 

@@ -15,10 +15,13 @@ public sealed partial class SqlServerChain : IEngineChain
     private readonly SqlConnectionFactory _connections;
     private readonly ILogger<SqlServerChain> _logger;
 
-    public SqlServerChain(SqlConnectionFactory connections, ILogger<SqlServerChain> logger)
+    private readonly Laganor.Core.Staging.StagingShares? _shares;
+
+    public SqlServerChain(SqlConnectionFactory connections, ILogger<SqlServerChain> logger, Laganor.Core.Staging.StagingShares? shares = null)
     {
         _connections = connections;
         _logger = logger;
+        _shares = shares;
     }
 
     public static IReadOnlyDictionary<string, string> Metadata(
@@ -223,19 +226,27 @@ public sealed partial class SqlServerChain : IEngineChain
                     var step = request.Steps[i];
                     var path = request.Staging.ToServerPath(step.Path);
                     LogRestoreStep(server.DisplayName, database, step.Artifact.Kind, path);
-                    switch (step.Artifact.Kind)
+                    await ShareStaging.EnsureOnShareAsync(_shares, request.Staging, step.Path, cancellationToken).ConfigureAwait(false);
+                    try
                     {
-                        case BackupKind.Full when i == 0:
-                            await RestoreFullAsync(connection, database, path, cancellationToken).ConfigureAwait(false);
-                            break;
-                        case BackupKind.Differential:
-                            await ExecuteAsync(connection, SqlStatements.RestoreChainDifferential, database, path, null, cancellationToken).ConfigureAwait(false);
-                            break;
-                        case BackupKind.Log:
-                            await ExecuteAsync(connection, SqlStatements.RestoreChainLog(stopAt is not null), database, path, stopAt, cancellationToken).ConfigureAwait(false);
-                            break;
-                        default:
-                            throw new RestoreException(RestoreFailures.ChainInvalid, "A chain restore has exactly one full backup, at its start.");
+                        switch (step.Artifact.Kind)
+                        {
+                            case BackupKind.Full when i == 0:
+                                await RestoreFullAsync(connection, database, path, cancellationToken).ConfigureAwait(false);
+                                break;
+                            case BackupKind.Differential:
+                                await ExecuteAsync(connection, SqlStatements.RestoreChainDifferential, database, path, null, cancellationToken).ConfigureAwait(false);
+                                break;
+                            case BackupKind.Log:
+                                await ExecuteAsync(connection, SqlStatements.RestoreChainLog(stopAt is not null), database, path, stopAt, cancellationToken).ConfigureAwait(false);
+                                break;
+                            default:
+                                throw new RestoreException(RestoreFailures.ChainInvalid, "A chain restore has exactly one full backup, at its start.");
+                        }
+                    }
+                    finally
+                    {
+                        await ShareStaging.RemoveAsync(_shares, request.Staging, step.Path).ConfigureAwait(false);
                     }
                 }
 

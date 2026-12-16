@@ -127,6 +127,11 @@ Staging holds unencrypted database backups between the engine writing them and
 Laganor uploading them, so it must not be readable by everybody. That is why it
 is not left to inherit the root's ACL on Windows.
 
+A SQL Server source with a staging share ([staging-share.md](staging-share.md))
+uses its per-server staging directory as a local spool: Laganor copies each
+backup from the share into it and each restore file from it to the share, so
+the database engine never needs access to this directory.
+
 Encryption happens while uploading: the plaintext file is read, encrypted in
 memory chunk by chunk and streamed to every storage target, so no encrypted
 copy (`.enc`) and no other intermediate file is ever written to local disk,

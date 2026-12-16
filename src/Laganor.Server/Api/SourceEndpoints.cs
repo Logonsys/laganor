@@ -72,6 +72,7 @@ public static class SourceEndpoints
             Objective = JobMapping.ObjectiveDto(p.Objective),
             PausedUntilUtc = p.PausedUntilUtc,
             DirectWrite = DirectWriteEndpoints.ToDto(p.DirectWrite),
+            StagingShare = StagingShareEndpoints.ToDto(p.StagingShare, secrets),
         };
     }
 
@@ -124,6 +125,7 @@ public static class SourceEndpoints
                 s => Detail(s.Profile, PasswordChanged(request)))
             .ConfigureAwait(false);
         ApplyPassword(secrets, created.Profile, request.Password);
+        StagingShareEndpoints.ApplyPassword(secrets, created.Profile.StagingShare, request.StagingShare);
         ExternalSecretBinding.Apply(secrets, request.SecretReferences, _ => PasswordSecretName(created.Profile));
         ETags.Set(context.Response, created.Version);
         return TypedResults.Created($"/api/v1/sources/{created.Profile.Id}", ToDto(created, secrets));
@@ -165,6 +167,7 @@ public static class SourceEndpoints
                 s => Detail(s.Profile, PasswordChanged(request), TargetsChanged(current.Profile, s.Profile)))
             .ConfigureAwait(false);
         ApplyPassword(secrets, updated.Profile, request.Password);
+        StagingShareEndpoints.ApplyPassword(secrets, updated.Profile.StagingShare, request.StagingShare);
         ExternalSecretBinding.Apply(secrets, request.SecretReferences, _ => PasswordSecretName(updated.Profile));
         ETags.Set(context.Response, updated.Version);
         return TypedResults.Ok(ToDto(updated, secrets));
@@ -221,15 +224,40 @@ public static class SourceEndpoints
         return TypedResults.Ok(ToDto(updated, secrets));
     }
 
-    private static async Task<IResult> TestUnsavedAsync(HttpContext context, SourceRequest? body, IDatabaseEngineRegistry engines)
+    private static async Task<IResult> TestUnsavedAsync(HttpContext context, SourceRequest? body, IServerProfileRepository profiles, IDatabaseEngineRegistry engines)
     {
         var request = EndpointSupport.Require(body);
         var profile = Build(request, null, engines);
-        profile.Id = string.IsNullOrWhiteSpace(request.Id) ? "unsaved" : request.Id.Trim();
+        profile.Id = UnsavedId;
+        profile.Connection.PasswordSecretName = null;
         TransientCredential? credential = request.Password is not null && !string.IsNullOrWhiteSpace(profile.Connection.UserName)
             ? TransientCredential.WithPassword(profile.Connection.UserName.Trim(), request.Password)
             : null;
+        if (credential is null && !string.IsNullOrWhiteSpace(request.Id)
+            && await profiles.GetAsync(request.Id.Trim(), context.RequestAborted).ConfigureAwait(false) is { } stored
+            && SameTarget(stored.Profile, profile))
+        {
+            profile.Id = stored.Profile.Id;
+            profile.Connection.PasswordSecretName = stored.Profile.Connection.PasswordSecretName;
+        }
+
         return TypedResults.Ok(await TestAsync(engines.Resolve(profile), profile, credential, context.RequestAborted).ConfigureAwait(false));
+    }
+
+    internal const string UnsavedId = "-unsaved-";
+
+    internal static bool SameTarget(ServerProfile stored, ServerProfile candidate)
+    {
+        ArgumentNullException.ThrowIfNull(stored);
+        ArgumentNullException.ThrowIfNull(candidate);
+        var storedSettings = stored.EngineSettings;
+        var candidateSettings = candidate.EngineSettings;
+        return string.Equals(stored.Engine, candidate.Engine, StringComparison.Ordinal)
+               && string.Equals(stored.Connection.Host.Trim(), candidate.Connection.Host.Trim(), StringComparison.OrdinalIgnoreCase)
+               && stored.Connection.Port == candidate.Connection.Port
+               && string.Equals(stored.Connection.UserName?.Trim() ?? "", candidate.Connection.UserName?.Trim() ?? "", StringComparison.Ordinal)
+               && storedSettings.Count == candidateSettings.Count
+               && storedSettings.All(pair => candidateSettings.TryGetValue(pair.Key, out var value) && string.Equals(pair.Value, value, StringComparison.Ordinal));
     }
 
     private static async Task<IResult> TestSavedAsync(HttpContext context, string id, IServerProfileRepository profiles, IDatabaseEngineRegistry engines)
@@ -565,6 +593,7 @@ public static class SourceEndpoints
         }
 
         profile.StorageTargets = request.StorageTargets ?? profile.StorageTargets;
+        profile.StagingShare = StagingShareEndpoints.Build(request.StagingShare, profile.StagingShare, errors);
         if (request.Password is { Length: > 1024 })
         {
             errors.Add(("password", ValidationCodes.TooLong));

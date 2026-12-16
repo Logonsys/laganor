@@ -32,6 +32,7 @@ internal static class ServerProfileMapping
         entity.BackupWindow = profile.Window is null ? null : PersistenceJson.Serialize(profile.Window);
         entity.RestoreDrill = profile.Drill is null ? null : PersistenceJson.Serialize(profile.Drill);
         entity.DirectWrite = profile.DirectWrite is null ? null : PersistenceJson.Serialize(profile.DirectWrite);
+        entity.StagingShare = profile.StagingShare is null ? null : PersistenceJson.Serialize(profile.StagingShare);
         entity.ObjectiveMaxDataLossMinutes = profile.Objective?.MaxDataLossMinutes;
         entity.ObjectiveMaxDowntimeMinutes = profile.Objective?.MaxDowntimeMinutes;
         entity.PausedUntilUtc = profile.PausedUntilUtc is { } paused ? UtcMillisecondsConverter.Truncate(paused) : null;
@@ -70,6 +71,7 @@ internal static class ServerProfileMapping
             Window = entity.BackupWindow is { } window ? PersistenceJson.Deserialize<Core.Jobs.BackupWindow>(window) : null,
             Drill = entity.RestoreDrill is { } drill ? PersistenceJson.Deserialize<Core.Restore.RestoreDrillPlan>(drill) : null,
             DirectWrite = entity.DirectWrite is { } direct ? PersistenceJson.Deserialize<DirectWriteSettings>(direct) : null,
+            StagingShare = entity.StagingShare is { } share ? PersistenceJson.Deserialize<StagingShareSettings>(share) : null,
             Objective = entity.ObjectiveMaxDataLossMinutes is null && entity.ObjectiveMaxDowntimeMinutes is null
                 ? null
                 : new Core.Jobs.RecoveryObjective

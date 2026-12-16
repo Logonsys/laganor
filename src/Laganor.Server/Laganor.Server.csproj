@@ -32,6 +32,7 @@
     <ProjectReference Include="..\Laganor.Storage.AzureBlob\Laganor.Storage.AzureBlob.csproj" />
     <ProjectReference Include="..\Laganor.Storage.GoogleDrive\Laganor.Storage.GoogleDrive.csproj" />
     <ProjectReference Include="..\Laganor.Storage.Sftp\Laganor.Storage.Sftp.csproj" />
+    <ProjectReference Include="..\Laganor.Shares.Smb\Laganor.Shares.Smb.csproj" />
     <ProjectReference Include="..\Laganor.Storage.GoogleDrive\Laganor.Storage.GoogleDrive.csproj" />
     <ProjectReference Include="..\Laganor.Notifications\Laganor.Notifications.csproj" />
     <ProjectReference Include="..\Laganor.Persistence\Laganor.Persistence.csproj" />

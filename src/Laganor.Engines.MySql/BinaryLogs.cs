@@ -27,6 +27,15 @@ public sealed record BinaryLogPosition(string File, long Position) : IComparable
         return dot >= 0 && long.TryParse(file.AsSpan(dot + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : -1;
     }
 
+    public static bool IsSafeName(string file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        return file.Length is > 0 and <= 255
+               && char.IsAsciiLetterOrDigit(file[0])
+               && file.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-')
+               && SequenceOf(file) >= 0;
+    }
+
     public static string BaseOf(string file)
     {
         ArgumentNullException.ThrowIfNull(file);

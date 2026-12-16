@@ -1530,4 +1530,13 @@ hizmet hesabıyla veya yönetici olarak çalıştırın.</value>
   <data name="NetworkResetNothing" xml:space="preserve">
     <value>Web konsolu ağ ayarı kaydetmemiş ({0} yok); hiçbir şey değiştirilmedi.</value>
   </data>
+  <data name="Cmd.source-drafts.test-staging-share" xml:space="preserve">
+    <value>Taslağın hazırlık paylaşımını sınar.</value>
+  </data>
+  <data name="Cmd.source-drafts.staging-share-script" xml:space="preserve">
+    <value>SQL Server makinesinde hazırlık paylaşımını kuran betiği oluşturur.</value>
+  </data>
+  <data name="Cmd.source-drafts.provision" xml:space="preserve">
+    <value>Bir kez kullanılan sysadmin bilgisiyle taslağın yedek login'ini oluşturur.</value>
+  </data>
 </root>

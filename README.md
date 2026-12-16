@@ -48,6 +48,7 @@ User documentation is at [laganor.com/docs](https://laganor.com/docs/). This rep
 | [Encryption format](docs/encryption-format.md) | Backup file format, key escrow, test vectors, offline decryption |
 | [Backup manifest](docs/manifest-format.md) | The encrypted manifest stored with every copy |
 | [Secret vault](docs/secret-vault.md) | How Laganor stores its own secrets |
+| [Threat model](docs/threat-model.md) | Attackers, defences and accepted risks |
 | [Jobs and chains](docs/jobs-and-chains.md) | Schedules, backup chains and retention |
 | [REST API](docs/api.md) | Endpoints and conventions |
 | [All documents](docs/) | Storage providers, engines, configuration, network, identity, monitoring |

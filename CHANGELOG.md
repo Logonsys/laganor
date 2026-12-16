@@ -7,6 +7,43 @@ text of its GitHub release.
 
 ## [Unreleased]
 
+## [1.3.0]
+
+### Added
+
+- Laganor reaches the staging folder on the SQL Server machine by itself, with
+  its own SMB client (SMB 2.0.2 to 3.1.1, signing, AES encryption). A container
+  or Linux installation needs no mount and no change to `compose.yaml`.
+- The staging step creates a setup script for the SQL Server machine: it
+  creates a local user or uses an existing account, the folder, the share and
+  a firewall rule for Laganor's address only, then tests the share. The console
+  turns green when Laganor reaches it.
+- A second source on the same machine reuses the share without another step.
+- The connection step can create the backup login with a sysadmin sign-in that
+  is used once and not stored.
+- New check: Laganor reaches the staging share, with one short fix per failure.
+
+### Changed
+
+- Hints, fixes and warnings in the console are one short sentence each.
+- In a container, a staging folder that cannot be written points to the share
+  on the SQL Server machine.
+
+### Security
+
+- An Operator could test an unsaved connection that named an existing source
+  and another host, and Laganor sent the source's stored password to that host.
+  The stored password is now used only for the saved server.
+- Binary log names from a MySQL or MariaDB server could be read by
+  `mysqlbinlog` as options. Names must now be plain file names.
+- ASP.NET data protection keys stay in memory and are never written to disk.
+- The keys page warns when the vault key is a file in the data folder.
+- Release builds no longer use the Actions cache.
+- Every change to a JSON document stored in the database now needs a
+  migration, so an older Laganor refuses the database instead of failing to
+  read it.
+- New document: [threat model](docs/threat-model.md).
+
 ## [1.2.0]
 
 ### Added

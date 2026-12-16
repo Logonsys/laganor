@@ -1,4 +1,4 @@
-import type { DraftDatabase, Engine, ExternalSecretReference, PreflightCheck, SignInMode, SourceDraft, SourceDraftRequest } from './api/types';
+import type { DraftDatabase, Engine, ExternalSecretReference, PreflightCheck, SignInMode, SourceDraft, SourceDraftRequest, StagingShare } from './api/types';
 import { choiceOf, referenceRequest, type SecretChoice } from './secretSources';
 import type { FieldIssue } from './setup';
 
@@ -30,6 +30,70 @@ export interface SourceForm {
   stagingAgent: string;
   stagingServer: string;
   stagingEdited: boolean;
+  stagingAccess: StagingAccess;
+  share: ShareForm;
+}
+
+export type StagingAccess = 'share' | 'folder';
+
+export type ShareAccount = 'local-user' | 'existing-account';
+
+export interface ShareForm {
+  host: string;
+  port: string;
+  name: string;
+  root: string;
+  account: ShareAccount;
+  domain: string;
+  user: string;
+  password: string;
+  passwordStored: boolean;
+  manual: boolean;
+}
+
+export const emptyShare: ShareForm = { host: '', port: '', name: '', root: '', account: 'local-user', domain: '', user: '', password: '', passwordStored: false, manual: false };
+
+export function shareFormOf(share: StagingShare | null | undefined, manual = false): ShareForm {
+  if (share == null) {
+    return { ...emptyShare };
+  }
+  const local = share.userName === 'laganor-staging';
+  return {
+    host: share.host,
+    port: share.port == null ? '' : String(share.port),
+    name: share.share,
+    root: share.serverRoot,
+    account: local ? 'local-user' : 'existing-account',
+    domain: share.domain,
+    user: share.domain === '' || local ? share.userName : `${share.domain}\\${share.userName}`,
+    password: '',
+    passwordStored: share.passwordStored,
+    manual
+  };
+}
+
+export function shareFolderFor(root: string, id: string): string {
+  const base = root.trim().replace(/[\\/]+$/, '');
+  return base === '' || id.trim() === '' ? '' : `${base}\\${id.trim()}`;
+}
+
+function shareRequest(share: ShareForm): NonNullable<SourceDraftRequest['stagingShare']> {
+  const port = share.port.trim() === '' ? null : Number(share.port.trim());
+  const user = share.user.trim();
+  const slash = user.indexOf('\\');
+  const request: NonNullable<SourceDraftRequest['stagingShare']> = {
+    host: share.host.trim(),
+    port: port !== null && Number.isInteger(port) ? port : null,
+    share: share.name.trim(),
+    serverRoot: share.root.trim(),
+    domain: share.account === 'local-user' ? (share.domain.trim() === '' ? null : share.domain.trim()) : slash < 0 ? null : user.slice(0, slash),
+    userName: slash < 0 || share.account === 'local-user' ? user : user.slice(slash + 1),
+    requireEncryption: true
+  };
+  if (share.password !== '') {
+    request.password = share.password;
+  }
+  return request;
 }
 
 export function emptyForm(engine: Engine | null): SourceForm {
@@ -54,7 +118,9 @@ export function emptyForm(engine: Engine | null): SourceForm {
     includeSystem: false,
     stagingAgent: '',
     stagingServer: '',
-    stagingEdited: false
+    stagingEdited: false,
+    stagingAccess: 'folder',
+    share: { ...emptyShare }
   };
   return engine === null ? form : withEngine(form, engine);
 }
@@ -70,6 +136,10 @@ export function withEngine(form: SourceForm, engine: Engine): SourceForm {
     excluded: [],
     stagingServer: engine.requiresSharedStaging ? form.stagingServer : ''
   };
+}
+
+export function usesShare(form: SourceForm, engine: Engine | null): boolean {
+  return (engine?.requiresSharedStaging ?? false) && form.stagingAccess === 'share';
 }
 
 export function deriveIdentifier(name: string, existing: readonly string[]): string {
@@ -187,9 +257,11 @@ export function formFromDraft(draft: SourceDraft): SourceForm {
     picked: draft.databases.mode === 'explicit-list' ? [...draft.databases.include] : [],
     excluded: draft.databases.mode === 'explicit-list' ? [] : [...draft.databases.exclude],
     includeSystem: draft.databases.includeSystemDatabases,
-    stagingAgent: draft.stagingDirectory,
+    stagingAgent: draft.stagingShare == null ? draft.stagingDirectory : '',
     stagingServer: draft.serverStagingDirectory ?? '',
-    stagingEdited: draft.serverStagingDirectory != null
+    stagingEdited: draft.serverStagingDirectory != null,
+    stagingAccess: draft.stagingShare == null ? 'folder' : 'share',
+    share: shareFormOf(draft.stagingShare)
   };
 }
 
@@ -210,9 +282,12 @@ export function toRequest(form: SourceForm, engine: Engine | null, databases: re
       form.scope === 'explicit-list'
         ? { mode: 'explicit-list', include: [...picked, ...(form.includeSystem ? system : [])], exclude: [], includeSystemDatabases: form.includeSystem }
         : { mode: 'all-user-databases', include: [], exclude: [...form.excluded], includeSystemDatabases: form.includeSystem },
-    stagingDirectory: form.stagingAgent.trim() === '' ? null : form.stagingAgent.trim(),
+    stagingDirectory: form.stagingAgent.trim() === '' || usesShare(form, engine) ? null : form.stagingAgent.trim(),
     serverStagingDirectory: engine?.requiresSharedStaging && form.stagingServer.trim() !== '' ? form.stagingServer.trim() : null
   };
+  if (usesShare(form, engine)) {
+    request.stagingShare = shareRequest(form.share);
+  }
   if (form.signIn === 'password' && form.secret.mode === 'external') {
     const reference = referenceRequest(form.secret);
     if (reference !== null) {
@@ -271,8 +346,8 @@ export function isAcknowledged(draft: SourceDraft | null, check: Pick<PreflightC
 
 export const fixableKinds: readonly string[] = ['core.server-write-access', 'core.server-file-readable'];
 
-export function fixableCheck(checks: readonly PreflightCheck[], engine: Engine | null): PreflightCheck | null {
-  if (engine === null || !engine.requiresSharedStaging) {
+export function fixableCheck(checks: readonly PreflightCheck[], engine: Engine | null, form: SourceForm | null = null): PreflightCheck | null {
+  if (engine === null || !engine.requiresSharedStaging || (form !== null && usesShare(form, engine))) {
     return null;
   }
   return checks.find((check) => check.status === 'error' && fixableKinds.includes(check.kind)) ?? null;

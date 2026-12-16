@@ -596,17 +596,23 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
             var engineArtifact = await target.Engine.Backup.BackupAsync(request, backupPercent, cancellationToken)
                 .ConfigureAwait(false);
             backupPath = engineArtifact.Path;
-
-            if (settings.Verify && target.Engine.Capabilities.SupportsNativeVerify)
+            var staged = new StagedArtifact(run.Server, target.Staging, backupPath)
             {
-                Enter(BackupPhase.Verifying);
-                var staged = new StagedArtifact(run.Server, target.Staging, backupPath)
+                Metadata = engineArtifact.Metadata,
+                UnitKind = ArtifactNames.UnitKindOf(target.Method.Unit),
+            };
+            try
+            {
+                if (settings.Verify && target.Engine.Capabilities.SupportsNativeVerify)
                 {
-                    Metadata = engineArtifact.Metadata,
-                    UnitKind = ArtifactNames.UnitKindOf(target.Method.Unit),
-                };
-                await target.Engine.Backup.VerifyAsync(staged, cancellationToken)
-                    .ConfigureAwait(false);
+                    Enter(BackupPhase.Verifying);
+                    await target.Engine.Backup.VerifyAsync(staged, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+            }
+            finally
+            {
+                await target.Engine.Backup.ReleaseAsync(staged, CancellationToken.None).ConfigureAwait(false);
             }
 
             long? decodedSize = null;

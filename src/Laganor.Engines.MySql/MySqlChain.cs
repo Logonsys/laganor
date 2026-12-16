@@ -119,6 +119,10 @@ public sealed class MySqlChain : IEngineChain
             {
                 return ChainCheckResult.Broken(_flavor.Code(MySqlErrorNames.BinaryLogPrivilege));
             }
+            catch (InvalidDataException)
+            {
+                return ChainCheckResult.Broken(_flavor.Code(MySqlErrorNames.BinaryLogReadFailed));
+            }
 
             var present = logs.FirstOrDefault(l => string.Equals(l.Name, start.File, StringComparison.Ordinal));
             return present is null || start.Position > present.Size

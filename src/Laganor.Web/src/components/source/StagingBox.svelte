@@ -4,6 +4,9 @@
   import { issueFor } from '../../lib/setup';
   import type { SourceDraftState } from '../../lib/sourceDraft.svelte';
   import MonoText from '../MonoText.svelte';
+  import Segmented from '../Segmented.svelte';
+  import ShareStaging from './ShareStaging.svelte';
+  import type { StagingAccess } from '../../lib/sourceForm';
 
   interface Props {
     source: SourceDraftState;
@@ -19,6 +22,12 @@
   const shared = $derived(engine?.requiresSharedStaging ?? false);
   const facts = $derived<StagingFacts | null>(source.staging);
   const agent = $derived(facts?.agent ?? machine);
+  const shareOffered = $derived(facts?.suggestedShare != null || form.stagingAccess === 'share');
+  const serverName = $derived(facts?.serverMachine ?? form.share.host);
+  const accessOptions = $derived([
+    { value: 'share' as StagingAccess, label: t('addSource.staging.access.share', { server: serverName }) },
+    { value: 'folder' as StagingAccess, label: t('addSource.staging.access.folder') }
+  ]);
 
   const detected = $derived.by<{ template: string; values: Record<string, string> }>(() => {
     if (facts === null || facts.location === 'unknown') {
@@ -60,8 +69,17 @@
 
 <section class="box wide" aria-label={t('addSource.staging.label')}>
   <h2>{t('addSource.staging.title')}</h2>
-  {#if shared}
+  {#if shared && shareOffered}
     <p class="msg">{t('addSource.staging.sharedText', { engine: engineLabel })}</p>
+    <div class="f sep">
+      <span id="s-access">{t('addSource.staging.access.label')}</span>
+      <Segmented fill name="s-access" label={t('addSource.staging.access.label')} options={accessOptions} value={form.stagingAccess} disabled={source.busy !== null} onchange={(value: StagingAccess) => source.useShare(value === 'share')} />
+    </div>
+  {/if}
+  {#if shared && shareOffered && form.stagingAccess === 'share'}
+    <ShareStaging {source} server={serverName} />
+  {:else if shared}
+    {#if !shareOffered}<p class="msg">{t('addSource.staging.sharedText', { engine: engineLabel })}</p>{/if}
     <div class="f sep">
       <label for="s-stA">{t('addSource.staging.agent')}</label>
       <input id="s-stA" type="text" class="mono" autocomplete="off" spellcheck="false" value={form.stagingAgent === '' ? defaultAgent : form.stagingAgent} aria-invalid={issueFor(source.issues, 'stagingAgent') !== null} oninput={(event) => setAgent(event.currentTarget.value)} />
@@ -89,7 +107,7 @@
   <dl class="sep">
     <dt>{t('addSource.staging.detected')}</dt>
     <dd><MonoText template={detected.template} values={detected.values} /></dd>
-    {#if shared}
+    {#if shared && form.stagingAccess !== 'share'}
       <dt>{t('addSource.staging.writesAs')}</dt>
       <dd><MonoText template={writesAs.template} values={writesAs.values} /></dd>
       {#if facts?.seenAsKnownHere === false && facts.seenAs != null}

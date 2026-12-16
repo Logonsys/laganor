@@ -159,3 +159,20 @@ public sealed class BinaryLogTests
         }
     }
 }
+
+public sealed class BinaryLogNameTests
+{
+    [Theory]
+    [InlineData("binlog.000001", true)]
+    [InlineData("mysql-bin.000042", true)]
+    [InlineData("host_name-relay.123", true)]
+    [InlineData("--result-file=x.000001", false)]
+    [InlineData("-binlog.000001", false)]
+    [InlineData("../binlog.000001", false)]
+    [InlineData("dir/binlog.000001", false)]
+    [InlineData("binlog.000001 --host=x", false)]
+    [InlineData("binlog", false)]
+    [InlineData("", false)]
+    public void OnlyPlainLogFileNamesAreAccepted(string name, bool safe)
+        => Xunit.Assert.Equal(safe, BinaryLogPosition.IsSafeName(name));
+}

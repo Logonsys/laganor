@@ -55,6 +55,23 @@ public sealed class ProvisionerAndPreflightTests(SqlServerFixture fixture)
     }
 
     [Fact]
+    public async Task ALoginCreatedAgainTakesOverItsOrphanedDatabaseUser()
+    {
+        const string login = "laganor_orphan_it";
+        var request = new BackupLoginRequest(login, IsIntegratedAccount: false, "Pw-Orphan-123!aZ");
+        var first = await fixture.Provisioner().EnsureBackupLoginAsync(fixture.AdminProfile(), fixture.AdminCredential, request, [SqlServerFixture.SmallDatabase], Token);
+        await fixture.ExecuteAsync($"DROP LOGIN [{login}];", cancellationToken: Token);
+
+        var again = await fixture.Provisioner().EnsureBackupLoginAsync(fixture.AdminProfile(), fixture.AdminCredential, request, [SqlServerFixture.SmallDatabase], Token);
+
+        Assert.True(first.Success);
+        Assert.True(again.LoginCreated);
+        Assert.True(again.Success, string.Join("; ", again.Failed.Select(f => f.ErrorDetail)));
+        Assert.Equal(1, await fixture.ScalarAsync($"SELECT COUNT(*) FROM sys.database_principals WHERE name = N'{login}' AND sid = SUSER_SID(N'{login}');", SqlServerFixture.SmallDatabase, Token));
+        await fixture.ExecuteAsync($"USE [{SqlServerFixture.SmallDatabase}]; DROP USER [{login}]; USE master; DROP LOGIN [{login}];", cancellationToken: Token);
+    }
+
+    [Fact]
     public async Task ProvisionerRequiresASysAdmin()
     {
         await fixture.EnsureBackupLoginAsync(Token);

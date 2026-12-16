@@ -3118,3 +3118,28 @@ dl.terms.recovery dt[aria-current='step'] {
 .confirm-bar.direct-banner {
   border-left: 4px solid var(--bad);
 }
+
+.share-actions {
+  padding: 0 10px 12px;
+}
+
+.share-script {
+  padding: 0 10px 10px;
+}
+
+.share-script p {
+  margin: 0 0 6px;
+}
+
+.share-script ol {
+  margin: 4px 0 6px;
+  padding-left: 20px;
+}
+
+.share-script li {
+  margin: 2px 0;
+}
+
+.share-status {
+  border-top: 1px solid var(--ln2);
+}

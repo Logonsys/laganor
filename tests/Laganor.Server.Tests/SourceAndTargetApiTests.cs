@@ -117,6 +117,24 @@ public sealed class SourceAndTargetApiTests
     }
 
     [Fact]
+    public async Task AnUnsavedTestUsesTheStoredPasswordOnlyForTheSavedServer()
+    {
+        await using var world = await ApiWorld.CreateAsync();
+        await world.CreateSourceAsync("erp");
+
+        await PostJsonAsync(world.Admin, "/api/v1/sources/test-connection", new { id = "erp", name = "x", engine = FakeEngine.GlobalsId, connection = new { host = "attacker.example", port = 5000, userName = "backup" } });
+        var elsewhere = world.Engine.Tested.Last();
+        await PostJsonAsync(world.Admin, "/api/v1/sources/test-connection", new { id = "erp", name = "x", engine = FakeEngine.GlobalsId, connection = new { host = "db.example", port = 5000, userName = "other" } });
+        var otherUser = world.Engine.Tested.Last();
+        await PostJsonAsync(world.Admin, "/api/v1/sources/test-connection", new { id = "erp", name = "x", engine = FakeEngine.GlobalsId, connection = new { host = "DB.example", port = 5000, userName = "backup" } });
+        var same = world.Engine.Tested.Last();
+
+        Assert.Equal("-unsaved-", elsewhere.Id);
+        Assert.Equal("-unsaved-", otherUser.Id);
+        Assert.Equal("erp", same.Id);
+    }
+
+    [Fact]
     public async Task ConnectionTestsUnitsAndProvisioningWork()
     {
         await using var world = await ApiWorld.CreateAsync();

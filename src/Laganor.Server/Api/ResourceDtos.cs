@@ -158,6 +158,8 @@ public sealed record SourceDto(
     public DateTimeOffset? PausedUntilUtc { get; init; }
 
     public DirectWriteDto? DirectWrite { get; init; }
+
+    public StagingShareDto? StagingShare { get; init; }
 }
 
 public sealed class ConnectionRequest
@@ -211,6 +213,8 @@ public sealed class SourceRequest
     public string? Password { get; set; }
 
     public IReadOnlyDictionary<string, ExternalSecretReferenceRequest>? SecretReferences { get; set; }
+
+    public StagingShareRequest? StagingShare { get; set; }
 }
 
 public sealed class ProvisionRequest

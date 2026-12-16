@@ -31,6 +31,8 @@ public sealed class SourceDraftRequest
     public IReadOnlyDictionary<string, ExternalSecretReferenceRequest>? SecretReferences { get; set; }
 
     public string? FromSourceId { get; set; }
+
+    public StagingShareRequest? StagingShare { get; set; }
 }
 
 public sealed class AcknowledgementRequest
@@ -82,6 +84,8 @@ public sealed record SourceDraftDto(
     public ExternalSecretReferenceDto? PasswordReference { get; init; }
 
     public bool SourceEnabled { get; init; }
+
+    public StagingShareDto? StagingShare { get; init; }
 }
 
 public sealed record DraftConnectionTestDto(
@@ -117,6 +121,10 @@ public sealed record StagingFactsDto(
     DiagnosticDto? Diagnostic)
 {
     public bool? SeenAsKnownHere { get; init; }
+
+    public StagingShareDto? SuggestedShare { get; init; }
+
+    public bool ShareRecommended { get; init; }
 }
 
 public sealed record StagingPathsDto(string AgentDirectory, string? ServerDirectory);

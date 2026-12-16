@@ -161,8 +161,6 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version-file: src/Laganor.Web/.nvmrc
-          cache: npm
-          cache-dependency-path: src/Laganor.Web/package-lock.json
 
       - name: Build the deb and rpm packages (signed when a signing key is configured)
         env:
@@ -216,8 +214,6 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version-file: src/Laganor.Web/.nvmrc
-          cache: npm
-          cache-dependency-path: src/Laganor.Web/package-lock.json
 
       - name: Build the MSI
         shell: pwsh

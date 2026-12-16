@@ -10,11 +10,11 @@ namespace Laganor.Persistence.Migrations;
 [DbContext(typeof(LaganorDbContext))]
 partial class LaganorDbContextModelSnapshot : ModelSnapshot
 {
-    public override string LastMigrationId => "20261210183922_DirectWrite";
+    public override string LastMigrationId => "20261216160827_StagingShare";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
+        modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
 
         modelBuilder.Entity("Laganor.Persistence.Storage.ApiTokenEntity", b =>
             {
@@ -1529,6 +1529,10 @@ partial class LaganorDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(1024)
                     .HasColumnType("TEXT")
                     .HasColumnName("staging_directory");
+
+                b.Property<string>("StagingShare")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("staging_share");
 
                 b.Property<string>("StoragePrefix")
                     .HasMaxLength(256)

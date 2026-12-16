@@ -12,9 +12,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\Laganor.Shares.Smb.Tests\Samba\**" Link="Samba\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Laganor.Engines.SqlServer\Laganor.Engines.SqlServer.csproj" />
     <ProjectReference Include="..\..\src\Laganor.Persistence\Laganor.Persistence.csproj" />
     <ProjectReference Include="..\..\src\Laganor.Platform\Laganor.Platform.csproj" />
+    <ProjectReference Include="..\..\src\Laganor.Shares.Smb\Laganor.Shares.Smb.csproj" />
     <ProjectReference Include="..\..\src\Laganor.Storage.AzureBlob\Laganor.Storage.AzureBlob.csproj" />
     <ProjectReference Include="..\..\src\Laganor.Storage.FileSystem\Laganor.Storage.FileSystem.csproj" />
     <ProjectReference Include="..\..\src\Laganor.Storage.S3\Laganor.Storage.S3.csproj" />

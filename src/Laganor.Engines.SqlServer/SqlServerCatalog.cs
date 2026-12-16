@@ -97,6 +97,9 @@ public sealed class SqlServerCatalog : ISqlServerCatalog
                         IsSysAdmin = !reader.IsDBNull(5) && reader.GetInt32(5) == 1,
                         DefaultDomain = StringOrNull(reader, 6),
                         MayVerifyBackups = !reader.IsDBNull(7) && reader.GetInt32(7) == 1,
+                        InstanceName = StringOrNull(reader, 8),
+                        ClientAddress = StringOrNull(reader, 9),
+                        IsClustered = !reader.IsDBNull(10) && reader.GetInt32(10) == 1,
                     };
                 }
             }
