@@ -117,7 +117,7 @@ public sealed class StagingShareScriptTests
         var script = StagingShareScript.Render(Setup() with { LaganorAddress = StagingShareScript.FirewallAddress("fe80::1c5c:3259:b0a3:3606%9") }, _text);
 
         Assert.Contains("$laganorAddress = 'fe80::1c5c:3259:b0a3:3606'", script, StringComparison.Ordinal);
-        Assert.DoesNotContain("%9", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("fe80::1c5c:3259:b0a3:3606%", script, StringComparison.Ordinal);
     }
 
     [Fact]

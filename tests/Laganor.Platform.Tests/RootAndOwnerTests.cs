@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -16,6 +17,9 @@ public sealed class WindowsRootAndOwnerTests : IDisposable
 {
     private const string WindowsOnly = "Windows ACLs and owners exist only on Windows; the Unix equivalent is covered by UnixRootAndOwnerTests.";
     private const string Elevated = "The process runs elevated, so new directories are owned by Administrators, which is always trusted.";
+    private const string GivesAway = "Giving a directory to an account that is not an administrator needs an elevated administrator.";
+
+    private static readonly SecurityIdentifier _users = new(WellKnownSidType.BuiltinUsersSid, null);
 
     private readonly TempDirectory _temp = new();
 
@@ -76,8 +80,7 @@ public sealed class WindowsRootAndOwnerTests : IDisposable
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), WindowsOnly);
         Directory.CreateDirectory(Private);
-        using var identity = WindowsIdentity.GetCurrent();
-        Assert.SkipUnless(OwnerOf(Private) == identity.User, Elevated);
+        Assert.SkipUnless(GiveTo(Private, _users), GivesAway);
         var hardening = new WindowsDataDirectoryHardening([], trustCurrentAccountAsOwner: false);
         var before = new DirectoryInfo(Private).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access);
 
@@ -86,7 +89,7 @@ public sealed class WindowsRootAndOwnerTests : IDisposable
         var layout = Assert.Throws<DataDirectoryException>(Layout(hardening).EnsurePrivateDirectory);
 
         var finding = Assert.Single(report.Findings, f => f.Code == HardeningFindings.WrongOwner);
-        Assert.Equal(identity.User!.Translate(typeof(NTAccount)).Value, finding.Arguments[HardeningFindings.OwnerArgument]);
+        Assert.Equal(_users.Translate(typeof(NTAccount)).Value, finding.Arguments[HardeningFindings.OwnerArgument]);
         Assert.Equal(DataDirectoryErrors.ForeignOwner, apply.Code);
         Assert.Equal(DataDirectoryErrors.ForeignOwner, layout.Code);
         Assert.Equal(before, new DirectoryInfo(Private).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access));
@@ -110,8 +113,7 @@ public sealed class WindowsRootAndOwnerTests : IDisposable
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), WindowsOnly);
         Directory.CreateDirectory(Private);
-        using var identity = WindowsIdentity.GetCurrent();
-        Assert.SkipUnless(OwnerOf(Private) == identity.User, Elevated);
+        Assert.SkipUnless(GiveTo(Private, _users), GivesAway);
         var services = new ServiceCollection()
             .AddSingleton(new AppPaths(Root))
             .AddSingleton<IDataDirectoryHardening>(new WindowsDataDirectoryHardening([], trustCurrentAccountAsOwner: false));
@@ -122,6 +124,20 @@ public sealed class WindowsRootAndOwnerTests : IDisposable
 
         Assert.Throws<DataDirectoryException>(() => provider.GetRequiredService<ISecretVault>().Initialize());
         Assert.False(File.Exists(Path.Combine(Private, AppPaths.VaultFileName)));
+    }
+
+    private static bool GiveTo(string directory, SecurityIdentifier owner)
+    {
+        var info = new ProcessStartInfo("icacls.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        info.ArgumentList.Add(directory);
+        info.ArgumentList.Add("/setowner");
+        info.ArgumentList.Add("*" + owner.Value);
+        using var process = Process.Start(info) ?? throw new InvalidOperationException("icacls did not start.");
+        var errors = process.StandardError.ReadToEndAsync();
+        _ = process.StandardOutput.ReadToEnd();
+        _ = errors.GetAwaiter().GetResult();
+        process.WaitForExit();
+        return process.ExitCode == 0 && OwnerOf(directory) == owner;
     }
 
     private static SecurityIdentifier? OwnerOf(string directory)
