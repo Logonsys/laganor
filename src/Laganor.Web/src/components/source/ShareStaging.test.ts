@@ -162,10 +162,29 @@ describe('the staging share', () => {
     render(StagingBox, { source: state, defaultAgent: '/var/lib/laganor/staging/erp', machine: container });
 
     expect(screen.getByText('Laganor already has a share on SQL01.')).toBeTruthy();
+    expect(screen.queryByLabelText('Shared folder on SQL01')).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'Test the share' }));
 
     await screen.findByText('SQL01 rejected SQL01\\laganor-staging.');
     expect(screen.getByText('Run the script again or enter the password again.')).toBeTruthy();
+  });
+
+  it('lets the script share a folder on another drive and moves the folder of the source into it', async () => {
+    const state = source();
+    state.staging = facts();
+    state.useShare(true);
+    render(StagingBox, { source: state, defaultAgent: '/var/lib/laganor/staging/erp', machine: container });
+
+    const root = screen.getByLabelText('Shared folder on SQL01');
+    await fireEvent.focus(root);
+    await fireEvent.input(root, { target: { value: 'E:\\Laganor' } });
+    await fireEvent.blur(root);
+
+    expect(screen.getByRole('button', { name: 'Download script for SQL01' })).toBeTruthy();
+    expect((screen.getByLabelText('Folder on SQL01') as HTMLInputElement).value).toBe('E:\\Laganor\\erp');
+    const request = toRequest(state.form, sqlServer, []);
+    expect(request.serverStagingDirectory).toBe('E:\\Laganor\\erp');
+    expect(request.stagingShare).toMatchObject({ serverRoot: 'E:\\Laganor' });
   });
 
   it('takes an existing share and splits the domain from the user', async () => {

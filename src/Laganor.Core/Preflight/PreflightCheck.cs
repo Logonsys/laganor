@@ -82,6 +82,7 @@ public static class PreflightFindings
     public const string ServerFileReadSkipped = "core.server-file-read-skipped";
 
     public const string DiskSpaceOk = "core.disk-space-ok";
+
     public const string DiskSpaceLowForRetention = "core.disk-space-low-for-retention";
     public const string DiskSpaceInsufficient = "core.disk-space-insufficient";
     public const string DiskSpaceSkippedSizesUnknown = "core.disk-space-skipped-sizes-unknown";

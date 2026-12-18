@@ -41,6 +41,7 @@ export interface TargetForm {
   keepDays: string;
   keepLast: number;
   keepDaily: string;
+  keepPerDay: string;
   keepWeekly: string;
   keepMonthly: string;
   keepYearly: string;
@@ -303,7 +304,7 @@ export function isTargetDirty(form: TargetForm, initial: TargetForm, kind: Stora
     return true;
   }
   const typed = (value: TargetForm): string =>
-    JSON.stringify([value.limitOn, value.limitMegabytes, value.days, value.from, value.to, value.retry, value.retentionMode, value.keepDays, value.keepDaily, value.keepWeekly, value.keepMonthly, value.keepYearly, value.lockOn]);
+    JSON.stringify([value.limitOn, value.limitMegabytes, value.days, value.from, value.to, value.retry, value.retentionMode, value.keepDays, value.keepDaily, value.keepPerDay, value.keepWeekly, value.keepMonthly, value.keepYearly, value.lockOn]);
   if (typed(form) !== typed(initial)) {
     return true;
   }

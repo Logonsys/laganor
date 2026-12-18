@@ -131,6 +131,6 @@ public sealed class SettingsRepositoryTests
     [Fact]
     public void SectionNamesAreUniqueAndStable()
         => Assert.Equal(
-            ["backup", "encryption", "schedule", "retention", "history", "security", "clock", "heartbeat", "mailServer", "sso"],
+            ["backup", "encryption", "schedule", "retention", "history", "security", "clock", "heartbeat", "mailServer", "sso", "updates"],
             SettingsSections.All.Select(s => s.Name));
 }

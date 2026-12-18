@@ -7,7 +7,7 @@
            Compressed="yes"
            InstallerVersion="500">
     <SummaryInformation Description="Laganor by Logonsys, database backup service" />
-    <MajorUpgrade DowngradeErrorMessage="A newer version of Laganor is already installed." Schedule="afterInstallInitialize" />
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Laganor is already installed." Schedule="afterInstallInitialize" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <Launch Condition="VersionNT64" Message="Laganor needs a 64-bit edition of Windows." />
@@ -17,6 +17,88 @@
     <Property Id="ARPCONTACT" Value="Logonsys" />
     <Property Id="ARPNOMODIFY" Value="1" />
     <Property Id="SERVICEACCOUNT" Value="NT SERVICE\laganord" />
+
+    <Property Id="PORT" Secure="yes" />
+    <Property Id="CONSOLEPORT" Secure="yes" />
+    <Property Id="CONSOLEPORTDONE" Secure="yes" />
+    <Binary Id="LaganorActions" SourceFile="$(var.ActionsDirectory)\LaganorActions.CA.dll" />
+    <CustomAction Id="FindConsolePortForDialog" BinaryRef="LaganorActions" DllEntry="FindConsolePortForDialog" Execute="immediate" Return="ignore" />
+    <CustomAction Id="CheckConsolePort" BinaryRef="LaganorActions" DllEntry="CheckConsolePort" Execute="immediate" Return="ignore" />
+    <CustomAction Id="ShowConsoleAddress" BinaryRef="LaganorActions" DllEntry="ShowConsoleAddress" Execute="immediate" Return="ignore" />
+    <CustomAction Id="FindConsolePort" BinaryRef="LaganorActions" DllEntry="FindConsolePort" Execute="immediate" Return="check" />
+    <InstallUISequence>
+      <Custom Action="FindConsolePortForDialog" After="CostFinalize" Condition="NOT Installed" />
+      <Custom Action="ShowConsoleAddress" After="ExecuteAction" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+    </InstallUISequence>
+
+    <UI Id="LaganorUI">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+      <DialogRef Id="WelcomeDlg" />
+
+      <Dialog Id="ConsolePortDlg" Width="370" Height="270" Title="!(loc.WelcomeDlg_Title)">
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="no" Text="WixUI_Bmp_Banner" />
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="290" Height="15" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Port of the Laganor console" />
+        <Control Id="Description" Type="Text" X="25" Y="23" Width="280" Height="15" Transparent="yes" NoPrefix="yes" Text="The usual port is taken on this computer." />
+        <Control Id="Message" Type="Text" X="20" Y="60" Width="330" Height="40" NoPrefix="yes" Text="[CONSOLEPORTMESSAGE]" />
+        <Control Id="PortLabel" Type="Text" X="20" Y="108" Width="290" Height="12" Text="&amp;Port of the console:" />
+        <Control Id="Port" Type="Edit" X="20" Y="122" Width="60" Height="18" Property="PORT" Text="{5}" />
+        <Control Id="Address" Type="Text" X="20" Y="150" Width="330" Height="40" NoPrefix="yes" Text="The console will be at https://localhost: followed by this port, on this computer. The port can be changed later in the console, and the Start menu shortcut Laganor console follows it." />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="!(loc.WixUIBack)" />
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="!(loc.WixUINext)" />
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+      <Dialog Id="ConsolePortErrorDlg" Width="260" Height="85" Title="!(loc.WelcomeDlg_Title)">
+        <Control Id="Text" Type="Text" X="15" Y="15" Width="230" Height="30" NoPrefix="yes" Text="[CONSOLEPORTERROR]" />
+        <Control Id="OK" Type="PushButton" X="102" Y="57" Width="56" Height="17" Default="yes" Cancel="yes" Text="!(loc.WixUIOK)">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+      </Dialog>
+
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="ConsolePortDlg" Condition="CONSOLEPORTBUSY = &quot;1&quot;" />
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Condition="CONSOLEPORTBUSY &lt;&gt; &quot;1&quot;" />
+      <Publish Dialog="ConsolePortDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" />
+      <Publish Dialog="ConsolePortDlg" Control="Next" Event="DoAction" Value="CheckConsolePort" Order="1" />
+      <Publish Dialog="ConsolePortDlg" Control="Next" Event="SpawnDialog" Value="ConsolePortErrorDlg" Order="2" Condition="CONSOLEPORTVALID &lt;&gt; &quot;1&quot;" />
+      <Publish Dialog="ConsolePortDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Order="3" Condition="CONSOLEPORTVALID = &quot;1&quot;" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="ConsolePortDlg" Condition="NOT Installed AND CONSOLEPORTBUSY = &quot;1&quot;" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Condition="(NOT Installed OR PATCH) AND CONSOLEPORTBUSY &lt;&gt; &quot;1&quot;" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg" Condition="Installed AND NOT PATCH" />
+
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg" />
+
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenConsole" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999" />
+    </UI>
+    <UIRef Id="WixUI_Common" />
+
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="Laganor runs as a Windows service. Its console opens from the Start menu: Laganor, Laganor console; the browser warns about its certificate the first time." />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Open the Laganor console" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <SetProperty Id="WixShellExecTarget" Value="[CommonAppDataFolder]Laganor\console.url" After="AppSearch" Sequence="ui" />
+    <CustomAction Id="OpenConsole" DllEntry="WixShellExec" Execute="immediate" Return="ignore" Impersonate="yes" BinaryRef="Wix4UtilCA_X64" />
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="LaganorStartMenu" Name="Laganor" />
+    </StandardDirectory>
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="Laganor">
@@ -54,6 +136,25 @@
         <Environment Id="PrivateDirectoryAccount" Name="LAGANOR_SECRETS__PRIVATEDIRECTORYACCOUNTS__0" Value="[SERVICEACCOUNT]" Action="set" System="yes" Permanent="no" />
         <RegistryValue Root="HKLM" Key="Software\Logonsys\Laganor" Name="InstallFolder" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
       </Component>
+      <Component Id="SetupTokenScript" Guid="845C853D-9A19-4907-B674-73A72B96E1D4">
+        <File Id="SetupTokenCmd" Source="$(var.RepositoryRoot)\packaging\windows\laganor-setup-token.cmd" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="StartMenu" Directory="LaganorStartMenu">
+      <Component Id="StartMenuShortcuts" Guid="47D01F93-D8CE-418A-9F30-6010BD834453">
+        <Shortcut Id="ConsoleShortcut"
+                  Name="Laganor console"
+                  Description="Opens the Laganor console in the browser, at the address the service listens on."
+                  Target="[CommonAppDataFolder]Laganor\console.url" />
+        <Shortcut Id="SetupTokenShortcut"
+                  Name="Laganor setup token"
+                  Description="Shows the one-time setup token for the first sign-in; asks for administrator rights."
+                  Target="[CLIFOLDER]laganor-setup-token.cmd"
+                  WorkingDirectory="CLIFOLDER" />
+        <RemoveFolder Id="RemoveStartMenuFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\Logonsys\Laganor" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
     </ComponentGroup>
 
     <ComponentGroup Id="Documents" Directory="INSTALLFOLDER">
@@ -63,12 +164,8 @@
       </Component>
     </ComponentGroup>
 
-    <CustomAction Id="PrepareDataDirectory"
-                  Directory="CLIFOLDER"
-                  ExeCommand="&quot;[CLIFOLDER]laganor.exe&quot; local prepare-service --account &quot;[SERVICEACCOUNT]&quot;"
-                  Execute="deferred"
-                  Impersonate="no"
-                  Return="check" />
+    <CustomAction Id="PrepareDataDirectory" BinaryRef="LaganorActions" DllEntry="PrepareDataDirectory" Execute="deferred" Impersonate="no" Return="check" />
+    <SetProperty Id="PrepareDataDirectory" Value="Cli=[CLIFOLDER]laganor.exe;Account=[SERVICEACCOUNT];Port=[CONSOLEPORT]" Before="PrepareDataDirectory" Sequence="execute" Condition="NOT REMOVE~=&quot;ALL&quot;" />
 
     <CustomAction Id="ConfigureServiceStart"
                   Directory="CLIFOLDER"
@@ -85,6 +182,7 @@
                   Return="check" />
 
     <InstallExecuteSequence>
+      <Custom Action="FindConsolePort" After="CostFinalize" Condition="NOT Installed" />
       <Custom Action="PrepareDataDirectory" After="InstallServices" Condition="NOT REMOVE~=&quot;ALL&quot;" />
       <Custom Action="ConfigureServiceStart" After="PrepareDataDirectory" Condition="NOT REMOVE~=&quot;ALL&quot;" />
       <Custom Action="ConfigureServiceRecovery" After="ConfigureServiceStart" Condition="NOT REMOVE~=&quot;ALL&quot;" />
@@ -94,6 +192,7 @@
       <ComponentGroupRef Id="ServerFiles" />
       <ComponentGroupRef Id="CliFiles" />
       <ComponentGroupRef Id="Documents" />
+      <ComponentGroupRef Id="StartMenu" />
     </Feature>
   </Package>
 </Wix>

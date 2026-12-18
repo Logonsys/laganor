@@ -45,12 +45,14 @@ public static class OverviewCodes
     public const string SourcePaused = "overview.source-paused";
     public const string JobStartMissed = "overview.job-start-missed";
     public const string HeartbeatFailed = "overview.heartbeat-failed";
+    public const string UpdateAvailable = "overview.update-available";
+    public const string SecurityUpdateAvailable = "overview.security-update-available";
 
     public static IReadOnlyList<string> All { get; } =
     [
         NoActiveKey, KeyringUnavailable, EscrowUnconfirmed, EscrowConfirmationDue, NoStorageTarget, ScheduleDisabled, NeverSucceeded, LastRunFailed, CopiesFailed,
         CopiesMissing, NotTracked, NotSupportedByEngine, NeverSucceededReason, NotScheduled, TooExpensive, ClockSkewed,
-        NoJobOfKind, JobNoRecentSuccess, SourcePaused, JobStartMissed, HeartbeatFailed,
+        NoJobOfKind, JobNoRecentSuccess, SourcePaused, JobStartMissed, HeartbeatFailed, UpdateAvailable, SecurityUpdateAvailable,
     ];
 }
 
@@ -188,6 +190,7 @@ public static class OverviewEndpoints
         IBackupJobRepository jobRepository,
         IJobStateStore jobStates,
         Scheduling.HeartbeatService heartbeat,
+        Updates.UpdateService updates,
         TimeProvider time)
     {
         var ct = context.RequestAborted;
@@ -335,6 +338,13 @@ public static class OverviewEndpoints
         if (clock.Cached is { State: ClockStates.Skewed })
         {
             warnings.Add(Warning(OverviewCodes.ClockSkewed, DiagnosticSeverity.Warning, null));
+        }
+
+        if (updates.Cached is { State: Updates.UpdateStates.Available } update)
+        {
+            warnings.Add(update.Security
+                ? Warning(OverviewCodes.SecurityUpdateAvailable, DiagnosticSeverity.Warning, update.LatestVersion)
+                : Warning(OverviewCodes.UpdateAvailable, DiagnosticSeverity.Information, update.LatestVersion));
         }
 
         var keys = await KeysAsync(keyring, vault, escrows, catalog, settings, now, warnings, ct).ConfigureAwait(false);

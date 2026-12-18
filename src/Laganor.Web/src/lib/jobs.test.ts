@@ -13,7 +13,10 @@ import {
   quantity,
   rangeSegments,
   missedStartText,
+  reachText,
   retentionText,
+  backupTimes,
+  backupsPerDay,
   rowTint,
   savePlan,
   scheduleRequest,
@@ -124,9 +127,41 @@ describe('schedule text', () => {
     expect(timesProblem('08:00, 16:00')).toBeNull();
   });
 
+  it('spells out what each row of a calendar rule keeps', () => {
+    expect(retentionText({ days: 0, keepLastPerUnit: 0, keepDaily: 7, keepWeekly: 0, keepMonthly: 12, keepYearly: 1, keepPerDay: null }, en)).toBe(
+      'newest backup of each of the last 7 days, first backup of each of the last 12 months, and first backup of this year'
+    );
+    expect(retentionText({ days: 0, keepLastPerUnit: 0, keepDaily: 0, keepWeekly: 0, keepMonthly: 0, keepYearly: 0, keepPerDay: null }, en)).toBe('Only the newest backup');
+  });
+
+  it('counts the backups a job takes on each day it runs', () => {
+    expect(backupsPerDay({ repeat: 'on-days', at: '03:00, 09:00, 15:00, 21:00', interval: '' })).toBe(4);
+    expect(backupsPerDay({ repeat: 'on-days', at: '03:00', interval: '' })).toBe(1);
+    expect(backupsPerDay({ repeat: 'on-days', at: '25:00', interval: '' })).toBeNull();
+    expect(backupsPerDay({ repeat: 'every-hours', at: '03:00', interval: '6' })).toBe(4);
+    expect(backupsPerDay({ repeat: 'every-hours', at: '00:30', interval: '5' })).toBe(5);
+    expect(backupsPerDay({ repeat: 'every-minutes', at: '00:00', interval: '15' })).toBe(96);
+    expect(backupsPerDay({ repeat: 'cron', at: '', interval: '' })).toBeNull();
+  });
+
+  it('lists the times of the backups a job takes on a day it runs', () => {
+    expect(backupTimes({ repeat: 'on-days', at: '21:00, 3:00, 09:00, 15:00', interval: '' })).toEqual(['03:00', '09:00', '15:00', '21:00']);
+    expect(backupTimes({ repeat: 'every-hours', at: '00:30', interval: '5' })).toEqual(['00:30', '05:30', '10:30', '15:30', '20:30']);
+    expect(backupTimes({ repeat: 'every-hours', at: '08:00', interval: '6' })).toEqual(['02:00', '08:00', '14:00', '20:00']);
+    expect(backupTimes({ repeat: 'every-minutes', at: '00:00', interval: '15' })).toBeNull();
+    expect(backupTimes({ repeat: 'on-days', at: '25:00', interval: '' })).toBeNull();
+  });
+
+  it('names how many backups of each day the daily row keeps', () => {
+    const policy = { days: 0, keepLastPerUnit: 0, keepDaily: 3, keepWeekly: 2, keepMonthly: 0, keepYearly: 0, keepPerDay: 2 };
+
+    expect(retentionText(policy, en)).toBe('newest 2 backups of each of the last 3 days and first backup of each of the last 2 weeks');
+    expect(reachText({ ...policy, keepWeekly: 0 }, en)).toBe('3 days back');
+  });
+
   it('describes a day rule that keeps every backup of the last days', () => {
-    expect(retentionText({ days: 30, keepLastPerUnit: 1, keepDaily: null, keepWeekly: null, keepMonthly: null, keepYearly: null }, en)).toBe('every backup of the last 30 days');
-    expect(retentionText({ days: 14, keepLastPerUnit: 7, keepDaily: null, keepWeekly: null, keepMonthly: null, keepYearly: null }, en)).toBe('14 days, at least the last 7 per database');
+    expect(retentionText({ days: 30, keepLastPerUnit: 1, keepDaily: null, keepWeekly: null, keepMonthly: null, keepYearly: null, keepPerDay: null }, en)).toBe('every backup of the last 30 days');
+    expect(retentionText({ days: 14, keepLastPerUnit: 7, keepDaily: null, keepWeekly: null, keepMonthly: null, keepYearly: null, keepPerDay: null }, en)).toBe('14 days, at least the last 7 per database');
   });
 
   it('writes quantities with a non-breaking space and singular forms', () => {

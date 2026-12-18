@@ -315,7 +315,7 @@ public static class StorageTargetEndpoints
     public static RetentionPolicyDto? RetentionDto(StorageRetentionPolicy? retention)
         => retention is null
             ? null
-            : new RetentionPolicyDto(retention.Days, retention.KeepLastPerUnit, retention.KeepDaily, retention.KeepWeekly, retention.KeepMonthly, retention.KeepYearly);
+            : new RetentionPolicyDto(retention.Days, retention.KeepLastPerUnit, retention.KeepDaily, retention.KeepWeekly, retention.KeepMonthly, retention.KeepYearly, retention.KeepPerDay);
 
     public static BandwidthWindowDto? WindowDto(BandwidthWindow? window)
         => window is null
@@ -333,6 +333,7 @@ public static class StorageTargetEndpoints
             ? new StorageRetentionPolicy
             {
                 KeepDaily = request.KeepDaily ?? 0,
+                KeepPerDay = request.KeepPerDay ?? 1,
                 KeepWeekly = request.KeepWeekly ?? 0,
                 KeepMonthly = request.KeepMonthly ?? 0,
                 KeepYearly = request.KeepYearly ?? 0,
@@ -353,6 +354,11 @@ public static class StorageTargetEndpoints
                 {
                     errors.Add((field, ValidationCodes.OutOfRange));
                 }
+            }
+
+            if (policy.KeepPerDay is < 1 or > StorageRetentionPolicy.MaxKeepPerDay)
+            {
+                errors.Add(("retention.keepPerDay", ValidationCodes.OutOfRange));
             }
 
             if (errors.Count == 0)

@@ -192,17 +192,20 @@ internal static class PrepareServiceCommand
 {
     public const string Name = "prepare-service";
     public const string AccountOption = "--account";
+    public const string PortOption = "--port";
 
-    private static readonly string[] _valueOptions = [AccountOption];
+    private static readonly string[] _valueOptions = [AccountOption, PortOption];
 
     public static int Run(IReadOnlyList<string> arguments, CliContext context)
     {
         var options = OptionParser.Parse(arguments, position: 2, _valueOptions, []);
         var account = options.Value(AccountOption)?.Trim();
+        var port = PortOf(options.Value(PortOption));
         AppPaths paths;
+        IReadOnlyDictionary<string, string?> variables;
         try
         {
-            var variables = BootstrapConfiguration.ReadEnvironment(context.Environment);
+            variables = BootstrapConfiguration.ReadEnvironment(context.Environment);
             paths = AppPaths.FromHome(variables.GetValueOrDefault(BootstrapConfiguration.HomeKey));
         }
         catch (BootstrapConfigurationException ex)
@@ -216,19 +219,73 @@ internal static class PrepareServiceCommand
         services.AddLaganorCore();
         services.AddLaganorPlatform();
         using var provider = services.BuildServiceProvider();
+        string[] principals = string.IsNullOrEmpty(account) ? [] : [account];
+        bool? portWritten = null;
         try
         {
-            provider.GetRequiredService<DataDirectoryLayout>().Prepare(string.IsNullOrEmpty(account) ? [] : [account]);
+            var layout = provider.GetRequiredService<DataDirectoryLayout>();
+            layout.Prepare(principals);
+            if (port is { } chosen)
+            {
+                portWritten = WritePort(paths, variables, provider.GetRequiredService<IDataDirectoryHardening>(), chosen);
+            }
+
+            layout.PrepareConsoleAddress(ConsoleAddressFile.LocalUrl(port ?? NetworkConfigurationFile.DefaultPort), overwrite: portWritten == true, principals);
         }
         catch (DataDirectoryException ex)
         {
-            throw new CliFailure(ExitCodes.DataDirectoryUnavailable, TextKeys.ErrorDataDirectoryAccess, [paths.PrivateDirectory], ex);
+            throw new CliFailure(ExitCodes.DataDirectoryUnavailable, TextKeys.ErrorDataDirectoryPrepare, [ex.Message], ex);
+        }
+        catch (BootstrapConfigurationException ex)
+        {
+            throw new CliFailure(ExitCodes.Usage, TextKeys.ErrorBootstrap, [ex.Code], ex);
         }
 
         context.Out.WriteLine(string.IsNullOrEmpty(account)
             ? context.Text.Format(TextKeys.PrepareServiceDone, paths.RootDirectory)
             : context.Text.Format(TextKeys.PrepareServiceDoneForAccount, paths.RootDirectory, account));
+        if (port is { } shown)
+        {
+            context.Out.WriteLine(portWritten == false
+                ? context.Text.Format(TextKeys.PrepareServicePortKept, shown)
+                : context.Text.Format(TextKeys.PrepareServicePort, shown, ConsoleAddressFile.LocalUrl(shown)));
+        }
+
         return ExitCodes.Success;
+    }
+
+    private static int? PortOf(string? text)
+    {
+        if (text is null)
+        {
+            return null;
+        }
+
+        return int.TryParse(text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var port) && port is >= 1 and <= 65535
+            ? port
+            : throw OptionParser.Usage(TextKeys.ErrorPortInvalid, text);
+    }
+
+    private static bool WritePort(AppPaths paths, IReadOnlyDictionary<string, string?> variables, IDataDirectoryHardening hardening, int port)
+    {
+        var file = NetworkConfigurationFile.Read(paths);
+        if (NetworkConfigurationFile.SetsListen(variables)
+            || NetworkConfigurationFile.SetsListen(BootstrapConfiguration.ReadFile(paths.BootstrapConfigurationPath))
+            || NetworkConfigurationFile.SetsListen(file.Values))
+        {
+            return false;
+        }
+
+        if (port != NetworkConfigurationFile.DefaultPort)
+        {
+            var values = new Dictionary<string, string?>(file.Values, StringComparer.OrdinalIgnoreCase)
+            {
+                [NetworkConfigurationFile.ListenKey + ":0"] = "localhost:" + port.ToString(CultureInfo.InvariantCulture),
+            };
+            NetworkConfigurationFile.Write(paths, hardening, values, file.Version + 1);
+        }
+
+        return true;
     }
 }
 

@@ -5,7 +5,7 @@
   import { t } from '../../lib/i18n.svelte';
   import { issueFor } from '../../lib/setup';
   import type { SourceDraftState } from '../../lib/sourceDraft.svelte';
-  import type { ShareAccount, ShareForm } from '../../lib/sourceForm';
+  import { moveShareFolder, type ShareAccount, type ShareForm } from '../../lib/sourceForm';
 
   interface Props {
     source: SourceDraftState;
@@ -33,6 +33,15 @@
   function set(patch: Partial<ShareForm>): void {
     source.form = { ...source.form, share: { ...source.form.share, ...patch }, stagingEdited: true };
     source.shareTest = null;
+  }
+
+  let rootBefore: string | null = null;
+
+  function moveFolder(): void {
+    if (rootBefore !== null && rootBefore !== source.form.share.root) {
+      source.form = { ...source.form, stagingServer: moveShareFolder(source.form.stagingServer, rootBefore, source.form.share.root) };
+    }
+    rootBefore = null;
   }
 
   function stopWaiting(): void {
@@ -100,10 +109,13 @@
     </div>
     {#if issueFor(source.issues, 'shareHost') !== null}<p class="error">{issueFor(source.issues, 'shareHost')}</p>{/if}
     {#if issueFor(source.issues, 'shareName') !== null}<p class="error">{issueFor(source.issues, 'shareName')}</p>{/if}
+  {/if}
+  {#if share.manual || !known}
     <label for="s-shR">{t('addSource.staging.share.root', { server })}</label>
-    <input id="s-shR" type="text" class="mono" autocomplete="off" spellcheck="false" value={share.root} aria-invalid={issueFor(source.issues, 'shareRoot') !== null} oninput={(event) => set({ root: event.currentTarget.value })} />
+    <input id="s-shR" type="text" class="mono" autocomplete="off" spellcheck="false" value={share.root} aria-invalid={issueFor(source.issues, 'shareRoot') !== null} onfocus={() => (rootBefore = share.root)} oninput={(event) => set({ root: event.currentTarget.value })} onblur={moveFolder} />
     {#if issueFor(source.issues, 'shareRoot') !== null}<p class="error">{issueFor(source.issues, 'shareRoot')}</p>{/if}
-  {:else if !known}
+  {/if}
+  {#if !share.manual && !known}
     <span id="s-shA">{t('addSource.staging.share.account')}</span>
     <Segmented fill name="s-shA" label={t('addSource.staging.share.account')} options={accounts} value={share.account} disabled={source.busy !== null} onchange={(value: ShareAccount) => set({ account: value, user: value === 'local-user' ? 'laganor-staging' : '', domain: value === 'local-user' ? (source.staging?.serverMachine ?? '') : '', password: '', passwordStored: false })} />
   {/if}

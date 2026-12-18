@@ -15,6 +15,7 @@
   import type { DockTab } from './dock';
   import StatusBar from './StatusBar.svelte';
   import TopBar from './TopBar.svelte';
+  import { announcedUpdate } from '../lib/updates';
   import Tree from './Tree.svelte';
   import HostPage from '../pages/HostPage.svelte';
   import SourcePage from '../pages/SourcePage.svelte';
@@ -147,6 +148,7 @@
     failedTasks={data.failedOperations.data ?? 0}
     warnings={warnings.length}
     warningsAreErrors={warnings.some((warning) => warning.severity === 'error')}
+    update={announcedUpdate(warnings)}
     bind:filter
     onopen={openDock}
     onsignout={signOut} />

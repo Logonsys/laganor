@@ -402,6 +402,12 @@
   <data name="overview.job-start-missed" xml:space="preserve">
     <value>A scheduled start of a job was missed and no backup of the job has succeeded since.</value>
   </data>
+  <data name="overview.update-available" xml:space="preserve">
+    <value>A newer version of Laganor is out.</value>
+  </data>
+  <data name="overview.security-update-available" xml:space="preserve">
+    <value>A newer version of Laganor with security fixes is out.</value>
+  </data>
   <data name="overview.source-direct-write" xml:space="preserve">
     <value>The database server writes the backups of this source straight to storage; Laganor does not encrypt them.</value>
   </data>
@@ -619,10 +625,10 @@
     <value>Free disk space or choose another staging directory.</value>
   </data>
   <data name="core.disk-space-low-for-retention" xml:space="preserve">
-    <value>There is enough space for one backup, but not for the retention period.</value>
+    <value>An older check counted backups as kept on this machine, but each is deleted once uploaded.</value>
   </data>
   <data name="core.disk-space-low-for-retention.fix" xml:space="preserve">
-    <value>Free disk space or shorten the local retention.</value>
+    <value>Run the checks again.</value>
   </data>
   <data name="core.disk-space-ok" xml:space="preserve">
     <value>There is enough free space for the backups.</value>
@@ -1693,19 +1699,16 @@
     <value>Laganor sees {agentPath} but may not read it.</value>
   </data>
   <data name="core.disk-space-ok.detail" xml:space="preserve">
-    <value>{freeBytes} free; about {requiredBytes} needed when backups are kept {retentionDays} days on this machine.</value>
+    <value>{freeBytes} free; {concurrentBackups} backups at once take about {requiredBytes} in the staging folder, each deleted once uploaded.</value>
   </data>
   <data name="core.disk-space-ok.detail.one" xml:space="preserve">
-    <value>{freeBytes} free; about {requiredBytes} needed when backups are kept {retentionDays} day on this machine.</value>
-  </data>
-  <data name="core.disk-space-low-for-retention.detail" xml:space="preserve">
-    <value>{freeBytes} free; about {requiredBytes} needed when backups are kept {retentionDays} days on this machine.</value>
-  </data>
-  <data name="core.disk-space-low-for-retention.detail.one" xml:space="preserve">
-    <value>{freeBytes} free; about {requiredBytes} needed when backups are kept {retentionDays} day on this machine.</value>
+    <value>{freeBytes} free; the largest backup takes about {requiredBytes} in the staging folder and is deleted once uploaded.</value>
   </data>
   <data name="core.disk-space-insufficient.detail" xml:space="preserve">
-    <value>{freeBytes} free; one backup run needs about {requiredBytes}.</value>
+    <value>{freeBytes} free; {concurrentBackups} backups at once need about {requiredBytes} in the staging folder.</value>
+  </data>
+  <data name="core.disk-space-insufficient.detail.one" xml:space="preserve">
+    <value>{freeBytes} free; the largest backup needs about {requiredBytes} in the staging folder.</value>
   </data>
   <data name="core.schedule-overlaps-other-servers.detail" xml:space="preserve">
     <value>The same schedule is used by {servers}.</value>

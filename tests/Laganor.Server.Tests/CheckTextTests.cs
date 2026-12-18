@@ -64,11 +64,11 @@ public sealed class CheckTextTests
         var detail = CheckText.Detail(
             PreflightFindings.DiskSpaceOk,
             "sqlserver",
-            new Dictionary<string, string> { ["freeBytes"] = "126701535232", ["requiredBytes"] = "279172874240", ["retentionDays"] = "3", ["agentPath"] = "D:\\x" },
+            new Dictionary<string, string> { ["freeBytes"] = "126701535232", ["requiredBytes"] = "279172874240", ["concurrentBackups"] = "3", ["agentPath"] = "D:\\x" },
             "SQL Server",
             _english);
 
-        Assert.Equal("118\u00A0GiB free; about 260\u00A0GiB needed when backups are kept 3 days on this machine.", detail);
+        Assert.Equal("118\u00A0GiB free; 3 backups at once take about 260\u00A0GiB in the staging folder, each deleted once uploaded.", detail);
     }
 
     [Fact]
@@ -77,13 +77,13 @@ public sealed class CheckTextTests
         var one = CheckText.Detail(
             PreflightFindings.DiskSpaceOk,
             "sqlserver",
-            new Dictionary<string, string> { ["freeBytes"] = "1024", ["requiredBytes"] = "2048", ["retentionDays"] = "1", ["agentPath"] = "D:\\x" },
+            new Dictionary<string, string> { ["freeBytes"] = "1024", ["requiredBytes"] = "2048", ["concurrentBackups"] = "1", ["agentPath"] = "D:\\x" },
             "SQL Server",
             _english);
         var scope = CheckText.Detail(PreflightFindings.ScopeOk, "sqlserver", new Dictionary<string, string> { ["databaseCount"] = "1", ["totalBytes"] = "1048576" }, "SQL Server", _english);
         var many = CheckText.Detail(PreflightFindings.ScopeOk, "sqlserver", new Dictionary<string, string> { ["databaseCount"] = "11", ["totalBytes"] = "1048576" }, "SQL Server", _english);
 
-        Assert.Equal("1\u00A0KiB free; about 2\u00A0KiB needed when backups are kept 1 day on this machine.", one);
+        Assert.Equal("1\u00A0KiB free; the largest backup takes about 2\u00A0KiB in the staging folder and is deleted once uploaded.", one);
         Assert.Equal("1 database, 1\u00A0MiB in total.", scope);
         Assert.Equal("11 databases, 1\u00A0MiB in total.", many);
     }

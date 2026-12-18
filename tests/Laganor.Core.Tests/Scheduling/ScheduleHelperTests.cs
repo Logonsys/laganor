@@ -170,4 +170,33 @@ public sealed class ScheduleHelperTests
 
     [Fact]
     public void DescribeInvalid() => Assert.Equal(CronPatternKind.Invalid, ScheduleHelper.Describe("nope").Kind);
+
+    [Theory]
+    [InlineData("Turkey", "Europe/Istanbul")]
+    [InlineData("US/Eastern", "America/New_York")]
+    public void AZoneNamedByAnOldAliasIsReportedByTheNameTheZoneListUses(string machineZone, string expected)
+    {
+        if (!TimeZoneInfo.TryFindSystemTimeZoneById(machineZone, out var zone) || !zone.HasIanaId)
+        {
+            Assert.Skip($"This machine does not know the time zone {machineZone} by its IANA name.");
+            return;
+        }
+
+        var id = ScheduleHelper.IanaIdOf(zone);
+
+        Assert.Equal(expected, id);
+        Assert.Contains(id, ScheduleHelper.IanaTimeZoneIds());
+    }
+
+    [Fact]
+    public void EveryNameOfTheZoneListIsReportedUnchanged()
+    {
+        var zones = ScheduleHelper.IanaTimeZoneIds();
+
+        Assert.All(zones, id => Assert.Equal(id, ScheduleHelper.IanaIdOf(ScheduleHelper.ResolveTimeZone(id))));
+    }
+
+    [Fact]
+    public void TheMachineZoneIsInTheZoneList()
+        => Assert.Contains(ScheduleHelper.IanaIdOf(TimeZoneInfo.Local), ScheduleHelper.IanaTimeZoneIds());
 }

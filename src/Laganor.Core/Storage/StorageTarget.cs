@@ -64,6 +64,7 @@ public sealed class StorageTarget
 public sealed class StorageRetentionPolicy
 {
     public const int MaxKeepDaily = 3650;
+    public const int MaxKeepPerDay = 1440;
     public const int MaxKeepWeekly = 520;
     public const int MaxKeepMonthly = 1200;
     public const int MaxKeepYearly = 100;
@@ -73,6 +74,8 @@ public sealed class StorageRetentionPolicy
     public int KeepLastPerUnit { get; set; } = 7;
 
     public int? KeepDaily { get; set; }
+
+    public int? KeepPerDay { get; set; }
 
     public int? KeepWeekly { get; set; }
 
@@ -86,15 +89,17 @@ public sealed class StorageRetentionPolicy
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsValid => IsTiered
         ? KeepDaily is null or (>= 0 and <= MaxKeepDaily)
+          && KeepPerDay is null or (>= 1 and <= MaxKeepPerDay)
           && KeepWeekly is null or (>= 0 and <= MaxKeepWeekly)
           && KeepMonthly is null or (>= 0 and <= MaxKeepMonthly)
           && KeepYearly is null or (>= 0 and <= MaxKeepYearly)
           && (KeepDaily ?? 0) + (KeepWeekly ?? 0) + (KeepMonthly ?? 0) + (KeepYearly ?? 0) > 0
         : Days >= 0 && KeepLastPerUnit >= 0;
 
-    public static StorageRetentionPolicy Tiered(int daily, int weekly, int monthly, int yearly) => new()
+    public static StorageRetentionPolicy Tiered(int daily, int weekly, int monthly, int yearly, int perDay = 1) => new()
     {
         KeepDaily = daily,
+        KeepPerDay = perDay,
         KeepWeekly = weekly,
         KeepMonthly = monthly,
         KeepYearly = yearly,

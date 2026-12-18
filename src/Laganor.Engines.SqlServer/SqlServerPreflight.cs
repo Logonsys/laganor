@@ -143,7 +143,7 @@ public sealed class SqlServerPreflight : IEnginePreflight
             var localPathOnRemoteServer = sqlServerIsRemote == true && !map.IsMapped && !IsUncPath(map.AgentDirectory);
             await CheckServerWriteAsync(run, server, environment, online, map, options.Backup.Compression, localPathOnRemoteServer, cancellationToken)
                 .ConfigureAwait(false);
-            CheckDiskSpace(run, options, environment, online, map.AgentDirectory);
+            CheckDiskSpace(run, options, environment, online, map.AgentDirectory, StagingSpace.ConcurrentBackups(server));
         }
         else
         {
@@ -175,23 +175,24 @@ public sealed class SqlServerPreflight : IEnginePreflight
     internal static (CheckStatus Status, string Finding, long Required) EstimateDiskSpace(
         long freeBytes,
         IReadOnlyCollection<long> onlineSizes,
-        bool compressed,
-        int localRetentionDays)
+        bool nativeCompression,
+        bool laganorCompression,
+        int concurrentBackups)
     {
-        var ratio = compressed ? CompressedSizeRatio : UncompressedSizeRatio;
-        var perRun = (long)(onlineSizes.Sum() * ratio);
-        var largest = (long)(onlineSizes.Max() * ratio);
-        var singleRun = perRun + largest;
-        var withRetention = (perRun * Math.Max(1, localRetentionDays)) + largest;
+        var required = StagingSpace.Required(onlineSizes.Select(size => StagedBytes(size, nativeCompression, laganorCompression)), concurrentBackups);
+        var (status, finding) = StagingSpace.Verdict(freeBytes, required);
+        return (status, finding, required);
+    }
 
-        if (freeBytes < singleRun)
+    internal static long StagedBytes(long databaseBytes, bool nativeCompression, bool laganorCompression)
+    {
+        if (nativeCompression)
         {
-            return (CheckStatus.Error, PreflightFindings.DiskSpaceInsufficient, singleRun);
+            return (long)(databaseBytes * CompressedSizeRatio);
         }
 
-        return freeBytes < withRetention
-            ? (CheckStatus.Warning, PreflightFindings.DiskSpaceLowForRetention, withRetention)
-            : (CheckStatus.Ok, PreflightFindings.DiskSpaceOk, withRetention);
+        var backup = (long)(databaseBytes * UncompressedSizeRatio);
+        return laganorCompression ? backup + (long)(databaseBytes * CompressedSizeRatio) : backup;
     }
 
     private bool? CheckLocation(PreflightReportBuilder run, SqlServerEnvironment environment)
@@ -636,7 +637,8 @@ public sealed class SqlServerPreflight : IEnginePreflight
         LaganorOptions options,
         SqlServerEnvironment environment,
         List<DatabaseInfo> online,
-        string agentDirectory)
+        string agentDirectory,
+        int concurrentBackups)
     {
         var sizes = online.Select(d => d.SizeBytes).ToList();
         if (sizes.Count == 0 || sizes.Sum() <= 0)
@@ -652,14 +654,14 @@ public sealed class SqlServerPreflight : IEnginePreflight
             return;
         }
 
-        var compressed = options.Backup.Compression && environment.SupportsBackupCompression;
-        var (status, finding, required) = EstimateDiskSpace(free, sizes, compressed, options.Retention.LocalDays);
+        var native = options.Backup.Compression && environment.SupportsBackupCompression;
+        var (status, finding, required) = EstimateDiskSpace(free, sizes, native, options.Backup.Compression && !native, concurrentBackups);
         run.Add(PreflightCheckKinds.DiskSpace, status, finding, new Dictionary<string, string>
         {
             [PreflightArguments.AgentPath] = agentDirectory,
             [PreflightArguments.FreeBytes] = Format(free),
             [PreflightArguments.RequiredBytes] = Format(required),
-            [PreflightArguments.RetentionDays] = Format(options.Retention.LocalDays),
+            [PreflightArguments.ConcurrentBackups] = Format(Math.Max(1, concurrentBackups)),
         });
     }
 

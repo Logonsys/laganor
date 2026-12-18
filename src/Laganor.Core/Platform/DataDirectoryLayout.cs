@@ -34,6 +34,21 @@ public sealed class DataDirectoryLayout
         _staging.Prepare(_paths.StagingDirectory, additionalPrincipals);
     }
 
+    public void PrepareConsoleAddress(string url, bool overwrite, IReadOnlyCollection<string>? additionalPrincipals = null)
+    {
+        EnsureRoot();
+        var path = _paths.ConsoleAddressPath;
+        if ((overwrite || !File.Exists(path)) && !Configuration.ConsoleAddressFile.TryWrite(_paths, url))
+        {
+            throw new DataDirectoryException(DataDirectoryErrors.Inaccessible, $"The file {path} cannot be written.");
+        }
+
+        if (additionalPrincipals is { Count: > 0 })
+        {
+            _hardening.AllowWrite(path, additionalPrincipals);
+        }
+    }
+
     public void EnsurePrivateDirectory()
     {
         if (!Directory.Exists(_paths.PrivateDirectory))

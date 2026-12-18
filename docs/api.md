@@ -246,7 +246,7 @@ values. Actions added by the API:
 | `POST /sources/{id}/provision` | administer | creates the backup login where the engine supports it (SQL Server: `db_backupoperator` in each selected database and `CREATE ANY DATABASE`, which `RESTORE VERIFYONLY` needs to verify backups); the administrative credential is used once and never stored; `newLoginPassword` is stored as the source password when provisioning succeeds |
 | `POST /sources/{id}/runs` | operate | operation; optional `units` limits the run to named units; optional `jobId` runs that job (404 for an unknown job) |
 | `GET /storage-targets` | read | with secret state and warnings |
-| `POST /storage-targets` | administer | create; `secrets` write-only; `retention` is tiered (`keepDaily`, `keepWeekly`, `keepMonthly`, `keepYearly`) or the day rule (`days`, `keepLastPerUnit`); `bandwidthWindow` (`days`, `from`, `to` as `HH:mm`) limits `bandwidthLimitBytesPerSecond` to a time window in the schedule time zone |
+| `POST /storage-targets` | administer | create; `secrets` write-only; `retention` is tiered (`keepDaily`, `keepPerDay`, `keepWeekly`, `keepMonthly`, `keepYearly`) or the day rule (`days`, `keepLastPerUnit`); `bandwidthWindow` (`days`, `from`, `to` as `HH:mm`) limits `bandwidthLimitBytesPerSecond` to a time window in the schedule time zone |
 | `GET /storage-targets/{id}` | read | with ETag |
 | `PUT /storage-targets/{id}` | administer | `If-Match` |
 | `DELETE /storage-targets/{id}` | administer | `If-Match`; 409 `storage-target.has-copies` while copies exist; `?force=true` marks them `missing` with `storage.target-deleted` and records `catalog.copies-marked` |
@@ -297,6 +297,8 @@ values. Actions added by the API:
 | `GET /overview` | read | status page data, see below |
 | `GET /metrics` (not under `/api/v1`) | read | Prometheus metrics as text ([monitoring.md](monitoring.md#metrics)) |
 | `GET /system/clock` | read | clock check against the configured time server, cached for one minute ([configuration.md](configuration.md#clock-check)) |
+| `GET /system/updates` | read | the result of the last check for new versions, without sending a request ([configuration.md](configuration.md#new-versions)) |
+| `POST /system/updates/check` | administer | checks for a new version now; a result less than a minute old is answered from the cache |
 | `GET /system/heartbeat` | read | the external heartbeat ([notifications.md](notifications.md#external-heartbeat)): `state`, `addressSet`, `addressHost`, `lastAttemptUtc`, `lastSentUtc`, with a failure `errorCode`, `message` and `fix`, and `openAlarms` (jobs past their alert threshold; absent before the first evaluation). The address itself is never returned |
 | `PUT /system/heartbeat/address` | administer | body `{ address }`; stores the address in the vault. An `http` address needs `allowHttp` in the `heartbeat` settings (`notify.insecure-address`) |
 | `DELETE /system/heartbeat/address` | administer | removes the stored address |

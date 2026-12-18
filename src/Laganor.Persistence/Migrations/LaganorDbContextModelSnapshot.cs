@@ -10,7 +10,7 @@ namespace Laganor.Persistence.Migrations;
 [DbContext(typeof(LaganorDbContext))]
 partial class LaganorDbContextModelSnapshot : ModelSnapshot
 {
-    public override string LastMigrationId => "20261216160827_StagingShare";
+    public override string LastMigrationId => "20261218115428_KeepPerDay";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {

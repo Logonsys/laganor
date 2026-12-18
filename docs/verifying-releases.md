@@ -15,6 +15,7 @@ checks must not be installed; report it to `security@logonsys.com`.
 | `laganor-<version>-win-x64.msi` | Windows installer |
 | `laganor-<version>-winget-manifests.tar.gz` | winget manifests of this version |
 | `laganor-<version>.spdx.json` | software bill of materials (SPDX) of the files above |
+| `release.json`, `release.json.sig` | the announcement that installed versions read to find a newer version, and its signature ([configuration.md](configuration.md#new-versions)) |
 | `SHA256SUMS` | SHA-256 of every file of the release |
 | `SHA256SUMS.sigstore.json` | Sigstore signature bundle of `SHA256SUMS` |
 | `ghcr.io/logonsys/laganor:<version>` | container image for `linux/amd64` and `linux/arm64`, signed, with SBOM and provenance attached |
@@ -88,6 +89,20 @@ sudo rpm --import https://laganor.com/packages/laganor.asc
 rpm -K laganor-<version>-1.x86_64.rpm      # "digests signatures OK"
 ```
 
+## 6. The update announcement (optional)
+
+`release.json` tells installed versions which version is the newest
+([configuration.md](configuration.md#new-versions)). They read it only
+when `release.json.sig` verifies with one of the public keys in
+`src/Laganor.Core/Updates/ReleaseKeys.cs`: `Active`, which the release workflow
+signs with, and `Spare`, whose private key is kept offline for the day the
+active one has to be retired. To check it by hand, save `Active` from that file
+of the release's tag as `release-feed.pub` and run:
+
+```sh
+openssl dgst -sha256 -verify release-feed.pub -signature release.json.sig release.json   # "Verified OK"
+```
+
 ## How a release is made
 
 1. `VersionPrefix` and `VersionSuffix` in `Directory.Build.props` hold the
@@ -98,9 +113,13 @@ rpm -K laganor-<version>-1.x86_64.rpm      # "digests signatures OK"
    architectures with its SBOM and provenance, signs it and attests it; builds
    the deb and rpm packages for both architectures and the MSI, and installs
    each in clean Debian, Ubuntu, AlmaLinux, systemd and Windows Server
-   environments; and only then writes the SBOM and `SHA256SUMS`, signs the list,
-   attests every file and creates the GitHub release with the changelog
-   section as its notes. A prerelease version (with a suffix) is marked as a
+   environments; and only then writes the SBOM, writes `release.json` with the
+   version, the release page, whether the changelog section has a *Security*
+   heading and the SHA-256 of every package, signs it with the key in the
+   secret `RELEASE_FEED_KEY` (`packaging/release/release-feed.sh`, which
+   refuses a key whose public half Laganor does not carry), writes
+   `SHA256SUMS`, signs the list, attests every file and creates the GitHub
+   release with the changelog section as its notes. A prerelease version (with a suffix) is marked as a
    prerelease and does not move the `latest` image tag.
 4. A maintainer opens the pull request with the rendered winget manifests in
    `microsoft/winget-pkgs`.

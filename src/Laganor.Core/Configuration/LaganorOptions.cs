@@ -22,6 +22,8 @@ public sealed class LaganorOptions
 
     public ClockOptions Clock { get; set; } = new();
 
+    public UpdateOptions Updates { get; set; } = new();
+
     public HeartbeatOptions Heartbeat { get; set; } = new();
 
     public MailServerOptions MailServer { get; set; } = new();

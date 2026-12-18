@@ -246,6 +246,28 @@ public sealed class JobPlannerTests
     }
 
     [Fact]
+    public void KeepNamesTheTargetsOwnRuleNextToTheRuleOfTheJob()
+    {
+        var targets = new List<PlanTarget>
+        {
+            new("drive", "Google Drive", "google-drive", true, new StorageRetentionPolicy { Days = 30, KeepLastPerUnit = 1 }, false, null),
+            new("nas", "NAS", "folder", true, new StorageRetentionPolicy { Days = 7, KeepLastPerUnit = 1 }, false, null),
+        };
+        var full = Full();
+        full.Targets = [new JobTarget { TargetId = "drive", Retention = new StorageRetentionPolicy { Days = 60, KeepLastPerUnit = 1 } }, new JobTarget { TargetId = "nas" }];
+
+        var keep = JobPlanner.KeepOf(Input(jobs: [full], targets: targets), full);
+
+        var drive = keep.Targets.Single(t => t.TargetId == "drive");
+        Assert.Equal("job", drive.PolicySource);
+        Assert.Equal(60, drive.Policy!.Days);
+        Assert.Equal(30, drive.TargetPolicy!.Days);
+        var nas = keep.Targets.Single(t => t.TargetId == "nas");
+        Assert.Equal("target", nas.PolicySource);
+        Assert.Equal(7, nas.TargetPolicy!.Days);
+    }
+
+    [Fact]
     public void ADependentJobIsProjectedPerKeptFullOfItsTarget()
     {
         var full = Full();
@@ -265,6 +287,18 @@ public sealed class JobPlannerTests
         var kept = JobPlanner.KeptCount(Full().Schedule, StorageRetentionPolicy.Tiered(7, 5, 12, 0), TimeZoneInfo.Utc, _now);
 
         Assert.InRange(kept, 7 + 3, 7 + 5 + 12);
+    }
+
+    [Theory]
+    [InlineData(1, 7)]
+    [InlineData(2, 14)]
+    [InlineData(4, 28)]
+    [InlineData(6, 28)]
+    public void TheDailyRowCountsItsBackupsPerDayAndTheWholeOfToday(int perDay, int expected)
+    {
+        var schedule = new JobSchedule { Repeat = ScheduleRepeat.EveryHours, Interval = 6, At = TimeOnly.MinValue };
+
+        Assert.Equal(expected, JobPlanner.KeptCount(schedule, StorageRetentionPolicy.Tiered(7, 0, 0, 0, perDay), TimeZoneInfo.Utc, _now));
     }
 
     [Fact]

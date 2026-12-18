@@ -489,6 +489,34 @@ public sealed class SourceDraftApiTests
     }
 
     [Fact]
+    public async Task ADownloadedScriptDoesNotMakeTheNextDraftTakeTheShareForReady()
+    {
+        await using var world = await DraftWorld.CreateAsync();
+        world.Shared.Environment = world.Shared.Environment with
+        {
+            Details = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                [EngineEnvironmentDetails.ServiceName] = "MSSQLSERVER",
+                [EngineEnvironmentDetails.ClientAddress] = "fe80::1c5c:3259:b0a3:3606%9",
+            },
+        };
+        var first = (await world.CreateDraftAsync()).GetProperty("id").GetString()!;
+        using (var response = await world.Admin.PostAsync($"/api/v1/source-drafts/{first}/staging-share/script", new { mode = "local-user" }))
+        {
+            var script = await response.Body();
+            Assert.True(response.StatusCode == HttpStatusCode.OK, script.ToString());
+            Assert.Contains("$laganorAddress = 'fe80::1c5c:3259:b0a3:3606'", script.GetProperty("script").GetString(), StringComparison.Ordinal);
+            Assert.True(script.GetProperty("share").GetProperty("passwordStored").GetBoolean());
+        }
+
+        var second = (await world.CreateDraftAsync(DraftWorld.Definition(name: "ERP copy"))).GetProperty("id").GetString()!;
+        var staging = await world.Admin.JsonAsync($"/api/v1/source-drafts/{second}/staging");
+
+        Assert.Equal("laganor-staging", staging.GetProperty("suggestedShare").GetProperty("share").GetString());
+        Assert.False(staging.GetProperty("suggestedShare").GetProperty("passwordStored").GetBoolean());
+    }
+
+    [Fact]
     public async Task StagingFactsDescribeTheDomainMemberScenario()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "The test describes a Windows machine whose staging folder is a real folder of this machine.");

@@ -96,6 +96,28 @@ public sealed class StagingShareScriptTests
         Assert.Throws<StagingFixException>(() => StagingShareScript.Render(Setup() with { SourceFolder = @"D:\Other\erp" }, _text));
         Assert.Throws<StagingFixException>(() => StagingShareScript.Render(Setup() with { LaganorAddress = "1.2.3.4; calc" }, _text));
         Assert.Throws<StagingFixException>(() => StagingShareScript.Render(Setup() with { Password = "short" }, _text));
+        Assert.Throws<StagingFixException>(() => StagingShareScript.Render(Setup() with { LaganorAddress = "fe80::1c5c:3259:b0a3:3606%9" }, _text));
+    }
+
+    [Theory]
+    [InlineData("192.168.1.10", "192.168.1.10")]
+    [InlineData(" 192.168.1.10 ", "192.168.1.10")]
+    [InlineData("fe80::1c5c:3259:b0a3:3606%9", "fe80::1c5c:3259:b0a3:3606")]
+    [InlineData("::ffff:192.168.1.10", "192.168.1.10")]
+    [InlineData("2001:db8::10", "2001:db8::10")]
+    [InlineData("<local machine>", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void TheAddressSqlServerSawIsWrittenTheWayTheFirewallTakesIt(string? seen, string? expected)
+        => Assert.Equal(expected, StagingShareScript.FirewallAddress(seen));
+
+    [Fact]
+    public void ALinkLocalAddressReachesTheScriptWithoutItsZone()
+    {
+        var script = StagingShareScript.Render(Setup() with { LaganorAddress = StagingShareScript.FirewallAddress("fe80::1c5c:3259:b0a3:3606%9") }, _text);
+
+        Assert.Contains("$laganorAddress = 'fe80::1c5c:3259:b0a3:3606'", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("%9", script, StringComparison.Ordinal);
     }
 
     [Fact]

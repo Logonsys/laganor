@@ -279,6 +279,9 @@
   <data name="Cmd.settings.clock" xml:space="preserve">
     <value>Saat denetimi ayarlarını gösterir.</value>
   </data>
+  <data name="Cmd.settings.updates" xml:space="preserve">
+    <value>Yeni sürüm denetiminin ayarlarını gösterir.</value>
+  </data>
   <data name="Cmd.settings.encryption" xml:space="preserve">
     <value>Şifreleme ayarlarını gösterir.</value>
   </data>
@@ -308,6 +311,9 @@
   </data>
   <data name="Cmd.settings.set-clock" xml:space="preserve">
     <value>Saat denetimi ayarlarını değiştirir.</value>
+  </data>
+  <data name="Cmd.settings.set-updates" xml:space="preserve">
+    <value>Yeni sürüm denetiminin ayarlarını değiştirir.</value>
   </data>
   <data name="Cmd.settings.set-encryption" xml:space="preserve">
     <value>Şifreleme ayarlarını değiştirir.</value>
@@ -572,6 +578,12 @@
   </data>
   <data name="Cmd.system.clock" xml:space="preserve">
     <value>Saat denetiminin sonucunu gösterir.</value>
+  </data>
+  <data name="Cmd.system.updates" xml:space="preserve">
+    <value>Son yeni sürüm denetiminin sonucunu gösterir.</value>
+  </data>
+  <data name="Cmd.system.check-updates" xml:space="preserve">
+    <value>Yeni bir sürüm olup olmadığını hemen denetler.</value>
   </data>
   <data name="Cmd.system.health" xml:space="preserve">
     <value>Sunucunun sağlıklı olup olmadığını sorar.</value>
@@ -1200,16 +1212,23 @@ Kullanım:
   <data name="PrepareServiceDoneForAccount" xml:space="preserve">
     <value>{0} veri klasörü {1} hizmet hesabı için hazırlandı.</value>
   </data>
+  <data name="PrepareServicePort" xml:space="preserve">
+    <value>Konsol {0} portunu dinler: {1}</value>
+  </data>
+  <data name="PrepareServicePortKept" xml:space="preserve">
+    <value>Konsolun adresi zaten ayarlı, bu yüzden --port {0} bir şey değiştirmez; ağ ayarlarını "laganor local network show" gösterir.</value>
+  </data>
   <data name="PrepareServiceHelp" xml:space="preserve">
     <value>laganor local prepare-service: hizmet ilk kez başlamadan önce veri klasörünü oluşturur ve özel klasörünü SYSTEM, Administrators grubu ve hizmet hesabıyla sınırlar.
 
 Kullanım:
-  laganor local prepare-service [--account &lt;ad&gt;]
+  laganor local prepare-service [--account &lt;ad&gt;] [--port &lt;sayı&gt;]
 
 Seçenekler:
   --account   Hizmetin çalıştığı hesap, örneğin "NT SERVICE\laganord"; özel klasöre tam erişim alır.
+  --port      Yeni bir kurulumda konsolun portu, verilmezse 8443. Ortamda, laganor.json'da veya ağ ayarlarında henüz bir adres yoksa ağ ayarlarına yazılır; var olan adres kalır.
 
-Yönetici olarak çalıştırın. Kurulum paketleri bunu sizin için çalıştırır. Hizmetin ve bu aracın hesabı kabul etmesi için aynı hesabı Secrets:PrivateDirectoryAccounts içinde listeleyin (örneğin LAGANOR_SECRETS__PRIVATEDIRECTORYACCOUNTS__0 ortam değişkeni). Yeniden çalıştırmak hazır olan hiçbir şeyi değiştirmez; güvenilmeyen bir hesaba ait özel klasör reddedilir.</value>
+Ayrıca veri klasöründe console.url dosyasını oluşturur: konsolun internet kısayolu; her yerel kullanıcı açabilir, hizmet hesabı yeniden yazabilir. Yönetici olarak çalıştırın. Kurulum paketleri bunu sizin için çalıştırır. Hizmetin ve bu aracın hesabı kabul etmesi için aynı hesabı Secrets:PrivateDirectoryAccounts içinde listeleyin (örneğin LAGANOR_SECRETS__PRIVATEDIRECTORYACCOUNTS__0 ortam değişkeni). Yeniden çalıştırmak hazır olan hiçbir şeyi değiştirmez; güvenilmeyen bir hesaba ait özel klasör reddedilir.</value>
   </data>
   <data name="ProfileDefault" xml:space="preserve">
     <value>Profil adı verilmediğinde artık {0} profili kullanılır.</value>
@@ -1445,6 +1464,12 @@ doğrudan okur; bu yüzden sunucuda servis hesabıyla ya da yönetici olarak ça
   </data>
   <data name="PasswordRuleInvalidCharacters" xml:space="preserve">
     <value>izin verilmeyen karakterler içeriyor.</value>
+  </data>
+  <data name="ErrorDataDirectoryPrepare" xml:space="preserve">
+    <value>Veri klasörü hazırlanamıyor: {0}</value>
+  </data>
+  <data name="ErrorPortInvalid" xml:space="preserve">
+    <value>--port 1 ile 65535 arasında bir port alır, {0} değil.</value>
   </data>
   <data name="ErrorBootstrap" xml:space="preserve">
     <value>Başlangıç yapılandırması geçerli değil ({0}); docs/configuration.md belgesine bakın.</value>

@@ -31,6 +31,14 @@ record `server.network-exposed` with the exposed addresses, the TLS mode and the
 number of trusted proxies, so that exposing the server is always visible after
 the fact.
 
+On Windows a new installation may get another port when 8443 is taken or
+`PORT` names one; the MSI writes it to `private/network.json` with
+`laganor local prepare-service --port N` ([install-windows.md](install-windows.md)).
+At start-up and after every change of the address the service writes the
+console's address to `console.url` in the data directory, an Internet shortcut
+every local user may read, which the Windows Start menu and installer open. A
+failure to write it is logged as a warning and changes nothing else.
+
 ## TLS modes
 
 `Server:Tls:Mode` selects one of three modes.
@@ -246,7 +254,9 @@ laganor local network reset   # delete private/network.json, then restart lagano
 
 `reset` writes `server.network-reset` with the actor
 `local:<operating system user>`. After a restart `laganor.json`, the
-environment and the defaults (`localhost:8443`, self-signed) apply again.
+environment and the defaults (`localhost:8443`, self-signed) apply again; on
+Windows that includes a port the installer had chosen, which `reset` deletes
+with the rest of `network.json`.
 
 ## HTTP hardening
 

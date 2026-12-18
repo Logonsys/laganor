@@ -293,7 +293,7 @@ public static class StagingShareEndpoints
             Mode = mode,
             Account = account,
             Password = password,
-            LaganorAddress = environment.Details.TryGetValue(EngineEnvironmentDetails.ClientAddress, out var address) && System.Net.IPAddress.TryParse(address, out _) ? address : null,
+            LaganorAddress = StagingShareScript.FirewallAddress(environment.Details.GetValueOrDefault(EngineEnvironmentDetails.ClientAddress)),
             RequireEncryption = current?.RequireEncryption ?? true,
         };
         string script;

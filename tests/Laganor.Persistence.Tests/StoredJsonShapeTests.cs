@@ -22,6 +22,8 @@ public sealed class StoredJsonShapeTests
     private static readonly (string Migration, string Shape)[] _recorded =
     [
         ("20261216160827_StagingShare", "0d2183bd78631321"),
+        ("20261218103813_UpdateCheck", "ad381eb4ab0a5dcb"),
+        ("20261218115428_KeepPerDay", "7bd7f072dc13a928"),
     ];
 
     private static readonly Type[] _storedTypes =

@@ -85,6 +85,21 @@ public static partial class StagingShareScript
 
     public static string FileName(string machineName) => $"laganor-staging-{machineName.ToLowerInvariant()}.ps1";
 
+    public static string? FirewallAddress(string? clientAddress)
+    {
+        if (string.IsNullOrWhiteSpace(clientAddress) || !IPAddress.TryParse(clientAddress.Trim(), out var address))
+        {
+            return null;
+        }
+
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        return new IPAddress(address.GetAddressBytes()).ToString();
+    }
+
     public static void Validate(StagingShareSetup setup)
     {
         ArgumentNullException.ThrowIfNull(setup);
@@ -125,7 +140,7 @@ public static partial class StagingShareScript
             }
         }
 
-        if (setup.LaganorAddress is { } address && !IPAddress.TryParse(address, out _))
+        if (setup.LaganorAddress is { } address && !string.Equals(FirewallAddress(address), address, StringComparison.Ordinal))
         {
             throw new StagingFixException(StagingFixCodes.InvalidName, "The address of Laganor is not valid.");
         }

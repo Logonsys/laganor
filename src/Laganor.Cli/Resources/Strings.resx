@@ -279,6 +279,9 @@
   <data name="Cmd.settings.clock" xml:space="preserve">
     <value>Show the clock check settings.</value>
   </data>
+  <data name="Cmd.settings.updates" xml:space="preserve">
+    <value>Show the settings of the check for new versions.</value>
+  </data>
   <data name="Cmd.settings.encryption" xml:space="preserve">
     <value>Show the encryption settings.</value>
   </data>
@@ -308,6 +311,9 @@
   </data>
   <data name="Cmd.settings.set-clock" xml:space="preserve">
     <value>Change the clock check settings.</value>
+  </data>
+  <data name="Cmd.settings.set-updates" xml:space="preserve">
+    <value>Change the settings of the check for new versions.</value>
   </data>
   <data name="Cmd.settings.set-encryption" xml:space="preserve">
     <value>Change the encryption settings.</value>
@@ -572,6 +578,12 @@
   </data>
   <data name="Cmd.system.clock" xml:space="preserve">
     <value>Show the result of the clock check.</value>
+  </data>
+  <data name="Cmd.system.updates" xml:space="preserve">
+    <value>Show the result of the last check for new versions.</value>
+  </data>
+  <data name="Cmd.system.check-updates" xml:space="preserve">
+    <value>Check for a new version now.</value>
   </data>
   <data name="Cmd.system.health" xml:space="preserve">
     <value>Ask whether the server is healthy.</value>
@@ -1200,16 +1212,23 @@ Usage:
   <data name="PrepareServiceDoneForAccount" xml:space="preserve">
     <value>Prepared the data directory {0} for the service account {1}.</value>
   </data>
+  <data name="PrepareServicePort" xml:space="preserve">
+    <value>The console listens on port {0}: {1}</value>
+  </data>
+  <data name="PrepareServicePortKept" xml:space="preserve">
+    <value>The console's address is already set, so --port {0} changes nothing; "laganor local network show" shows the network settings.</value>
+  </data>
   <data name="PrepareServiceHelp" xml:space="preserve">
     <value>laganor local prepare-service: create the data directory and lock its private folder to SYSTEM, the Administrators group and the service account, before the service starts for the first time.
 
 Usage:
-  laganor local prepare-service [--account &lt;name&gt;]
+  laganor local prepare-service [--account &lt;name&gt;] [--port &lt;number&gt;]
 
 Options:
   --account   The account the service runs as, for example "NT SERVICE\laganord"; it gets full access to the private folder.
+  --port      The port of the console on a new installation, 8443 when left out. It is written to the network settings only when no address is set yet in the environment, laganor.json or the network settings; an existing address stays.
 
-Run it as an administrator. The installers run it for you. List the same account in Secrets:PrivateDirectoryAccounts (for example the environment variable LAGANOR_SECRETS__PRIVATEDIRECTORYACCOUNTS__0) so that the service and this tool accept it. Running it again changes nothing that is already in place; a private folder owned by an untrusted account is refused.</value>
+It also creates console.url in the data directory, an Internet shortcut to the console that every local user may open and the service account may rewrite. Run it as an administrator. The installers run it for you. List the same account in Secrets:PrivateDirectoryAccounts (for example the environment variable LAGANOR_SECRETS__PRIVATEDIRECTORYACCOUNTS__0) so that the service and this tool accept it. Running it again changes nothing that is already in place; a private folder owned by an untrusted account is refused.</value>
   </data>
   <data name="ProfileDefault" xml:space="preserve">
     <value>Profile {0} is now used when no profile is named.</value>
@@ -1445,6 +1464,12 @@ It is valid until the first administrator is created. Treat it like a password.<
   </data>
   <data name="PasswordRuleInvalidCharacters" xml:space="preserve">
     <value>it contains characters that are not allowed.</value>
+  </data>
+  <data name="ErrorDataDirectoryPrepare" xml:space="preserve">
+    <value>The data directory cannot be prepared: {0}</value>
+  </data>
+  <data name="ErrorPortInvalid" xml:space="preserve">
+    <value>--port takes a port from 1 to 65535, not {0}.</value>
   </data>
   <data name="ErrorBootstrap" xml:space="preserve">
     <value>The bootstrap configuration is not valid ({0}); see docs/configuration.md.</value>

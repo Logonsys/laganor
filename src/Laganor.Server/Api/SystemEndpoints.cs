@@ -17,6 +17,15 @@ namespace Laganor.Server.Api;
 
 public sealed record ClockDto(string State, DateTimeOffset ServerUtc, double? OffsetSeconds, DateTimeOffset? CheckedUtc, string? Server, double SkewThresholdSeconds);
 
+public sealed record UpdatesDto(string State, string CurrentVersion, string? LatestVersion, DateTimeOffset? Published, bool Security, string? Notes, DateTimeOffset? CheckedUtc, string? Error)
+{
+    public static UpdatesDto From(Updates.UpdateStatus status)
+    {
+        ArgumentNullException.ThrowIfNull(status);
+        return new(status.State, status.CurrentVersion, status.LatestVersion, status.Published, status.Security, status.Notes, status.CheckedUtc, status.Error);
+    }
+}
+
 public sealed record HeartbeatDto(string State, bool AddressSet)
 {
     public string? AddressHost { get; init; }
@@ -150,6 +159,12 @@ public static class SystemEndpoints
         api.MapGet("/system/clock", ClockAsync)
             .RequireAuthorization(Policies.Read)
             .Returns<ClockDto>("GetClock");
+        api.MapGet("/system/updates", (Updates.UpdateService updates) => TypedResults.Ok(UpdatesDto.From(updates.Cached)))
+            .RequireAuthorization(Policies.Read)
+            .Returns<UpdatesDto>("GetUpdates");
+        api.MapPost("/system/updates/check", async (HttpContext context, Updates.UpdateService updates) => TypedResults.Ok(UpdatesDto.From(await updates.CheckAsync(context.RequestAborted).ConfigureAwait(false))))
+            .RequireAuthorization(Policies.Administer)
+            .Returns<UpdatesDto>("CheckUpdates");
         api.MapGet("/system/heartbeat", (Scheduling.HeartbeatService heartbeat) => TypedResults.Ok(ToDto(heartbeat.GetStatus())))
             .RequireAuthorization(Policies.Read)
             .Returns<HeartbeatDto>("GetHeartbeat");

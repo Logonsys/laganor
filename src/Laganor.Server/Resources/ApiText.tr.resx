@@ -402,6 +402,12 @@
   <data name="overview.job-start-missed" xml:space="preserve">
     <value>Bir işin zamanlanmış başlangıcı kaçırıldı ve o zamandan beri işin başarılı bir yedeği yok.</value>
   </data>
+  <data name="overview.update-available" xml:space="preserve">
+    <value>Laganor'un daha yeni bir sürümü çıktı.</value>
+  </data>
+  <data name="overview.security-update-available" xml:space="preserve">
+    <value>Laganor'un güvenlik düzeltmeleri içeren daha yeni bir sürümü çıktı.</value>
+  </data>
   <data name="overview.source-direct-write" xml:space="preserve">
     <value>Veritabanı sunucusu bu kaynağın yedeklerini doğrudan depolamaya yazıyor; Laganor bunları şifrelemiyor.</value>
   </data>
@@ -619,10 +625,10 @@
     <value>Disk alanı açın ya da başka bir hazırlık dizini seçin.</value>
   </data>
   <data name="core.disk-space-low-for-retention" xml:space="preserve">
-    <value>Bir yedek için yeterli alan var ancak saklama süresi için yok.</value>
+    <value>Eski bir denetim yedekleri bu makinede tutuluyor saydı, oysa her yedek yüklenince silinir.</value>
   </data>
   <data name="core.disk-space-low-for-retention.fix" xml:space="preserve">
-    <value>Disk alanı açın ya da yerel saklama süresini kısaltın.</value>
+    <value>Denetimleri yeniden çalıştırın.</value>
   </data>
   <data name="core.disk-space-ok" xml:space="preserve">
     <value>Yedekler için yeterli boş alan var.</value>
@@ -1693,19 +1699,16 @@
     <value>Laganor {agentPath} dosyasını görüyor ama okuyamıyor.</value>
   </data>
   <data name="core.disk-space-ok.detail" xml:space="preserve">
-    <value>{freeBytes} boş; yedekler bu makinede {retentionDays} gün tutulduğunda yaklaşık {requiredBytes} gerekir.</value>
+    <value>{freeBytes} boş; aynı anda {concurrentBackups} yedek hazırlık klasöründe yaklaşık {requiredBytes} kaplar ve her biri yüklenince silinir.</value>
   </data>
   <data name="core.disk-space-ok.detail.one" xml:space="preserve">
-    <value>{freeBytes} boş; yedekler bu makinede {retentionDays} gün tutulduğunda yaklaşık {requiredBytes} gerekir.</value>
-  </data>
-  <data name="core.disk-space-low-for-retention.detail" xml:space="preserve">
-    <value>{freeBytes} boş; yedekler bu makinede {retentionDays} gün tutulduğunda yaklaşık {requiredBytes} gerekir.</value>
-  </data>
-  <data name="core.disk-space-low-for-retention.detail.one" xml:space="preserve">
-    <value>{freeBytes} boş; yedekler bu makinede {retentionDays} gün tutulduğunda yaklaşık {requiredBytes} gerekir.</value>
+    <value>{freeBytes} boş; en büyük yedek hazırlık klasöründe yaklaşık {requiredBytes} kaplar ve yüklenince silinir.</value>
   </data>
   <data name="core.disk-space-insufficient.detail" xml:space="preserve">
-    <value>{freeBytes} boş; bir yedekleme çalıştırması yaklaşık {requiredBytes} gerektirir.</value>
+    <value>{freeBytes} boş; aynı anda {concurrentBackups} yedek hazırlık klasöründe yaklaşık {requiredBytes} ister.</value>
+  </data>
+  <data name="core.disk-space-insufficient.detail.one" xml:space="preserve">
+    <value>{freeBytes} boş; en büyük yedek hazırlık klasöründe yaklaşık {requiredBytes} ister.</value>
   </data>
   <data name="core.schedule-overlaps-other-servers.detail" xml:space="preserve">
     <value>Aynı zamanlama {servers} tarafından da kullanılıyor.</value>

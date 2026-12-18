@@ -123,30 +123,49 @@ describe('add storage target boxes', () => {
     expect(screen.getByText('Monday to Thursday')).toBeTruthy();
   });
 
-  it('keeps every backup of the last days by default and says when a backup is deleted', async () => {
+  it('asks how long backups stay, says no source is needed yet and which backups a day rule keeps today', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-18T10:00:00Z'), toFake: ['Date'] });
     const target = state();
     render(RetentionBox, { props: { target } });
-    expect((screen.getByLabelText('Days') as HTMLInputElement).value).toBe('30');
+    expect(screen.getByText('How long should backups on this target be kept? No source is needed yet: the rule applies to every job that writes here, separately for each database.')).toBeTruthy();
+    expect((screen.getByLabelText('Days to keep') as HTMLInputElement).value).toBe('30');
     expect(screen.getByText('every backup of the last 30 days')).toBeTruthy();
-    expect(screen.getByText('A backup is deleted 30 days after it was taken.')).toBeTruthy();
-    await fireEvent.input(screen.getByLabelText('Days'), { target: { value: '0' } });
+    expect(screen.getByText('A backup is deleted 30 days after it was taken: on Dec 18, 2026 the backups since Nov 19 stay. Every backup taken in that time stays: 30 per database with one backup a day, 120 with four a day.')).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('Days to keep'), { target: { value: '0' } });
     expect(screen.getAllByText('Enter a number from 1 to 3650.').length).toBeGreaterThan(0);
     expect(target.form.keepDays).toBe('0');
+    vi.useRealTimers();
   });
 
-  it('explains every calendar number from its value and how far back the rows reach', async () => {
+  it('explains every calendar number and lists the dates whose backups stay today', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-18T10:00:00Z'), toFake: ['Date'] });
     const target = state();
     render(RetentionBox, { props: { target } });
-    await fireEvent.click(screen.getByRole('radio', { name: 'Thin out by calendar' }));
-    expect(screen.getByText('A backup stays if it matches one of the rows; all others are deleted.')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Daily, weekly, monthly' }));
+    expect(screen.getByText('Example 7 / 5 / 12: you can go back to each day of the last week, each week of the last 5 weeks and each month of the last 12. A backup stays if it matches one of the rows; all others are deleted.')).toBeTruthy();
     expect(screen.getByText('newest backup of each of the last 7 days')).toBeTruthy();
     expect(screen.getByText('first backup of each of the last 5 weeks')).toBeTruthy();
     expect(screen.getByText('first backup of each of the last 12 months')).toBeTruthy();
     expect(screen.getByText('none')).toBeTruthy();
-    expect(screen.getByText('At most 24 restore points per database; the oldest about 12 months ago.')).toBeTruthy();
-    await fireEvent.input(screen.getByLabelText('Keep yearly'), { target: { value: '1' } });
-    expect(screen.getByText('first backup of this year')).toBeTruthy();
+    expect(screen.getByLabelText('Backups kept of each day')).toHaveProperty('value', '1');
+    const preview = screen.getByRole('group', { name: 'What stays on Dec 18, 2026.' });
+    expect(preview.textContent).toContain('Assuming one backup a day.');
+    expect(screen.getByRole('row', { name: 'Last backup of each day Dec 12 to Dec 18 7 backups' })).toBeTruthy();
+    expect(screen.getByRole('row', { name: 'First backup of each week Nov 16 to Dec 14 5 backups' })).toBeTruthy();
+    expect(screen.getByRole('row', { name: 'First backup of each month Jan 1 to Dec 1 12 backups' })).toBeTruthy();
+    expect(screen.getByText('23 backups per database stay, the oldest from Jan 1, 2026. All others are deleted. A backup that matches several rows counts once.')).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('Keep yearly'), { target: { value: '2' } });
+    expect(screen.getByText('first backup of each of the last 2 years')).toBeTruthy();
+    expect(screen.getByRole('row', { name: 'First backup of each year Jan 1, 2025 to Jan 1, 2026 2 backups' })).toBeTruthy();
     expect(screen.getByText('Differential and log backups follow their full backup. The newest backup is never deleted.')).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('Backups kept of each day'), { target: { value: '2' } });
+    expect(target.form.keepPerDay).toBe('2');
+    expect(screen.getByText('newest 2 backups of each of the last 7 days')).toBeTruthy();
+    expect(preview.textContent).toContain('Assuming 2 backups a day.');
+    expect(screen.getByRole('row', { name: 'Last 2 backups of each day Dec 12 to Dec 18 14 backups' })).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('Backups kept of each day'), { target: { value: '0' } });
+    expect(screen.getByText('Keep 1 to 1440 backups of each day.')).toBeTruthy();
+    vi.useRealTimers();
   });
 
   it('shows the warning with the switch to acknowledge it and a link to check again', () => {

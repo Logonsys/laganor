@@ -549,8 +549,10 @@ Preflight checks (`<engine>.<check>` unless marked core): `core.connection`,
 `consistency`, `max-allowed-packet`, `replication`, `binary-log`,
 `binary-log-backup` (only with an enabled log job), `accounts`,
 `core.staging`, `core.disk-space`. The disk space check compares the staging
-free space with the largest selected schema (data and indexes), because
-schemas are dumped and uploaded one after the other. The packet check compares
+free space with the largest selected schemas (data and indexes) that are dumped
+at the same time: one, or as many as the most parallel enabled job backs up
+together. Each dump is deleted from the staging folder once it is uploaded, so
+nothing else accumulates there. The packet check compares
 twice the largest average row (hexadecimal binary data) with the server's
 `max_allowed_packet`.
 

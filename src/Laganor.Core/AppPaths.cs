@@ -24,6 +24,7 @@ public sealed class AppPaths
     public const string BootstrapFileName = "laganor.json";
     public const string SetupTokenFileName = "setup-token";
     public const string NetworkConfigurationFileName = "network.json";
+    public const string ConsoleAddressFileName = "console.url";
 
     public AppPaths(string rootDirectory)
     {
@@ -54,6 +55,8 @@ public sealed class AppPaths
     public string SetupTokenPath => Path.Combine(PrivateDirectory, SetupTokenFileName);
 
     public string NetworkConfigurationPath => Path.Combine(PrivateDirectory, NetworkConfigurationFileName);
+
+    public string ConsoleAddressPath => Path.Combine(RootDirectory, ConsoleAddressFileName);
 
     public static AppPaths FromEnvironment() => FromHome(Environment.GetEnvironmentVariable(HomeEnvironmentVariable));
 

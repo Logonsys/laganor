@@ -263,7 +263,7 @@ public sealed record PreflightCheckDto(
 
 public sealed record PreflightResultDto(bool Ready, int Errors, int Warnings, IReadOnlyList<PreflightCheckDto> Checks);
 
-public sealed record RetentionPolicyDto(int Days, int KeepLastPerUnit, int? KeepDaily, int? KeepWeekly, int? KeepMonthly, int? KeepYearly);
+public sealed record RetentionPolicyDto(int Days, int KeepLastPerUnit, int? KeepDaily, int? KeepWeekly, int? KeepMonthly, int? KeepYearly, int? KeepPerDay);
 
 public sealed record BandwidthWindowDto(IReadOnlyList<DayOfWeek> Days, string From, string To);
 
@@ -295,6 +295,8 @@ public sealed class RetentionPolicyRequest
     public int? KeepLastPerUnit { get; set; }
 
     public int? KeepDaily { get; set; }
+
+    public int? KeepPerDay { get; set; }
 
     public int? KeepWeekly { get; set; }
 

@@ -15,7 +15,7 @@ public static partial class CheckText
     public const string UnitSeparator = "\u00A0";
 
     private static readonly string[] _units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"];
-    private static readonly string[] _countArguments = ["databaseCount", "retentionDays", "parts", "maxParts"];
+    private static readonly string[] _countArguments = ["databaseCount", "concurrentBackups", "parts", "maxParts"];
 
     public static string Name(string kind, string? engineId, string engineDisplayName, CultureInfo? culture = null)
     {

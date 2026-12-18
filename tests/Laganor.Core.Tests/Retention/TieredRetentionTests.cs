@@ -8,6 +8,7 @@ namespace Laganor.Core.Tests.Retention;
 public sealed class TieredRetentionTests
 {
     private static readonly DateTimeOffset _now = new(2026, 12, 2, 12, 0, 0, TimeSpan.Zero);
+    private static readonly int[] _fourTimesADay = [2, 8, 14, 20];
 
     private static CatalogEntry Entry(DateTimeOffset started, string? parent = null, DateTimeOffset? retainUntil = null, string unit = "Sales", string? id = null)
     {
@@ -33,6 +34,24 @@ public sealed class TieredRetentionTests
     {
         var expired = RetentionPlanner.SelectExpiredCopies(all, policy, _now, zone).Select(e => e.Artifact.ArtifactId).ToHashSet();
         return [.. all.Where(e => !expired.Contains(e.Artifact.ArtifactId)).Select(e => DateOnly.FromDateTime(e.Artifact.StartedUtc.UtcDateTime))];
+    }
+
+    [Theory]
+    [InlineData(2, new[] { "12-02 02", "12-02 08", "12-01 14", "12-01 20", "11-30 14", "11-30 20", "11-29 14", "11-29 20", "11-28 14", "11-28 20", "11-27 14", "11-27 20", "11-26 14", "11-26 20" })]
+    [InlineData(1, new[] { "12-02 08", "12-01 20", "11-30 20", "11-29 20", "11-28 20", "11-27 20", "11-26 20" })]
+    public void TheDailyRowKeepsTheNewestBackupsOfEachDayUpToItsCountPerDay(int perDay, string[] expected)
+    {
+        var all = Enumerable.Range(0, 10)
+            .SelectMany(day => _fourTimesADay.Select(hour => new DateTimeOffset(_now.Date, TimeSpan.Zero).AddDays(-day).AddHours(hour)))
+            .Where(started => started <= _now)
+            .Select(started => Entry(started))
+            .ToList();
+
+        var expired = RetentionPlanner.SelectExpiredCopies(all, StorageRetentionPolicy.Tiered(7, 0, 0, 0, perDay), _now).Select(e => e.Artifact.ArtifactId).ToHashSet();
+
+        Assert.Equal(
+            expected,
+            all.Where(e => !expired.Contains(e.Artifact.ArtifactId)).Select(e => e.Artifact.StartedUtc.ToString("MM-dd HH", System.Globalization.CultureInfo.InvariantCulture)));
     }
 
     [Fact]

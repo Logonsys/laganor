@@ -213,7 +213,7 @@ granted what is missing.
 | `core.backup-permission` | `backup-permission-superuser`, `backup-permission-read-all-data`, `core.backup-permission-granted`, `tables-not-readable`, `database-connect-denied` |
 | `postgresql.row-level-security` | `row-level-security-none`, `-bypassed`, `-blocks-dump` (error) |
 | `postgresql.large-objects` | `large-objects-none`, `-readable`, `-not-readable` (error) |
-| `core.staging`, `core.disk-space` | free space against the largest database (half of it when compressed) |
+| `core.staging`, `core.disk-space` | free space against the largest dumps staged at the same time: one, or as many as the most parallel enabled job backs up together; half a database when `pg_dump` compresses, and the dump plus its compressed copy while Laganor compresses an uncompressed dump. Each dump is deleted once it is uploaded |
 | `postgresql.physical-backup` (only with an enabled whole-server job) | `physical-ready`; errors `wal-level-too-low`, `replication-privilege-missing`, `wal-senders-exhausted`, `physical-tools-not-found`, `replication-not-allowed`; with a log job `slot-not-yet-created` (warning), `slot-unbounded` (warning: `max_slot_wal_keep_size` is unlimited; the detail gives the WAL the slot holds), `wal-lost` (error) |
 | `postgresql.recovery-runtime` (with a whole-server job) | `recovery-local-ready`, `recovery-container-ready`; `recovery-programs-not-found`, `recovery-container-unavailable` (warnings: backups work, restores would fail) |
 

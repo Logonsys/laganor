@@ -270,6 +270,34 @@ export function cronOf(form: Pick<JobForm, 'repeat' | 'days' | 'at' | 'interval'
   }
 }
 
+export function backupsPerDay(form: Pick<JobForm, 'repeat' | 'at' | 'interval'>): number | null {
+  if (form.repeat === 'on-days') {
+    return timesProblem(form.at) === null ? new Set(timesOf(form.at).map(normalTime)).size : null;
+  }
+  const interval = wholeNumber(form.interval) ?? 0;
+  if (form.repeat === 'every-hours' && validTime(form.at) && interval >= 1 && interval <= maxIntervalHours) {
+    const first = Number(form.at.trim().split(':')[0]) % interval;
+    return Math.floor((23 - first) / interval) + 1;
+  }
+  if (form.repeat === 'every-minutes' && interval >= 1 && 60 % interval === 0) {
+    return (60 / interval) * 24;
+  }
+  return null;
+}
+
+export function backupTimes(form: Pick<JobForm, 'repeat' | 'at' | 'interval'>): string[] | null {
+  if (form.repeat === 'on-days') {
+    return timesProblem(form.at) === null ? [...new Set(timesOf(form.at).map(normalTime))].sort() : null;
+  }
+  const interval = wholeNumber(form.interval) ?? 0;
+  if (form.repeat === 'every-hours' && validTime(form.at) && interval >= 1 && interval <= maxIntervalHours) {
+    const minute = normalTime(form.at).split(':')[1]!;
+    const first = Number(form.at.trim().split(':')[0]) % interval;
+    return Array.from({ length: Math.floor((23 - first) / interval) + 1 }, (_, run) => `${String(first + run * interval).padStart(2, '0')}:${minute}`);
+  }
+  return null;
+}
+
 export function retentionForm(policy: RetentionPolicy | null | undefined): RetentionForm | null {
   return policy === null || policy === undefined ? null : retentionFieldsOf(policy);
 }
@@ -933,8 +961,11 @@ export function retentionText(policy: RetentionPolicy | null | undefined, kit: T
   ];
   const tiered = tiers.some(([value]) => value != null);
   if (tiered) {
-    const parts = tiers.filter(([value]) => (value ?? 0) > 0).map(([value, name]) => kit.t(`jobs.keep.tier.${name}`, { count: value ?? 0 }));
-    return parts.length === 0 ? kit.t('jobs.keep.newestOnly') : parts.join(', ');
+    const perDay = policy.keepPerDay ?? 1;
+    const parts = tiers
+      .filter(([value]) => (value ?? 0) > 0)
+      .map(([value, name]) => (name === 'daily' && perDay > 1 ? kit.plural('addTarget.retention.dailyMany', value ?? 0, { perDay }) : kit.plural(`addTarget.retention.${name}`, value ?? 0)));
+    return parts.length === 0 ? kit.t('jobs.keep.newestOnly') : listText(parts, kit.language);
   }
   if (policy.keepLastPerUnit > 1) {
     return kit.t('jobs.keep.daysAndLast', { days: kit.plural('jobs.keep.days', policy.days), count: policy.keepLastPerUnit });

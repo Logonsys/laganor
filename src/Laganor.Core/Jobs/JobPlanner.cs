@@ -112,6 +112,7 @@ public sealed record TargetKeepPlan(
     bool WriteHere,
     StorageRetentionPolicy? Policy,
     string PolicySource,
+    StorageRetentionPolicy? TargetPolicy,
     StorageLockFacts? Lock,
     long StoredBytes,
     long? ProjectedBytes,
@@ -288,6 +289,7 @@ public static class JobPlanner
                 writeHere,
                 used ? policy : null,
                 policySource,
+                used ? target.Policy : null,
                 target.Lock,
                 stored,
                 projected,
@@ -577,8 +579,10 @@ public static class JobPlanner
             days = MaxSimulationDays;
         }
 
-        var from = nowUtc.AddDays(-days);
-        var occurrences = JobScheduleEvaluator.Between(schedule, zone, from, nowUtc.AddTicks(1));
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(nowUtc, zone).DateTime);
+        var endOfToday = RetentionPlanner.StartOfDay(today.AddDays(1), zone).AddTicks(-1);
+        var from = endOfToday.AddDays(-days);
+        var occurrences = JobScheduleEvaluator.Between(schedule, zone, from, endOfToday.AddTicks(1));
         if (!policy.IsTiered && policy.Days <= 0)
         {
             return occurrences.Count;
@@ -589,7 +593,7 @@ public static class JobPlanner
                 new CatalogArtifact { ArtifactId = ArtifactKeys.NewArtifactId(o), SourceId = "plan", EngineId = "plan", Unit = "plan", StartedUtc = o },
                 new CatalogCopy { ArtifactId = "", TargetId = "plan", State = CopyState.Committed }))
             .ToList();
-        return RetentionPlanner.KeptRoots(entries, policy, nowUtc, zone).Count + extraYears;
+        return RetentionPlanner.KeptRoots(entries, policy, endOfToday, zone).Count + extraYears;
     }
 
     private static int SpanDays(StorageRetentionPolicy policy)

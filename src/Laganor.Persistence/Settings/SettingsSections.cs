@@ -32,6 +32,9 @@ public static class SettingsSections
     public static SettingsSection<ClockOptions> Clock { get; } = new(
         "clock", 1, o => o.Clock, (o, v) => o.Clock = v, ValidateClock);
 
+    public static SettingsSection<UpdateOptions> Updates { get; } = new(
+        "updates", 1, o => o.Updates, (o, v) => o.Updates = v, ValidateUpdates);
+
     public static SettingsSection<HeartbeatOptions> Heartbeat { get; } = new(
         "heartbeat", 1, o => o.Heartbeat, (o, v) => o.Heartbeat = v, ValidateHeartbeat);
 
@@ -41,7 +44,7 @@ public static class SettingsSections
     public static SettingsSection<SsoOptions> Sso { get; } = new(
         "sso", 1, o => o.Sso, (o, v) => o.Sso = v, ValidateSso);
 
-    public static IReadOnlyList<SettingsSection> All { get; } = [Backup, Encryption, Schedule, Retention, History, Security, Clock, Heartbeat, MailServer, Sso];
+    public static IReadOnlyList<SettingsSection> All { get; } = [Backup, Encryption, Schedule, Retention, History, Security, Clock, Heartbeat, MailServer, Sso, Updates];
 
     public static SettingsSection? Find(string name)
         => All.FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.Ordinal));
@@ -142,6 +145,17 @@ public static class SettingsSections
         if (!ClockOptions.TryParseServer(value.Server, out _, out _))
         {
             errors.Add(new ValidationError("clock.server", ValidationCodes.InvalidFormat));
+        }
+
+        return errors;
+    }
+
+    private static List<ValidationError> ValidateUpdates(UpdateOptions value)
+    {
+        var errors = new List<ValidationError>();
+        if (!UpdateOptions.IsValidFeed(value.Feed))
+        {
+            errors.Add(new ValidationError("updates.feed", ValidationCodes.InvalidFormat));
         }
 
         return errors;

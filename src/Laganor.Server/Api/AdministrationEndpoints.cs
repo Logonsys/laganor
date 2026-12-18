@@ -40,6 +40,7 @@ public static class AdministrationEndpoints
         MapSection(settings, SettingsSections.History, "History");
         MapSection(settings, SettingsSections.Security, "Security");
         MapSection(settings, SettingsSections.Clock, "Clock");
+        MapSection(settings, SettingsSections.Updates, "Updates");
         MapSection(settings, SettingsSections.Heartbeat, "Heartbeat");
         MapSection(settings, SettingsSections.MailServer, "MailServer");
 
@@ -102,6 +103,7 @@ public static class AdministrationEndpoints
                          Info(settings, SettingsSections.History, context.RequestAborted),
                          Info(settings, SettingsSections.Security, context.RequestAborted),
                          Info(settings, SettingsSections.Clock, context.RequestAborted),
+                         Info(settings, SettingsSections.Updates, context.RequestAborted),
                          Info(settings, SettingsSections.Heartbeat, context.RequestAborted))
                      .ConfigureAwait(false))
         {

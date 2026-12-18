@@ -81,12 +81,32 @@ public static class ScheduleHelper
 
         if (timeZone.HasIanaId)
         {
-            return timeZone.Id;
+            return Canonical(timeZone);
         }
 
         return TimeZoneInfo.TryConvertWindowsIdToIanaId(timeZone.Id, out var iana) && TryResolveTimeZone(iana, out _)
             ? iana
             : DefaultTimeZoneId;
+    }
+
+    private static readonly Lazy<HashSet<string>> _listedZoneIds = new(() => TimeZoneInfo.GetSystemTimeZones()
+        .Select(z => z.HasIanaId ? z.Id : TimeZoneInfo.TryConvertWindowsIdToIanaId(z.Id, out var iana) ? iana : null)
+        .OfType<string>()
+        .ToHashSet(StringComparer.Ordinal));
+
+    private static string Canonical(TimeZoneInfo timeZone)
+    {
+        if (_listedZoneIds.Value.Contains(timeZone.Id)
+            || !TimeZoneInfo.TryConvertIanaIdToWindowsId(timeZone.Id, out var windows)
+            || !TimeZoneInfo.TryConvertWindowsIdToIanaId(windows, out var iana)
+            || !_listedZoneIds.Value.Contains(iana)
+            || !TryResolveTimeZone(iana, out var canonical)
+            || !canonical.HasSameRules(timeZone))
+        {
+            return timeZone.Id;
+        }
+
+        return iana;
     }
 
     public static IReadOnlyList<string> IanaTimeZoneIds()

@@ -82,7 +82,7 @@ public sealed record ProxyNetwork(IPAddress Prefix, int PrefixLength)
 
 public sealed record NetworkSettings
 {
-    public const string DefaultListen = "localhost:8443";
+    public const string DefaultListen = NetworkConfigurationFile.DefaultListen;
     public static readonly TimeSpan DefaultShutdownGracePeriod = TimeSpan.FromSeconds(60);
     public static readonly TimeSpan MaxShutdownGracePeriod = TimeSpan.FromHours(6);
 

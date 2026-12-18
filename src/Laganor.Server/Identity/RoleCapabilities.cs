@@ -43,8 +43,8 @@ public static class RoleCapabilities
             "ListStorageTargets", "GetStorageTarget", "ListStorageTargetCheckAcknowledgements", "ListRuns", "GetRun", "ListOperations", "GetOperation",
             "StreamOperationEvents", "ListArtifacts", "GetArtifact", "GetArtifactContext", "GetOverview", "GetOverviewStatistics", "GetNotificationOptions", "ListNotificationChannels", "GetNotificationChannel", "ListNotificationDeliveries", "GetSecretSourceOptions", "ListSecretSources", "GetSecretSource", "ListExternalSecrets", "ListEngines", "ListStorageKinds", "ListSettingsSections",
             "GetScheduleSettings", "GetRetentionSettings", "GetBackupSettings", "GetEncryptionSettings", "GetHistorySettings",
-            "GetSecuritySettings", "GetClockSettings", "GetHeartbeatSettings", "GetHeartbeat", "GetMailServerSettings", "GetMailServer", "GetMetrics", "ListJobs", "GetJob", "GetJobOptions", "GetSchedulePlan", "EvaluateSchedulePlan", "PreviewSchedule",
-            "ListSourceChains", "GetRestorePlan", "ListSourceRestores", "GetDrillPlan", "ListDrills", "GetDrillReport", "GetSystemInfo", "GetClock", "ListTimeZones",
+            "GetSecuritySettings", "GetClockSettings", "GetUpdatesSettings", "GetHeartbeatSettings", "GetHeartbeat", "GetMailServerSettings", "GetMailServer", "GetMetrics", "ListJobs", "GetJob", "GetJobOptions", "GetSchedulePlan", "EvaluateSchedulePlan", "PreviewSchedule",
+            "ListSourceChains", "GetRestorePlan", "ListSourceRestores", "GetDrillPlan", "ListDrills", "GetDrillReport", "GetSystemInfo", "GetClock", "GetUpdates", "ListTimeZones",
         ]),
         new("run",
         [
@@ -66,7 +66,7 @@ public static class RoleCapabilities
         ]),
         new("settings",
         [
-            "UpdateScheduleSettings", "UpdateRetentionSettings", "UpdateBackupSettings", "UpdateEncryptionSettings", "UpdateHistorySettings", "UpdateClockSettings", "UpdateHeartbeatSettings", "SetHeartbeatAddress", "ClearHeartbeatAddress", "TestHeartbeat", "UpdateMailServerSettings", "SetMailServerPassword", "ClearMailServerPassword", "TestMailServer", "CreateNotificationChannel", "UpdateNotificationChannel", "DeleteNotificationChannel",
+            "UpdateScheduleSettings", "UpdateRetentionSettings", "UpdateBackupSettings", "UpdateEncryptionSettings", "UpdateHistorySettings", "UpdateClockSettings", "UpdateUpdatesSettings", "CheckUpdates", "UpdateHeartbeatSettings", "SetHeartbeatAddress", "ClearHeartbeatAddress", "TestHeartbeat", "UpdateMailServerSettings", "SetMailServerPassword", "ClearMailServerPassword", "TestMailServer", "CreateNotificationChannel", "UpdateNotificationChannel", "DeleteNotificationChannel",
             "EnableNotificationChannel", "DisableNotificationChannel", "TestNotificationChannel", "CreateSecretSource", "UpdateSecretSource", "DeleteSecretSource", "ProbeExternalSecret", "RefreshExternalSecrets", "GetMachineFacts", "GetNetworkConfiguration", "PreviewNetworkConfiguration",
             "UpdateNetworkConfiguration", "ExportConfiguration", "ImportConfiguration", "CreateSupportBundle", "GetRecoveryState", "StartRetention", "StartCatalogRebuild",
         ]),

@@ -7,6 +7,104 @@ text of its GitHub release.
 
 ## [Unreleased]
 
+## [1.4.0]
+
+### Added
+
+- The *Daily* row of the calendar retention rule (*Daily, weekly, monthly*)
+  has a second box: how many of the newest backups of each day stay. A job
+  that runs four times a day with *Daily* 7 and 2 in that box keeps its last
+  two backups of each of the last 7 days. The preview shows with the job's own
+  times which backups of a day stay. Saved rules keep one a day as before
+  (`keepPerDay` 1).
+- Laganor looks for new versions. Once a day it downloads the signed release
+  announcement `release.json`, checks its signature against a key built into
+  Laganor, and compares the version with its own; the request carries nothing
+  about the installation. A newer version appears in the top bar, among the
+  warnings and in the new *New versions* box of the System page, which says
+  whether it fixes security problems and how this installation is updated.
+  Administrators can check at once, turn the check off or point it at a copy on
+  their own server (settings section `updates`, `laganor settings updates`,
+  `laganor system check-updates`). Every release publishes the announcement and
+  its signature.
+
+### Fixed
+
+- The setup wizard did not preselect the time zone of a machine that names it
+  with an old alias of the IANA database, such as `Turkey` on macOS or
+  `US/Eastern`, because the list holds only current names. The machine's zone is
+  now reported by its current name (`Europe/Istanbul`, `America/New_York`) when
+  the rules are the same.
+- On macOS, and on Linux where `statx` is refused, preparing a data directory
+  owned by another account failed with a bare access error instead of saying
+  that the directory belongs to another account.
+- After a staging share script was downloaded, a new source for the same SQL
+  Server machine said that Laganor already had a share there, although the
+  script might never have run, and showed `C:\LaganorStaging` even when the
+  script shared another folder. Only a share that a saved source uses is now
+  taken as ready; otherwise the console offers the script again.
+- Adding or editing a source or storage target answered *Source not found*
+  when the draft had ended on the server (after two idle hours, or because
+  Laganor restarted) and the form had not changed since. The console now opens
+  a new draft and repeats the action, or asks for the password or secrets again
+  when they ended with the old draft.
+- The setup script of the staging share stopped at its firewall step when
+  Laganor reached SQL Server over a link-local IPv6 address, which is common
+  for `.local` names: SQL Server reports such an address with its zone
+  (`fe80::...%9`) and Windows Firewall refuses it, so the share was created but
+  never tested and the password stayed in the script. The script now gets the
+  address without its zone, and an IPv4 client reported as `::ffff:a.b.c.d` as
+  plain IPv4.
+- The link to the source code on the System page and in `GET /system/info`
+  (`sourceUrl`), which the AGPL source offer relies on, pointed at
+  `github.com/laganor/laganor`, a repository that does not exist. It now points
+  at `github.com/logonsys/laganor`, where the releases are built.
+- The staging step showed the shared folder on the SQL Server machine only for
+  an existing share, so a share created by the script was always on
+  `C:\LaganorStaging` and a folder on another drive was refused as outside the
+  share. The shared folder can now be changed before the script is downloaded,
+  and the source's folder moves with it.
+- The disk space check of SQL Server and PostgreSQL sources multiplied a run by
+  `Retention.LocalDays` and warned that backups kept on this machine would not
+  fit, although each backup is deleted from the staging folder once it is
+  uploaded. The check now needs room for the largest backups staged at the same
+  time (one, or as many as the most parallel job backs up together), plus the
+  compressed copy while Laganor compresses one. MySQL and MariaDB count
+  parallel jobs too. A stored warning from the old check says to run the checks
+  again.
+- The MSI failed with the bare error 1722 when `prepare-service` refused the
+  data directory, for example one left behind by running `laganord` once
+  without elevation, whose owner is that administrator. A data directory owned
+  by a member of the local Administrators group is now given to the
+  Administrators group and used; for any other owner the installer shows the
+  reason and how to fix it, and logs the output of `prepare-service`.
+
+### Changed
+
+- The retention step of a storage target says what it asks and that no source
+  is needed yet, names its rules *A number of days* and *Daily, weekly,
+  monthly*, and shows which backups stay today: the first day a day rule still
+  keeps, or a table of the days, Mondays, firsts of the month and New Year days
+  the calendar rows keep, with the total and the oldest date. The job's
+  *Storage and retention* edits a rule with the same fields and sentences,
+  names the target's own rule under a rule the job sets for itself and spells
+  out a calendar rule instead of *7 daily, 5 weekly*. Its preview follows the
+  job's schedule: the weekdays it runs on, how many backups a day rule keeps,
+  and how many of the several backups a job takes a day the calendar rule
+  keeps. The calendar rule opens with an example of what 7 / 5 / 12 means. The
+  storage target page spells out a calendar rule the same way.
+- The MSI checks the console's port before it installs anything. When 8443 is
+  taken, the wizard names the program holding it and offers the next free
+  port; a silent installation takes the next free port and logs it, and one
+  given `PORT=N` uses that port or stops when it is taken. The port is written
+  to the network settings only on a new installation, with the new
+  `laganor local prepare-service --port`; an upgrade or an address already set
+  keeps its own.
+- The MSI's last page says where the console is and opens it, and the Start
+  menu gets *Laganor console* and *Laganor setup token*. They open
+  `console.url`, which the service keeps at the address it listens on, so they
+  follow a port or host name changed later in the console.
+
 ## [1.3.0]
 
 ### Added

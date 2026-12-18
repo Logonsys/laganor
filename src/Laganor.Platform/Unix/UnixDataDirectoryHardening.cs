@@ -53,7 +53,17 @@ public sealed class UnixDataDirectoryHardening : IDataDirectoryHardening
                 $"The directory {full} is owned by uid {owner.ToString(CultureInfo.InvariantCulture)}, not by the account Laganor runs as; its permissions will not be changed.");
         }
 
-        File.SetUnixFileMode(full, DirectoryMode);
+        try
+        {
+            File.SetUnixFileMode(full, DirectoryMode);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            throw new DataDirectoryException(
+                DataDirectoryErrors.ForeignOwner,
+                $"The directory {full} belongs to another account than the one Laganor runs as; its permissions will not be changed.",
+                ex);
+        }
     }
 
     internal static void CreateRootDirectory(string full)

@@ -2,8 +2,12 @@
   <PropertyGroup>
     <OutputName>laganor-$(LaganorVersion)-win-x64</OutputName>
     <InstallerPlatform>x64</InstallerPlatform>
-    <DefineConstants>ProductVersion=$(LaganorMsiVersion);ServerDirectory=$(LaganorServerDirectory);CliDirectory=$(LaganorCliDirectory);RepositoryRoot=$(MSBuildThisFileDirectory)..\..</DefineConstants>
+    <DefineConstants>ProductVersion=$(LaganorMsiVersion);ServerDirectory=$(LaganorServerDirectory);CliDirectory=$(LaganorCliDirectory);ActionsDirectory=$(LaganorActionsDirectory);RepositoryRoot=$(MSBuildThisFileDirectory)..\..</DefineConstants>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <SuppressIces>ICE60</SuppressIces>
+    <SuppressIces>ICE60;ICE61</SuppressIces>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
 </Project>

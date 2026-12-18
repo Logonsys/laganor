@@ -77,6 +77,17 @@ export function shareFolderFor(root: string, id: string): string {
   return base === '' || id.trim() === '' ? '' : `${base}\\${id.trim()}`;
 }
 
+export function moveShareFolder(folder: string, from: string, to: string): string {
+  const root = from.trim().replace(/[\\/]+$/, '');
+  const target = to.trim().replace(/[\\/]+$/, '');
+  const path = folder.trim().replace(/[\\/]+$/, '');
+  if (root === '' || target === '' || !path.toLowerCase().startsWith(root.toLowerCase())) {
+    return folder;
+  }
+  const rest = path.slice(root.length);
+  return rest === '' || rest[0] === '\\' || rest[0] === '/' ? target + rest : folder;
+}
+
 function shareRequest(share: ShareForm): NonNullable<SourceDraftRequest['stagingShare']> {
   const port = share.port.trim() === '' ? null : Number(share.port.trim());
   const user = share.user.trim();

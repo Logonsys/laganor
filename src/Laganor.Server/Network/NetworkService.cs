@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text.Json.Nodes;
+using Laganor.Core.Configuration;
 using Laganor.Core.Platform;
 using Laganor.Persistence;
 using Laganor.Persistence.Audit;

@@ -248,6 +248,25 @@ public sealed class TargetDraftApiTests
     }
 
     [Fact]
+    public async Task TheBackupsPerDayOfTheDailyRowTravelWithTheRuleAndAreRefusedOutOfRange()
+    {
+        await using var world = await TargetWorld.CreateAsync();
+        var draft = await world.CreateDraftAsync(TargetWorld.FolderDefinition(world.Folder, retention: new { keepDaily = 7, keepPerDay = 3 }));
+
+        var retention = draft.GetProperty("retention");
+        Assert.Equal(7, retention.GetProperty("keepDaily").GetInt32());
+        Assert.Equal(3, retention.GetProperty("keepPerDay").GetInt32());
+        Assert.Equal(0, retention.GetProperty("keepWeekly").GetInt32());
+
+        var plain = await world.CreateDraftAsync(TargetWorld.FolderDefinition(world.Folder, "Plain"));
+        Assert.Equal(1, plain.GetProperty("retention").GetProperty("keepPerDay").GetInt32());
+
+        using var none = await world.Admin.PostAsync("/api/v1/storage-target-drafts", new { kind = "filesystem", retention = new { keepDaily = 7, keepPerDay = 0 } });
+        Assert.Equal(HttpStatusCode.BadRequest, none.StatusCode);
+        Assert.Contains("retention.keepPerDay", (await none.Body()).ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task AFolderTargetIsTestedCheckedAndSavedWithItsTransferAndRetention()
     {
         await using var world = await TargetWorld.CreateAsync();

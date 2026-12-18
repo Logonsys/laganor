@@ -6,6 +6,7 @@
   import RecoveryBox from '../components/system/RecoveryBox.svelte';
   import SupportBundleBox from '../components/system/SupportBundleBox.svelte';
   import TransferBox from '../components/system/TransferBox.svelte';
+  import UpdatesBox from '../components/system/UpdatesBox.svelte';
   import { api, session } from '../lib/app.svelte';
   import type { Recovery } from '../lib/api/types';
   import { useShell } from '../lib/context';
@@ -79,6 +80,8 @@
       </dl>
     {/if}
   </Box>
+
+  <UpdatesBox {administrator} runMode={info?.runMode ?? null} onchecked={() => void data.refreshOverview()} />
 
   <Box title={t('system.dataDirectory')} status={system.status} error={system.error}>
     {#if info !== null}

@@ -228,24 +228,31 @@ public sealed class SqlServerPreflightTests : IDisposable
     }
 
     [Theory]
-    [InlineData(10_000, CheckStatus.Ok, PreflightFindings.DiskSpaceOk)]
-    [InlineData(3_000, CheckStatus.Warning, PreflightFindings.DiskSpaceLowForRetention)]
-    [InlineData(500, CheckStatus.Error, PreflightFindings.DiskSpaceInsufficient)]
-    public void DiskSpaceEstimate(long free, CheckStatus status, string finding)
+    [InlineData(750, CheckStatus.Ok, PreflightFindings.DiskSpaceOk)]
+    [InlineData(749, CheckStatus.Error, PreflightFindings.DiskSpaceInsufficient)]
+    public void DiskSpaceIsEnoughForTheLargestBackupBecauseEachIsDeletedOnceUploaded(long free, CheckStatus status, string finding)
     {
-        var (actualStatus, actualFinding, _) = SqlServerPreflight.EstimateDiskSpace(free, [1000, 1000], compressed: false, localRetentionDays: 3);
+        var (actualStatus, actualFinding, required) = SqlServerPreflight.EstimateDiskSpace(free, [400, 1000], nativeCompression: false, laganorCompression: false, concurrentBackups: 1);
 
         Assert.Equal(status, actualStatus);
         Assert.Equal(finding, actualFinding);
+        Assert.Equal(750, required);
     }
 
     [Fact]
-    public void DiskSpaceEstimateUsesCompressionRatioAndRetention()
+    public void TheEstimateGrowsWithTheBackupsStagedAtOnceNotWithRetention()
     {
-        var (_, _, required) = SqlServerPreflight.EstimateDiskSpace(long.MaxValue, [1000, 1000], compressed: true, localRetentionDays: 3);
+        var (_, _, required) = SqlServerPreflight.EstimateDiskSpace(long.MaxValue, [1000, 1000, 1000], nativeCompression: true, laganorCompression: false, concurrentBackups: 2);
 
-        Assert.Equal((600 * 3) + 300, required);
+        Assert.Equal(300 * 2, required);
     }
+
+    [Theory]
+    [InlineData(true, false, 300)]
+    [InlineData(false, true, 750 + 300)]
+    [InlineData(false, false, 750)]
+    public void ABackupLaganorCompressesNeedsRoomForBothCopiesWhileItIsCompressed(bool native, bool laganor, long staged)
+        => Assert.Equal(staged, SqlServerPreflight.StagedBytes(1000, native, laganor));
 
     private sealed class SynchronousProgress<T>(Action<T> report) : IProgress<T>
     {

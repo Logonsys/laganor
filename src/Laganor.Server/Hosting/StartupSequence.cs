@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Laganor.Core;
+using Laganor.Core.Configuration;
 using Laganor.Core.Crypto;
 using Laganor.Core.Identity;
 using Laganor.Core.Platform;
@@ -219,6 +220,11 @@ public sealed partial class StartupSequence : IHostedService
         var endpoints = string.Join(", ", network.Listen.Select(l => l.ToString()));
         var tlsMode = network.TlsMode.ToString();
         LogListening(endpoints, tlsMode);
+        if (!ConsoleAddressFile.TryWrite(_bootstrap.Paths, NetworkService.UrlOf(network)))
+        {
+            LogConsoleAddressNotWritten(_bootstrap.Paths.ConsoleAddressPath);
+        }
+
         if (exposed.Count == 0)
         {
             return;
@@ -267,6 +273,9 @@ public sealed partial class StartupSequence : IHostedService
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Listening on {Endpoints} (TLS mode {TlsMode}).")]
     private partial void LogListening(string endpoints, string tlsMode);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not write the console address to {Path}; the Start menu shortcut may open an old address.")]
+    private partial void LogConsoleAddressNotWritten(string path);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Laganor is reachable from the network on {Endpoints} (TLS mode {TlsMode}, trusted proxies configured {HasProxies}). Make sure this is intended.")]
     private partial void LogExposed(string endpoints, string tlsMode, bool hasProxies);

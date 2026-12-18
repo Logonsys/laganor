@@ -323,6 +323,8 @@ internal sealed class LaganorFactory : WebApplicationFactory<Program>
 
     public FakeSntpClient Sntp { get; } = new();
 
+    public FakeReleaseFeedClient Releases { get; } = new();
+
     public AuthRateLimitOptions RateLimits { get; } = new() { PermitLimit = 10_000 };
 
     public string SetupToken
@@ -465,6 +467,10 @@ internal sealed class LaganorFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<ISntpClient>();
             services.AddSingleton<ISntpClient>(Sntp);
+            services.RemoveAll<Updates.IReleaseFeedClient>();
+            services.AddSingleton<Updates.IReleaseFeedClient>(Releases);
+            services.RemoveAll<Updates.UpdateCheckEnvironment>();
+            services.AddSingleton(new Updates.UpdateCheckEnvironment(FakeReleaseFeedClient.InstalledVersion, [Releases.PublicKey]));
             services.AddSingleton<ILogEventSink>(Logs);
             services.AddSingleton<IStartupFilter, TestNetworkFilter>();
             foreach (var configure in _services)

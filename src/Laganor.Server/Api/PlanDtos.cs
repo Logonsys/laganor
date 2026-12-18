@@ -60,6 +60,7 @@ public static class PlanDtos
         target.WriteHere,
         StorageTargetEndpoints.RetentionDto(target.Policy),
         target.PolicySource,
+        StorageTargetEndpoints.RetentionDto(target.TargetPolicy),
         Lock(target.Lock),
         target.StoredBytes,
         target.ProjectedBytes,

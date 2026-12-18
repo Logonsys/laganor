@@ -1052,6 +1052,10 @@ th.n {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
+.retention-preview th[scope='row'] {
+  width: 1%;
+}
+
 .kind-guide {
   padding: 10px;
   border-bottom: 1px solid var(--ln2);

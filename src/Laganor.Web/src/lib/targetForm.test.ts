@@ -63,7 +63,7 @@ describe('target form', () => {
     expect(request.bandwidthWindow).toEqual({ days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'], from: '08:00', to: '18:00' });
     expect(request.retry).toEqual({ maxAttempts: 4, initialDelaySeconds: 2, maxDelaySeconds: 60 });
     expect(request.retention).toEqual({ days: 30, keepLastPerUnit: 1 });
-    expect(toTargetRequest({ ...form, retentionMode: 'tiers' }, s3Kind).retention).toEqual({ keepDaily: 7, keepWeekly: 5, keepMonthly: 12, keepYearly: 0 });
+    expect(toTargetRequest({ ...form, retentionMode: 'tiers' }, s3Kind).retention).toEqual({ keepDaily: 7, keepPerDay: 1, keepWeekly: 5, keepMonthly: 12, keepYearly: 0 });
     expect(snapshotTarget({ ...request, secrets: null })).not.toContain('xyz');
   });
 

@@ -13,6 +13,7 @@ import {
   isAcknowledged,
   isDirty,
   isSelected,
+  moveShareFolder,
   needsAcknowledgement,
   selectionCounts,
   setAllDatabases,
@@ -199,6 +200,15 @@ describe('staging paths and route', () => {
     expect(joinPath('/var/lib/laganor/staging', 'erp', false)).toBe('/var/lib/laganor/staging/erp');
     expect(joinPath('C:/Users/dev/home\\staging', 'warehouse', true)).toBe('C:\\Users\\dev\\home\\staging\\warehouse');
     expect(stagingDefault(null, 'erp')).toBe('');
+  });
+
+  it('move the folder on the database server along with the shared folder that holds it', () => {
+    expect(moveShareFolder('C:\\LaganorStaging\\erp', 'C:\\LaganorStaging', 'E:\\Laganor')).toBe('E:\\Laganor\\erp');
+    expect(moveShareFolder('c:\\laganorstaging\\erp\\', 'C:\\LaganorStaging\\', 'E:\\Laganor\\')).toBe('E:\\Laganor\\erp');
+    expect(moveShareFolder('C:\\LaganorStaging', 'C:\\LaganorStaging', 'E:\\Laganor')).toBe('E:\\Laganor');
+    expect(moveShareFolder('D:\\Backups\\erp', 'C:\\LaganorStaging', 'E:\\Laganor')).toBe('D:\\Backups\\erp');
+    expect(moveShareFolder('C:\\LaganorStagingOld\\erp', 'C:\\LaganorStaging', 'E:\\Laganor')).toBe('C:\\LaganorStagingOld\\erp');
+    expect(moveShareFolder('C:\\LaganorStaging\\erp', 'C:\\LaganorStaging', ' ')).toBe('C:\\LaganorStaging\\erp');
   });
 
   it('route the add-source page', () => {

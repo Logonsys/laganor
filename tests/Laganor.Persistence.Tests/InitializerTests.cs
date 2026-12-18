@@ -33,6 +33,8 @@ public sealed class InitializerTests
     private const string TwentyFirstMigration = "20261210142213_InstanceUnits";
     private const string TwentySecondMigration = "20261210183922_DirectWrite";
     private const string TwentyThirdMigration = "20261216160827_StagingShare";
+    private const string TwentyFourthMigration = "20261218103813_UpdateCheck";
+    private const string TwentyFifthMigration = "20261218115428_KeepPerDay";
 
     [Fact]
     public async Task AFreshDatabaseIsCreatedInThePrivateDirectoryAndFullyMigrated()
@@ -44,7 +46,7 @@ public sealed class InitializerTests
         var result = await database.Initializer.InitializeAsync(ct);
 
         Assert.True(result.Created);
-        Assert.Equal([InitialMigration, SecondMigration, ThirdMigration, FourthMigration, FifthMigration, SixthMigration, SeventhMigration, EighthMigration, NinthMigration, TenthMigration, EleventhMigration, TwelfthMigration, ThirteenthMigration, FourteenthMigration, FifteenthMigration, SixteenthMigration, SeventeenthMigration, EighteenthMigration, NineteenthMigration, TwentiethMigration, TwentyFirstMigration, TwentySecondMigration, TwentyThirdMigration], result.AppliedMigrations);
+        Assert.Equal([InitialMigration, SecondMigration, ThirdMigration, FourthMigration, FifthMigration, SixthMigration, SeventhMigration, EighthMigration, NinthMigration, TenthMigration, EleventhMigration, TwelfthMigration, ThirteenthMigration, FourteenthMigration, FifteenthMigration, SixteenthMigration, SeventeenthMigration, EighteenthMigration, NineteenthMigration, TwentiethMigration, TwentyFirstMigration, TwentySecondMigration, TwentyThirdMigration, TwentyFourthMigration, TwentyFifthMigration], result.AppliedMigrations);
         Assert.Null(result.SafetyCopyPath);
         Assert.Equal(Path.Combine(database.Paths.PrivateDirectory, "laganor.db"), result.DatabasePath);
         Assert.True((await database.Initializer.GetStatusAsync(ct)).IsCurrent);
@@ -104,7 +106,7 @@ public sealed class InitializerTests
         var result = await database.Initializer.InitializeAsync(ct);
 
         Assert.False(result.Created);
-        Assert.Equal([SecondMigration, ThirdMigration, FourthMigration, FifthMigration, SixthMigration, SeventhMigration, EighthMigration, NinthMigration, TenthMigration, EleventhMigration, TwelfthMigration, ThirteenthMigration, FourteenthMigration, FifteenthMigration, SixteenthMigration, SeventeenthMigration, EighteenthMigration, NineteenthMigration, TwentiethMigration, TwentyFirstMigration, TwentySecondMigration, TwentyThirdMigration], result.AppliedMigrations);
+        Assert.Equal([SecondMigration, ThirdMigration, FourthMigration, FifthMigration, SixthMigration, SeventhMigration, EighthMigration, NinthMigration, TenthMigration, EleventhMigration, TwelfthMigration, ThirteenthMigration, FourteenthMigration, FifteenthMigration, SixteenthMigration, SeventeenthMigration, EighteenthMigration, NineteenthMigration, TwentiethMigration, TwentyFirstMigration, TwentySecondMigration, TwentyThirdMigration, TwentyFourthMigration, TwentyFifthMigration], result.AppliedMigrations);
         Assert.Equal(database.DatabasePath + ".pre-migration-20261202T030405678Z", result.SafetyCopyPath);
         Assert.True(File.Exists(result.SafetyCopyPath));
         var upgraded = (await database.Profiles.GetAsync("erp", ct))!.Profile;
@@ -134,7 +136,7 @@ public sealed class InitializerTests
         Assert.Equal(["29991231000000_FromTheFuture"], ex.UnknownMigrations);
         Assert.True((await database.Initializer.GetStatusAsync(ct)).IsNewerThanCode);
         Assert.Empty(SafetyCopies(database));
-        Assert.Equal(24, database.Scalar("SELECT COUNT(*) FROM \"__EFMigrationsHistory\""));
+        Assert.Equal(26, database.Scalar("SELECT COUNT(*) FROM \"__EFMigrationsHistory\""));
     }
 
     [Fact]
@@ -163,7 +165,7 @@ public sealed class InitializerTests
         var status = await database.Initializer.GetStatusAsync(TestContext.Current.CancellationToken);
 
         Assert.False(status.Exists);
-        Assert.Equal([InitialMigration, SecondMigration, ThirdMigration, FourthMigration, FifthMigration, SixthMigration, SeventhMigration, EighthMigration, NinthMigration, TenthMigration, EleventhMigration, TwelfthMigration, ThirteenthMigration, FourteenthMigration, FifteenthMigration, SixteenthMigration, SeventeenthMigration, EighteenthMigration, NineteenthMigration, TwentiethMigration, TwentyFirstMigration, TwentySecondMigration, TwentyThirdMigration], status.PendingMigrations);
+        Assert.Equal([InitialMigration, SecondMigration, ThirdMigration, FourthMigration, FifthMigration, SixthMigration, SeventhMigration, EighthMigration, NinthMigration, TenthMigration, EleventhMigration, TwelfthMigration, ThirteenthMigration, FourteenthMigration, FifteenthMigration, SixteenthMigration, SeventeenthMigration, EighteenthMigration, NineteenthMigration, TwentiethMigration, TwentyFirstMigration, TwentySecondMigration, TwentyThirdMigration, TwentyFourthMigration, TwentyFifthMigration], status.PendingMigrations);
         Assert.False(File.Exists(database.DatabasePath));
     }
 

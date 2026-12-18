@@ -106,7 +106,7 @@ public sealed class PostgreSqlPreflight : IEnginePreflight
         var staging = options.StagingMapFor(server, _paths, sharedStaging: false).AgentDirectory;
         if (await CheckStagingAsync(run, staging, cancellationToken).ConfigureAwait(false))
         {
-            CheckDiskSpace(run, options, settings, online, staging);
+            CheckDiskSpace(run, options, settings, online, staging, StagingSpace.ConcurrentBackups(server));
         }
 
         return run.Build(environment);
@@ -115,23 +115,24 @@ public sealed class PostgreSqlPreflight : IEnginePreflight
     internal static (CheckStatus Status, string Finding, long Required) EstimateDiskSpace(
         long freeBytes,
         IReadOnlyCollection<long> onlineSizes,
-        bool compressed,
-        int localRetentionDays)
+        bool dumpCompression,
+        bool laganorCompression,
+        int concurrentBackups)
     {
-        var ratio = compressed ? CompressedSizeRatio : UncompressedSizeRatio;
-        var perRun = (long)(onlineSizes.Sum() * ratio);
-        var largest = (long)(onlineSizes.Max() * ratio);
-        var singleRun = largest;
-        var withRetention = (perRun * Math.Max(0, localRetentionDays)) + largest;
+        var required = StagingSpace.Required(onlineSizes.Select(size => StagedBytes(size, dumpCompression, laganorCompression)), concurrentBackups);
+        var (status, finding) = StagingSpace.Verdict(freeBytes, required);
+        return (status, finding, required);
+    }
 
-        if (freeBytes < singleRun)
+    internal static long StagedBytes(long databaseBytes, bool dumpCompression, bool laganorCompression)
+    {
+        if (dumpCompression)
         {
-            return (CheckStatus.Error, PreflightFindings.DiskSpaceInsufficient, singleRun);
+            return (long)(databaseBytes * CompressedSizeRatio);
         }
 
-        return freeBytes < withRetention
-            ? (CheckStatus.Warning, PreflightFindings.DiskSpaceLowForRetention, withRetention)
-            : (CheckStatus.Ok, PreflightFindings.DiskSpaceOk, withRetention);
+        var dump = (long)(databaseBytes * UncompressedSizeRatio);
+        return laganorCompression ? dump + (long)(databaseBytes * CompressedSizeRatio) : dump;
     }
 
     public static bool HasClusterJobs(ServerProfile server)
@@ -544,7 +545,8 @@ public sealed class PostgreSqlPreflight : IEnginePreflight
         LaganorOptions options,
         PostgreSqlSettings settings,
         List<DatabaseInfo> online,
-        string directory)
+        string directory,
+        int concurrentBackups)
     {
         var sizes = online.Select(d => d.SizeBytes).ToList();
         if (sizes.Count == 0 || sizes.Sum() <= 0)
@@ -565,14 +567,14 @@ public sealed class PostgreSqlPreflight : IEnginePreflight
             return;
         }
 
-        var compressed = options.Backup.Compression && settings.DumpCompression != DumpCompressionMethod.None;
-        var (status, finding, required) = EstimateDiskSpace(free, sizes, compressed, options.Retention.LocalDays);
+        var dumpCompression = options.Backup.Compression && settings.DumpCompression != DumpCompressionMethod.None;
+        var (status, finding, required) = EstimateDiskSpace(free, sizes, dumpCompression, options.Backup.Compression && !dumpCompression, concurrentBackups);
         run.Add(PreflightCheckKinds.DiskSpace, status, finding, new Dictionary<string, string>
         {
             [PreflightArguments.AgentPath] = directory,
             [PreflightArguments.FreeBytes] = Format(free),
             [PreflightArguments.RequiredBytes] = Format(required),
-            [PreflightArguments.RetentionDays] = Format(options.Retention.LocalDays),
+            [PreflightArguments.ConcurrentBackups] = Format(Math.Max(1, concurrentBackups)),
         });
     }
 

@@ -199,6 +199,7 @@ public sealed record TargetKeepDto(
     bool WriteHere,
     RetentionPolicyDto? Retention,
     string RetentionSource,
+    RetentionPolicyDto? TargetRetention,
     LockDto Lock,
     long StoredBytes,
     long? ProjectedBytes,

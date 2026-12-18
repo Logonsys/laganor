@@ -139,7 +139,7 @@ public sealed class MySqlPreflight : IEnginePreflight
         var staging = _options.CurrentValue.StagingMapFor(server, _paths);
         if (await CheckStagingAsync(run, staging.AgentDirectory, cancellationToken).ConfigureAwait(false))
         {
-            CheckDiskSpace(run, staging.AgentDirectory, selected);
+            CheckDiskSpace(run, staging.AgentDirectory, selected, StagingSpace.ConcurrentBackups(server));
         }
 
         return run.Build(_catalog.ToEnvironment(facts));
@@ -608,7 +608,7 @@ public sealed class MySqlPreflight : IEnginePreflight
         }
     }
 
-    private void CheckDiskSpace(PreflightReportBuilder run, string directory, List<SchemaDetails> selected)
+    private void CheckDiskSpace(PreflightReportBuilder run, string directory, List<SchemaDetails> selected, int concurrentBackups)
     {
         var sizes = selected.Select(s => s.Schema.SizeBytes).ToList();
         if (sizes.Count == 0 || sizes.Sum() <= 0)
@@ -625,15 +625,14 @@ public sealed class MySqlPreflight : IEnginePreflight
             return;
         }
 
-        var required = (long)(sizes.Max() * DumpSizeRatio);
-        var (status, finding) = free < required
-            ? (CheckStatus.Error, PreflightFindings.DiskSpaceInsufficient)
-            : (CheckStatus.Ok, PreflightFindings.DiskSpaceOk);
+        var required = StagingSpace.Required(sizes.Select(size => (long)(size * DumpSizeRatio)), concurrentBackups);
+        var (status, finding) = StagingSpace.Verdict(free.Value, required);
         run.Add(PreflightCheckKinds.DiskSpace, status, finding, new Dictionary<string, string>
         {
             [PreflightArguments.AgentPath] = directory,
             [PreflightArguments.FreeBytes] = Format(free.Value),
             [PreflightArguments.RequiredBytes] = Format(required),
+            [PreflightArguments.ConcurrentBackups] = Format(Math.Max(1, concurrentBackups)),
         });
     }
 

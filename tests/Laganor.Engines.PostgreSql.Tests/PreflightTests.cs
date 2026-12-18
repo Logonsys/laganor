@@ -228,12 +228,15 @@ public sealed class PreflightTests : IDisposable
     }
 
     [Theory]
-    [InlineData(1000L, false, 0, CheckStatus.Ok)]
-    [InlineData(900L, false, 0, CheckStatus.Error)]
-    [InlineData(1500L, false, 2, CheckStatus.Warning)]
-    [InlineData(600L, true, 0, CheckStatus.Ok)]
-    public void DiskSpaceIsEstimatedFromTheLargestDump(long free, bool compressed, int retentionDays, CheckStatus status)
-        => Assert.Equal(status, PostgreSqlPreflight.EstimateDiskSpace(free, [400, 1000], compressed, retentionDays).Status);
+    [InlineData(1000L, false, false, 1, CheckStatus.Ok)]
+    [InlineData(999L, false, false, 1, CheckStatus.Error)]
+    [InlineData(500L, true, false, 1, CheckStatus.Ok)]
+    [InlineData(1499L, false, true, 1, CheckStatus.Error)]
+    [InlineData(1500L, false, true, 1, CheckStatus.Ok)]
+    [InlineData(1399L, false, false, 2, CheckStatus.Error)]
+    [InlineData(1400L, false, false, 2, CheckStatus.Ok)]
+    public void DiskSpaceIsEstimatedFromTheLargestDumpsStagedAtOnce(long free, bool dumpCompression, bool laganorCompression, int concurrent, CheckStatus status)
+        => Assert.Equal(status, PostgreSqlPreflight.EstimateDiskSpace(free, [400, 1000], dumpCompression, laganorCompression, concurrent).Status);
 
     private static PreflightCheck Find(PreflightReport report, string kind) => report.Checks.First(c => c.Kind == kind);
 

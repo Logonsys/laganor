@@ -23,10 +23,14 @@ dotnet publish (Join-Path $root 'src\Laganor.Cli\Laganor.Cli.csproj') -c Release
 if ($LASTEXITCODE -ne 0) { throw 'Publishing laganor failed.' }
 Get-ChildItem -Path $publish -Recurse -Filter '*.pdb' | Remove-Item -Force
 
+$actions = Join-Path $root 'artifacts\installer-actions'
+dotnet build (Join-Path $PSScriptRoot 'CustomActions\LaganorActions.csproj') -c Release -o $actions
+if ($LASTEXITCODE -ne 0) { throw 'Building the installer custom actions failed.' }
+
 $output = Join-Path $root 'artifacts\packages'
 dotnet build (Join-Path $PSScriptRoot 'Laganor.Installer.wixproj') -c Release `
     "-p:LaganorVersion=$Version" "-p:LaganorMsiVersion=$prefix" `
-    "-p:LaganorServerDirectory=$server" "-p:LaganorCliDirectory=$cli" `
+    "-p:LaganorServerDirectory=$server" "-p:LaganorCliDirectory=$cli" "-p:LaganorActionsDirectory=$actions" `
     "-p:OutputPath=$output\"
 if ($LASTEXITCODE -ne 0) { throw 'Building the MSI failed.' }
 Get-ChildItem -Path $output -Filter '*.msi'

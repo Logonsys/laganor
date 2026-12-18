@@ -244,8 +244,10 @@ from `GET /overview` and `GET /overview/statistics`.
   roles, Audit log and System pages show in full, and link to them. The audit
   chain is never called intact here: it is verified only on request.
 
-The design's update notice ("0.1.1 available") is not shown: Laganor makes no
-outbound request to look for updates. The *System* box lists every
+When the daily [check for new versions](configuration.md#new-versions) finds a
+newer release, the top bar shows *1.4.0 is out* in amber (*Security update
+1.4.0* in red when it fixes security problems), linking to the System page,
+and the warnings list it. The *System* box lists every
 notification channel with the state of its last message (`delivered`,
 `failed`, `no message yet`, `switched off`). A failing external heartbeat
 appears among the warnings. The report export is absent until that package
@@ -276,8 +278,10 @@ source's page opens.
 The staging folder step for SQL Server on another Windows machine offers **How
 Laganor reaches it**: **Share on SERVER** (chosen when Laganor runs in a
 container, on Linux, or without a network identity for SQL Server) or **Folder on
-this machine**. With the share, the step asks for the folder on that machine and
-the account (a new local user or an existing account), and **Download script for
+this machine**. With the share, the step asks for the folder on that machine, the
+shared folder that holds it (`C:\LaganorStaging` unless changed; changing it moves
+the folder along when it was inside) and the account (a new local user or an
+existing account), and **Download script for
 SERVER** saves the setup script, lists what it does and waits: the console tests
 the share every five seconds and shows **Laganor reached the share** when it
 works. When Laganor already has a share on that machine the step says so and
@@ -343,7 +347,7 @@ kept on the screen until *Save changes*:
 | A week of this schedule (wide) | a lane per job (bar length = average duration; dense starts merge), the backup window, the other sources on the same staging volume, a weekday axis, an accessible description per lane, and sentences built from the plan facts (typical end, margin before the window closes, shared staging, overlaps); unknown facts are said to be unknown |
 | Selected job | name, type (unsupported kinds disabled with the engine's reason), *Covers* (*Each database* / *The whole server* as a segmented choice when the engine offers both for the type, plain text when it offers only the whole server, absent otherwise; with the whole server the scope and parallelism rows give way to *Every database of the server*), repeats, interval, days, start time (for *On days* one or more times separated by commas, for example `08:00, 12:00, 16:00`, at most 24), cron, *Next runs* from `POST /schedules/preview` for the schedule on the screen, the database scope with counts and a picker, parallelism; a differential job warns when every full job may take copy-only backups and offers to turn copy-only off |
 | Rules | the five switches (the window switch names the window; the window itself is edited in place and saved with the source), retry, alert threshold, stop after |
-| Storage and retention (wide) | per target: keep (the job's own rule, editable in place with the same *Rule* choice as the target, or the target's), lock period, stored now, projected size (marked as an estimate), how far back the rule reaches and the oldest point stored, *Write here* |
+| Storage and retention (wide) | per target: keep (the job's own rule spelled out, such as *newest backup of each of the last 7 days, first backup of each of the last 5 weeks*, with the target's own rule named under it, editable in place with the same fields, sentences and preview as the target's retention step, or the target's). For a full backup job the preview follows the job's schedule: it counts only the weekdays the job runs on, gives the number of backups a day rule keeps for the backups the job takes a day, and, when the job takes several backups a day, shows in each row which of them stays (the newest N of each day, as the box beside *Daily* asks, the first for each week, month and year) and warns while that box keeps fewer than the job takes a day how many of each day stay. Differential and log jobs show no preview, since their backups follow their full backup, lock period, stored now, projected size (marked as an estimate), how far back the rule reaches and the oldest point stored, *Write here* |
 | What the jobs give you (wide) | objective (editable), worst-case loss groups, databases outside the objective with the reason, longest restore, runs and upload per week with the basis; recalculated through the evaluation endpoint 400 ms after the last edit, dimmed while recalculating. *Save changes* (window, objective, changed jobs, new jobs, in that order, each with `If-Match`; field errors land on the fields), *Discard* (confirmed), *Run this job now* (the same blockers and confirmations as *Back up now*, plus unsaved changes and a running run of this job) |
 
 Leaving the tab with unsaved changes (a link, the browser's Back button or
@@ -636,8 +640,14 @@ with unit tests.
 ## System
 
 `/administration/system` shows the state of the installation in boxes:
-*General*, *Data directory*, *Database*, *Secret vault and keyring*,
-*Network*, *Scheduler* and *Scheduled jobs* for every role. *General* also
+*General*, *New versions*, *Data directory*, *Database*, *Secret vault and
+keyring*, *Network*, *Scheduler* and *Scheduled jobs* for every role.
+*New versions* says whether this is the newest version, which version is out
+and whether it fixes security problems, how this installation is updated (the
+MSI on Windows, the deb or rpm package under systemd, a new image in a
+container), with a link to the release notes, and when the check last ran.
+Administrators also turn the daily check on or off, change the announcement
+address and *Check now*. *General* also
 names the licence (GNU AGPL 3.0) with a link to the source code
 (`sourceUrl` of `GET /system/info`), the offer of the source that the AGPL
 asks of every network service built on Laganor. Administrators
@@ -773,7 +783,7 @@ the last step.
 | Test | *Test connection*: writes, reads back and deletes a 1 MiB test object and shows the size, the time and the free space where the storage reports it. For SFTP without a confirmed host key it first shows the presented key with *Trust this key*; a changed key is a failure with *Show the presented key* and *Replace the confirmed key* |
 | Protection against deletion | for S3 and Azure the lock switch, the mode and the duration, the facts read from the real bucket or container and the effect on retention; other kinds say that they cannot lock and what to do instead |
 | Transfer | the upload limit switch, the limit in MB/s, the days and the times in the schedule time zone; parallel uploads and storage classes where the kind has them; the retry policy |
-| Retention | one line on what the rule does, then *Rule*: *Keep the last days* (default, 30 days: every backup of the last N days, 1 to 3650) or *Thin out by calendar* (keep daily, weekly, monthly and yearly with the sentence each number means and the line that a backup stays if it matches one of the rows; an error when nothing would be kept). Below, how long a backup stays or how many restore points the rows keep at most and how far back they reach, and that differential and log backups follow their full backup while the newest successful backup is never deleted. The rules are pure functions in `src/lib/retention.ts` |
+| Retention | the question it answers (how long backups on this target are kept) and that no source is needed yet because the rule applies to every job writing there, then *Rule*: *A number of days* (default, 30 days: every backup of the last N days, 1 to 3650) or *Daily, weekly, monthly* (an example of what 7 / 5 / 12 means, then daily with a second box beside it for how many of the newest backups of each day stay, weekly, monthly and yearly, each with the sentence its number means; an error when nothing would be kept or the second box is outside 1 to 1440). Below, a preview of what stays today: for days, when a backup is deleted, the first day still kept and that every backup of that time stays (with one or four backups a day); for the calendar rows, assuming one backup a day, a table with *Last backup of each day* (*Last N backups of each day* when the second box asks for more), *First backup of each week*, *month* and *year*, the range of dates and the count of each, then the total per database (a backup matching several rows counts once) and the oldest date. Then that differential and log backups follow their full backup while the newest successful backup is never deleted. The rules are pure functions in `src/lib/retention.ts` and `src/lib/retentionPreview.ts`; the fields and the preview are `RetentionRule.svelte` and `RetentionPreview.svelte`, shared with the job's *Storage and retention* |
 | Checks and save | a summary of what will be saved, each row with *Change* to its step; the checks run by themselves on arrival and show one verdict line, the failed and warning rows, *Show n passed checks*, *Check again* and the time of the run; the switch *I have read the warning and want to continue with this target* when warnings exist. The footer has *Save as disabled* and *Save and enable* (enabled only when every check passed or the warnings are acknowledged), with one sentence on what saving does |
 
 *Cancel* asks before discarding typed data and deletes the draft (with its

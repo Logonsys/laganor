@@ -75,7 +75,7 @@ public static class RetentionPlanner
         else
         {
             var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(nowUtc, zone).DateTime);
-            Explain(newestFirst, policy.KeepDaily ?? 0, zone, newest: true, local => local, today, (b, n) => b.AddDays(n), RetentionRule.Daily, Add);
+            Explain(newestFirst, policy.KeepDaily ?? 0, zone, newest: true, local => local, today, (b, n) => b.AddDays(n), RetentionRule.Daily, Add, PerDay(policy));
             Explain(newestFirst, policy.KeepWeekly ?? 0, zone, newest: false, WeekStart, WeekStart(today), (b, n) => b.AddDays(7 * n), RetentionRule.Weekly, Add);
             Explain(newestFirst, policy.KeepMonthly ?? 0, zone, newest: false, local => new DateOnly(local.Year, local.Month, 1), new DateOnly(today.Year, today.Month, 1), (b, n) => b.AddMonths(n), RetentionRule.Monthly, Add);
             Explain(newestFirst, policy.KeepYearly ?? 0, zone, newest: false, local => new DateOnly(local.Year, 1, 1), new DateOnly(today.Year, 1, 1), (b, n) => b.AddYears(n), RetentionRule.Yearly, Add);
@@ -146,14 +146,15 @@ public static class RetentionPlanner
         DateOnly currentBucket,
         Func<DateOnly, int, DateOnly> advance,
         RetentionRule rule,
-        Action<string, RetentionRule, DateTimeOffset?> add)
+        Action<string, RetentionRule, DateTimeOffset?> add,
+        int perBucket = 1)
     {
         if (count <= 0)
         {
             return;
         }
 
-        var buckets = new HashSet<DateOnly>();
+        var buckets = new Dictionary<DateOnly, int>();
         var oldest = currentBucket;
         for (var i = 1; i < count; i++)
         {
@@ -164,7 +165,7 @@ public static class RetentionPlanner
         foreach (var entry in ordered)
         {
             var bucket = bucketOf(DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(entry.Artifact.StartedUtc, zone).DateTime));
-            if (bucket < oldest || bucket > currentBucket || !buckets.Add(bucket))
+            if (bucket < oldest || bucket > currentBucket || !Take(buckets, bucket, perBucket))
             {
                 continue;
             }
@@ -256,7 +257,7 @@ public static class RetentionPlanner
         }
 
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(nowUtc, zone).DateTime);
-        Keep(newestFirst, kept, policy.KeepDaily ?? 0, zone, newest: true, local => local, today);
+        Keep(newestFirst, kept, policy.KeepDaily ?? 0, zone, newest: true, local => local, today, PerDay(policy));
         Keep(newestFirst, kept, policy.KeepWeekly ?? 0, zone, newest: false, WeekStart, WeekStart(today));
         Keep(newestFirst, kept, policy.KeepMonthly ?? 0, zone, newest: false, local => new DateOnly(local.Year, local.Month, 1), new DateOnly(today.Year, today.Month, 1));
         Keep(newestFirst, kept, policy.KeepYearly ?? 0, zone, newest: false, local => new DateOnly(local.Year, 1, 1), new DateOnly(today.Year, 1, 1));
@@ -372,6 +373,20 @@ public static class RetentionPlanner
         return depth;
     }
 
+    private static int PerDay(StorageRetentionPolicy policy) => Math.Max(1, policy.KeepPerDay ?? 1);
+
+    private static bool Take(Dictionary<DateOnly, int> buckets, DateOnly bucket, int perBucket)
+    {
+        var taken = buckets.GetValueOrDefault(bucket);
+        if (taken >= perBucket)
+        {
+            return false;
+        }
+
+        buckets[bucket] = taken + 1;
+        return true;
+    }
+
     private static void Keep(
         List<CatalogEntry> newestFirst,
         HashSet<string> kept,
@@ -379,14 +394,15 @@ public static class RetentionPlanner
         TimeZoneInfo zone,
         bool newest,
         Func<DateOnly, DateOnly> bucketOf,
-        DateOnly currentBucket)
+        DateOnly currentBucket,
+        int perBucket = 1)
     {
         if (count <= 0)
         {
             return;
         }
 
-        var buckets = new HashSet<DateOnly>();
+        var buckets = new Dictionary<DateOnly, int>();
         var oldest = currentBucket;
         for (var i = 1; i < count; i++)
         {
@@ -397,7 +413,7 @@ public static class RetentionPlanner
         foreach (var entry in ordered)
         {
             var bucket = bucketOf(DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(entry.Artifact.StartedUtc, zone).DateTime));
-            if (bucket < oldest || bucket > currentBucket || !buckets.Add(bucket))
+            if (bucket < oldest || bucket > currentBucket || !Take(buckets, bucket, perBucket))
             {
                 continue;
             }

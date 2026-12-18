@@ -108,7 +108,7 @@ Targets are data, not bootstrap configuration. They live in the table
 | `kind` | Provider kind; cannot be changed after creation (`persistence.value-immutable`). |
 | `settings` | Non-secret provider settings as a JSON object. A setting whose name looks like a secret (`password`, `secret`, `token`, `apiKey`, `accountKey`, `privateKey`, `credential`, `passphrase`, `connectionString`, at any depth) is refused with `storage.secret-value-not-allowed`; names ending in `SecretName` are allowed because they name a vault entry. |
 | `enabled` | Disabled targets receive no backups and no retention, but can still be read for restore. |
-| `retention` | The day rule `{ "days": 30, "keepLastPerUnit": 1 }` keeps every backup of the last `days` days and at least the newest `keepLastPerUnit`; it is the console's default for new targets (*Keep the last days*, 1 to 3650 days). Tiered: `{ "keepDaily": 7, "keepWeekly": 5, "keepMonthly": 12, "keepYearly": 0 }` (*Thin out by calendar*; at most 3650, 520, 1200 and 100, and at least one above zero). `null` means the global `Retention.RemoteDays` and `KeepLastPerDatabase`. |
+| `retention` | The day rule `{ "days": 30, "keepLastPerUnit": 1 }` keeps every backup of the last `days` days and at least the newest `keepLastPerUnit`; it is the console's default for new targets (*Keep the last days*, 1 to 3650 days). Tiered: `{ "keepDaily": 7, "keepPerDay": 1, "keepWeekly": 5, "keepMonthly": 12, "keepYearly": 0 }` (*Daily, weekly, monthly*; at most 3650, 520, 1200 and 100, and at least one above zero; `keepPerDay` is how many of the newest backups of each of those days stay, 1 to 1440, and counts as 1 when left out). `null` means the global `Retention.RemoteDays` and `KeepLastPerDatabase`. |
 | `bandwidthLimitBytesPerSecond` | `null` for unlimited, otherwise at least 1024. Shared by every upload to the target in the process. |
 | `bandwidthWindow` | `null` to apply the limit at all times, or `{ "days": ["monday", ...], "from": "08:00:00", "to": "18:00:00" }` to apply it only inside that window, read in the schedule time zone (`Schedule.TimeZone`). A `to` before `from` is a window over midnight that belongs to the day it starts. A window needs a limit (`storage.setting-invalid` at `bandwidthWindow`). The throttle checks the window for every chunk it sends, so an upload that runs into the window slows down when it opens and speeds up when it closes. |
 | `retry` | `{ "maxAttempts": 4, "initialDelay": "00:00:02", "maxDelay": "00:01:00" }` by default; at most 20 attempts and one hour. |
@@ -425,12 +425,16 @@ Retention runs after every backup run, per target, from the catalog:
   `Retention.KeepLastPerDatabase`. Backups are grouped by the policy that
   applies to them, so the restore points one job keeps never thin out those
   of another job on the same target.
-- A **tiered** policy keeps, per unit, the newest backup of each of the last
-  `keepDaily` days, the first backup of each of the last `keepWeekly` weeks
-  (weeks start on Monday), the first of each of the last `keepMonthly` months
-  and the first of each of the last `keepYearly` years, counting the current
-  day, week, month and year. Days, weeks, months and years are read in the
-  schedule time zone. Everything else has expired.
+- A **tiered** policy keeps, per unit, the newest `keepPerDay` backups of each
+  of the last `keepDaily` days, the first backup of each of the last
+  `keepWeekly` weeks (weeks start on Monday), the first of each of the last
+  `keepMonthly` months and the first of each of the last `keepYearly` years,
+  counting the current day, week, month and year. Days, weeks, months and years
+  are read in the schedule time zone. Everything else has expired. Example, a
+  job at 08:00, 12:00 and 20:00 with `{ "keepDaily": 7, "keepPerDay": 2 }`:
+  each of the last 7 days keeps its 12:00 and 20:00 backups. The weekly,
+  monthly and yearly rows reach further back with fewer backups: 7 / 5 / 12
+  goes back a year with 24 backups where the daily row alone would need 365.
 - The **day rule** keeps, per unit, the newest `keepLastPerUnit` committed
   copies and every copy that started at most `days` days ago. `days <= 0`
   disables deletion on that target.

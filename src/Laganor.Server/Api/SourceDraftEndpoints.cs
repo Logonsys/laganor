@@ -268,7 +268,7 @@ public static class SourceDraftEndpoints
             return StagingShareEndpoints.ToDto(known, services.Secrets);
         }
 
-        return StagingShareEndpoints.ToDto(
+        var suggested = StagingShareEndpoints.ToDto(
             new StagingShareSettings
             {
                 Host = host,
@@ -278,7 +278,8 @@ public static class SourceDraftEndpoints
                 UserName = StagingShareSetup.DefaultLocalUser,
                 PasswordSecretName = StagingShareEndpoints.SecretNameFor(host, StagingShareSetup.DefaultShareName),
             },
-            services.Secrets);
+            services.Secrets)!;
+        return suggested with { PasswordStored = false };
     }
 
     private static async Task<IResult> StartPreflightAsync(HttpContext context, string id, DraftServices services, OperationManager operations)

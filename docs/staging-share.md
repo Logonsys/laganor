@@ -41,7 +41,10 @@ records or API responses (`passwordStored` tells only whether it exists).
 ## The setup script
 
 On the staging step the console offers **Download script for SERVER**. The
-script is generated for that machine from validated values (every value quoted
+shared folder is `C:\LaganorStaging` unless it is changed on that step, for
+example to `E:\LaganorStaging`; it cannot be a drive root or a system folder,
+and the source's folder must lie inside it. The script is generated for that
+machine from validated values (every value quoted
 for PowerShell), saved with a UTF-8 byte order mark for Windows PowerShell 5.1,
 and run once as an administrator. Each step prints one line before it acts:
 

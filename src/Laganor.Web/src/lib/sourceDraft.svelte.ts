@@ -414,7 +414,25 @@ export class SourceDraftState {
     try {
       await work();
     } catch (error) {
-      this.fail(action, error);
+      if (!(error instanceof ApiError && error.status === 404 && this.draft !== null)) {
+        this.fail(action, error);
+        return;
+      }
+
+      const hadPassword = this.passwordStored;
+      this.#synced = null;
+      try {
+        if (!(await this.sync())) {
+          return;
+        }
+        if (hadPassword && !this.passwordStored) {
+          this.failure = { action, error: { title: this.#t('addSource.draftExpired'), code: '' } };
+          return;
+        }
+        await work();
+      } catch (again) {
+        this.fail(action, again);
+      }
     } finally {
       this.busy = null;
     }

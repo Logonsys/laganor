@@ -21,7 +21,7 @@ public static class PreflightArguments
     public const string OperatingSystemError = "osError";
     public const string FreeBytes = "freeBytes";
     public const string RequiredBytes = "requiredBytes";
-    public const string RetentionDays = "retentionDays";
+    public const string ConcurrentBackups = "concurrentBackups";
     public const string Share = "share";
     public const string ShareAccount = "shareAccount";
     public const string ShareDialect = "shareDialect";

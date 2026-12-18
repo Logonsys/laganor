@@ -57,11 +57,44 @@ public sealed class WindowsDataDirectoryHardening : IDataDirectoryHardening
 
             info.Create(security);
         }
-        else if (WindowsAccessPolicy.InspectOwner(info.FullName, info.GetAccessControl(AccessControlSections.Owner), ExpectedOwners(additionalPrincipals)) is { } finding)
+        else if (WindowsAccessPolicy.InspectOwner(info.FullName, info.GetAccessControl(AccessControlSections.Owner), ExpectedOwners(additionalPrincipals)) is { } finding
+                 && !AdoptFromAdministrator(info, finding))
         {
             throw new DataDirectoryException(
                 DataDirectoryErrors.ForeignOwner,
-                $"The directory {info.FullName} is owned by {finding.Arguments[HardeningFindings.OwnerArgument]}, which is not one of Laganor's accounts; its permissions will not be changed.");
+                $"{info.FullName} belongs to {finding.Arguments[HardeningFindings.OwnerArgument]}, which is neither an administrator nor one of Laganor's accounts. Remove it or give it to the Administrators group, then try again.");
+        }
+
+        info.SetAccessControl(security);
+    }
+
+    private static bool AdoptFromAdministrator(DirectoryInfo directory, HardeningFinding finding)
+    {
+        try
+        {
+            return WindowsAdministrators.Adopt(directory);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or InvalidOperationException or IOException or PrivilegeNotHeldException)
+        {
+            throw new DataDirectoryException(
+                DataDirectoryErrors.ForeignOwner,
+                $"The directory {directory.FullName} is owned by the administrator {finding.Arguments[HardeningFindings.OwnerArgument]} and could not be given to the Administrators group ({ex.Message}). Run this as an administrator.",
+                ex);
+        }
+    }
+
+    public void AllowWrite(string path, IReadOnlyCollection<string> principals)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentNullException.ThrowIfNull(principals);
+        var info = new FileInfo(Path.GetFullPath(path));
+        var security = info.GetAccessControl(AccessControlSections.Access);
+        foreach (var principal in WindowsAccessPolicy.Union([], principals))
+        {
+            security.AddAccessRule(new FileSystemAccessRule(
+                principal,
+                FileSystemRights.Write | FileSystemRights.ReadAndExecute | FileSystemRights.Synchronize,
+                AccessControlType.Allow));
         }
 
         info.SetAccessControl(security);

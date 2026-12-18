@@ -255,12 +255,55 @@ The settings section `clock` holds `enabled` (default `true`) and `server`
 (default `pool.ntp.org`, a host name or address with an optional `:port`).
 Results are cached per server for one minute, so the endpoint cannot be used to
 flood the time server; changing the server measures again. The overview uses
-only the cached result and never sends a request. This SNTP query is the only
-outbound traffic Laganor starts on its own; turn it off in closed networks.
+only the cached result and never sends a request. This SNTP query and the
+daily check for [new versions](#new-versions) are the only outbound traffic
+Laganor starts on its own; turn both off in closed networks.
 Notification channels and the external heartbeat send only to addresses an
 administrator stored, and the heartbeat is off until it is switched on. Single
 sign-on talks only to the identity provider an administrator configured, and
 only while it is switched on or an administrator runs its test.
+
+### New versions
+
+Once a day, starting three minutes after Laganor starts, the server downloads
+the release announcement `release.json` and its signature `release.json.sig`
+from the address in the settings section `updates` and compares the version
+with its own. The request is a plain HTTPS `GET` with the user agent `Laganor`:
+it carries no identifier, version or other detail of the installation, and no
+cookie. The section holds `enabled` (default `true`) and `feed` (default
+`https://github.com/logonsys/laganor/releases/latest/download/release.json`;
+an `https` address without user name, query or fragment, `updates.feed` is the
+validation field path). The signature is read from the same address with
+`.sig` appended, so a mirror on your own server needs both files.
+
+The announcement is read only when its ECDSA P-256 signature (SHA-256, DER)
+matches one of the public keys built into Laganor (`ReleaseKeys` in
+`Laganor.Core`); the private key exists only as a secret of the release
+workflow. A document that does not verify, is larger than 64 KB, or does not
+match schema 1 is refused as a whole, so a changed or substituted announcement
+can neither claim a version nor point at a file. A build without a built-in key
+(a development build) sends no request at all.
+
+`GET /api/v1/system/updates` (read policy) answers the last result without
+sending a request; `POST /api/v1/system/updates/check` (administer) checks now,
+at most once a minute. Both answer `state`, `currentVersion`, and once an
+announcement was read `latestVersion`, `published`, `security`, `notes` (the
+release page) and `checkedUtc`, with `error` for the last three states:
+
+| State | Meaning |
+|---|---|
+| `current` | this is the newest version |
+| `available` | a newer version is out; `security` is true when its changelog section has a *Security* heading |
+| `unchecked` | no check has run since Laganor started |
+| `disabled` | the check is turned off, or this build has no key (`error` `updates.no-key`); no request is sent |
+| `unreachable` | the announcement could not be downloaded (`updates.unreachable`) |
+| `invalid` | the announcement was refused (`updates.signature-invalid`, `updates.document-invalid`, `updates.too-large`, `updates.feed-invalid`) |
+
+A newer version adds `overview.update-available` (information) or, when it
+fixes security problems, `overview.security-update-available` (warning) to the
+overview, with the version as subject, and is logged once per version. Laganor
+only reports a new version: an administrator installs it (the MSI, deb or rpm
+of the new version, or a new container image), and the data stays in place.
 
 ### Time zone for schedules
 
@@ -298,6 +341,7 @@ notify.
 | `Clock` | settings section `clock`: whether the clock is checked against a time server, and the server |
 | `Heartbeat` | settings section `heartbeat`: `enabled` (default `false`), `intervalMinutes` (1 to 1440, default 5), `allowHttp`, `withholdOnAlarm`; the address is the vault secret `heartbeat-url` ([notifications.md](notifications.md#external-heartbeat)) |
 | `MailServer` | settings section `mailServer`: `host`, `port` (default 587), `security` (`starttls`, `tls`, `none`), `user` and `from` of the mail server that e-mail channels with `server: system` use; the password is the vault secret `mail-server-password` ([notifications.md](notifications.md#mail-server)) |
+| `Updates` | settings section `updates`: `enabled` and `feed` of the daily check for [new versions](#new-versions) |
 | `Sso` | settings section `sso`: the identity provider, claims, role mappings and password sign-in rule of single sign-on; the client secret is the vault secret `sso-client-secret` ([identity-and-access.md](identity-and-access.md#single-sign-on)) |
 
 Storage targets are not part of `LaganorOptions`: they are rows of
@@ -410,7 +454,7 @@ as generated code in `.editorconfig`, so analyzers do not run on it.
 | `recovery_codes` | recovery codes of the second sign-in step | `id`, `user_id` (cascade), `code_hash` (SHA-256, never the code), `created_utc`, `used_utc`; unique `(user_id, code_hash)` |
 | `setup_state` | one row: progress of the first-time setup | `id` (always 1), `escrow_skipped_utc`, `escrow_skipped_by`, `network_confirmed_utc`, `network_confirmed_by`, `authenticator_requested`, `finished_utc`, `finished_by`, `version` |
 | `sessions` | browser sessions | `id`, `token_hash` (SHA-256 of the cookie value, unique), `user_id` (cascade), `created_utc`, `last_seen_utc`, `source_address`, `user_agent` |
-| `storage_targets` | storage targets | `id` (primary key, never changes), `name`, `normalized_name` (unique), `kind` (indexed), `settings` (JSON, non-secret), `enabled`, `retention` (JSON or null: the tiers `keepDaily`, `keepWeekly`, `keepMonthly`, `keepYearly`, or the day rule `days` and `keepLastPerUnit`), `bandwidth_limit_bytes_per_second`, `bandwidth_window` (JSON or null: `days`, `from`, `to`), `retry` (JSON), `created_utc`, `updated_utc`, `version` |
+| `storage_targets` | storage targets | `id` (primary key, never changes), `name`, `normalized_name` (unique), `kind` (indexed), `settings` (JSON, non-secret), `enabled`, `retention` (JSON or null: the tiers `keepDaily`, `keepPerDay`, `keepWeekly`, `keepMonthly`, `keepYearly`, or the day rule `days` and `keepLastPerUnit`), `bandwidth_limit_bytes_per_second`, `bandwidth_window` (JSON or null: `days`, `from`, `to`), `retry` (JSON), `created_utc`, `updated_utc`, `version` |
 | `notification_channels` | notification channels | `id` (primary key, never changes), `name`, `normalized_name` (unique), `kind`, `settings` (JSON, non-secret), `enabled`, `language`, `events` (JSON list), `source_ids` (JSON list or null), `created_utc`, `updated_utc`, `version`; secrets live in the vault as `notify-<id>-<field>` |
 | `notification_deliveries` | one row per message sent or given up | `id`, `channel_id` (indexed, no foreign key: the log outlives a deleted channel), `channel_name`, `channel_kind`, `event_kind`, `source_id`, `outcome`, `error_code`, `detail` (at most 300 characters, never an address or a secret), `attempts`, `occurred_utc`, `finished_utc`; the newest 200 per channel are kept |
 | `catalog_artifacts` | backup artifacts | `artifact_id` (primary key), `source_id`, `engine_id`, `unit`, `unit_kind`, `backup_kind`, `method_id`, `started_utc`, `finished_utc`, `plaintext_size`, `plaintext_sha256`, `encrypted`, `key_id` (public key id), `chunk_size`, `product_version`, `parent_artifact_id` (the artifact a differential or log depends on), `copy_only`, `job_id`, `engine_metadata` and `parts` (JSON); indexes on `(source_id, unit, started_utc)` and `started_utc` |

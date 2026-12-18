@@ -198,6 +198,16 @@ public static class LaganorServer
         services.AddSingleton<SetupFinishedFlag>();
         services.TryAddSingleton<ISntpClient, SntpClient>();
         services.AddSingleton<ClockService>();
+        services.TryAddSingleton(Updates.UpdateCheckEnvironment.Default);
+        services.TryAddSingleton<Updates.IReleaseFeedClient, Updates.ReleaseFeedClient>();
+        services.AddHttpClient(Updates.ReleaseFeedClient.HttpClientName, client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("Laganor");
+            })
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = true, MaxAutomaticRedirections = 5, ConnectTimeout = TimeSpan.FromSeconds(15), UseCookies = false });
+        services.AddSingleton<Updates.UpdateService>();
+        services.AddHostedService(sp => sp.GetRequiredService<Updates.UpdateService>());
         services.AddSingleton<NetworkService>();
 
         services.TryAddSingleton<CertificateReloadOptions>();

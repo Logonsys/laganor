@@ -16,5 +16,5 @@ public static class ProductInfo
 
     public const string License = "AGPL-3.0-only";
 
-    public static string SourceUrl { get; } = string.Join("/", "https:", string.Empty, "github.com", "laganor", "laganor");
+    public static string SourceUrl { get; } = string.Join("/", "https:", string.Empty, "github.com", "logonsys", "laganor");
 }

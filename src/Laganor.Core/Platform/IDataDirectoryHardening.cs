@@ -13,6 +13,10 @@ public interface IDataDirectoryHardening
     HardeningReport CheckPrivateFile(string path, IReadOnlyCollection<string>? additionalPrincipals = null);
 
     FileStream CreatePrivateFile(string path, FileMode mode, FileAccess access, FileShare share);
+
+    void AllowWrite(string path, IReadOnlyCollection<string> principals)
+    {
+    }
 }
 
 public static class HardeningFindings

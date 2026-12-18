@@ -18,6 +18,7 @@
   import { useShell } from '../lib/context';
   import { formatBytes, formatUtc } from '../lib/format';
   import { i18n, t } from '../lib/i18n.svelte';
+  import { retentionText } from '../lib/jobs';
   import { storageKindName } from '../lib/names';
   import { Resource } from '../lib/resource.svelte';
   import { hrefFor, paths, router } from '../lib/router.svelte';
@@ -254,7 +255,7 @@
         <dt>{t('target.retention')}</dt>
         <dd>
           {#if item.retention && item.retention.keepDaily != null}
-            {t('target.retentionTiers', { daily: i18n.number(item.retention.keepDaily ?? 0), weekly: i18n.number(item.retention.keepWeekly ?? 0), monthly: i18n.number(item.retention.keepMonthly ?? 0), yearly: i18n.number(item.retention.keepYearly ?? 0) })}
+            {retentionText(item.retention, { t, plural: (key, count, params) => i18n.plural(key, count, params), language: i18n.language })}
           {:else if item.retention}
             {item.retention.keepLastPerUnit > 1 ? t('target.retentionPolicy', { days: i18n.number(item.retention.days), keep: i18n.number(item.retention.keepLastPerUnit) }) : i18n.plural('target.retentionDays', item.retention.days)}
           {:else}

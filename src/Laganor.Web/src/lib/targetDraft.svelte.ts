@@ -316,7 +316,26 @@ export class TargetDraftState {
     try {
       await work();
     } catch (error) {
-      this.fail(action, error);
+      if (!(error instanceof ApiError && error.status === 404 && this.draft !== null)) {
+        this.fail(action, error);
+        return;
+      }
+
+      const hadSecrets = [...(this.draft?.secrets ?? []).filter((secret) => secret.set).map((secret) => secret.name), ...(this.draft?.storedSecrets ?? [])];
+      this.#synced = null;
+      this.#syncedKey = null;
+      try {
+        if (!(await this.sync())) {
+          return;
+        }
+        if (hadSecrets.some((name) => !this.secretStored(name))) {
+          this.failure = { action, error: { title: this.#t('addTarget.draftExpired'), code: '' } };
+          return;
+        }
+        await work();
+      } catch (again) {
+        this.fail(action, again);
+      }
     } finally {
       this.busy = null;
     }

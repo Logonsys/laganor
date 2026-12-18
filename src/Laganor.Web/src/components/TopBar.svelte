@@ -1,6 +1,7 @@
 <script lang="ts">
   import { i18n, t } from '../lib/i18n.svelte';
   import type { Me } from '../lib/api/types';
+  import { hrefFor } from '../lib/router.svelte';
   import type { DockTab } from './dock';
   import Mark from './Mark.svelte';
   import UserMenu from './UserMenu.svelte';
@@ -12,12 +13,13 @@
     failedTasks: number;
     warnings: number;
     warningsAreErrors: boolean;
+    update: { version: string; security: boolean } | null;
     filter: string;
     onopen: (tab: DockTab) => void;
     onsignout: () => Promise<void>;
   }
 
-  let { me, version, hostName, failedTasks, warnings, warningsAreErrors, filter = $bindable(), onopen, onsignout }: Props = $props();
+  let { me, version, hostName, failedTasks, warnings, warningsAreErrors, update, filter = $bindable(), onopen, onsignout }: Props = $props();
 
   const userLabel = $derived(hostName === null ? me.user.userName : `${me.user.userName}@${hostName}`);
 </script>
@@ -25,6 +27,7 @@
 <header class="bar">
   <Mark href="/" />
   {#if version !== null}<span class="mono ver">{version}</span>{/if}
+  {#if update !== null}<a class={update.security ? 'sig-bad' : 'sig-warn'} href={hrefFor({ name: 'system' })}>{t(update.security ? 'topbar.securityUpdate' : 'topbar.update', { version: update.version })}</a>{/if}
   <label class="search">
     <span class="sr-only">{t('topbar.search')}</span>
     <input type="search" placeholder={t('topbar.search')} bind:value={filter} autocomplete="off" spellcheck="false" />

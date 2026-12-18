@@ -49,13 +49,17 @@ internal static class TextKeys
     public const string PrepareServiceDone = nameof(PrepareServiceDone);
     public const string PrepareServiceDoneForAccount = nameof(PrepareServiceDoneForAccount);
     public const string PrepareServiceHelp = nameof(PrepareServiceHelp);
+    public const string PrepareServicePort = nameof(PrepareServicePort);
+    public const string PrepareServicePortKept = nameof(PrepareServicePortKept);
     public const string SetupTokenRegenerated = nameof(SetupTokenRegenerated);
     public const string NewPasswordPrompt = nameof(NewPasswordPrompt);
     public const string ConfirmPasswordPrompt = nameof(ConfirmPasswordPrompt);
     public const string PasswordReset = nameof(PasswordReset);
     public const string ErrorBootstrap = nameof(ErrorBootstrap);
+    public const string ErrorPortInvalid = nameof(ErrorPortInvalid);
     public const string ErrorDataDirectoryMissing = nameof(ErrorDataDirectoryMissing);
     public const string ErrorDataDirectoryAccess = nameof(ErrorDataDirectoryAccess);
+    public const string ErrorDataDirectoryPrepare = nameof(ErrorDataDirectoryPrepare);
     public const string ErrorDatabaseNotCurrent = nameof(ErrorDatabaseNotCurrent);
     public const string ErrorVault = nameof(ErrorVault);
     public const string ErrorSetupCompleted = nameof(ErrorSetupCompleted);

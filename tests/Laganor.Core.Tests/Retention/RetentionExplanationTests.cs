@@ -56,6 +56,21 @@ public sealed class RetentionExplanationTests
     }
 
     [Fact]
+    public void TheDailyRuleNamesEachOfTheNewestBackupsItKeepsOfADay()
+    {
+        var morning = Entry(new DateTimeOffset(2026, 6, 29, 8, 0, 0, TimeSpan.Zero));
+        var afternoon = Entry(new DateTimeOffset(2026, 6, 29, 14, 0, 0, TimeSpan.Zero));
+        var evening = Entry(new DateTimeOffset(2026, 6, 29, 20, 0, 0, TimeSpan.Zero));
+
+        var reasons = RetentionPlanner.Explain([evening, afternoon, morning], StorageRetentionPolicy.Tiered(7, 0, 0, 0, 2), _now, TimeZoneInfo.Utc);
+
+        var daily = new RetentionReason(RetentionRule.Daily, new DateTimeOffset(2026, 7, 6, 0, 0, 0, TimeSpan.Zero));
+        Assert.Equal([daily], reasons[evening.Artifact.ArtifactId]);
+        Assert.Equal([daily], reasons[afternoon.Artifact.ArtifactId]);
+        Assert.False(reasons.ContainsKey(morning.Artifact.ArtifactId));
+    }
+
+    [Fact]
     public void TheExplanationAgreesWithTheCopiesRetentionDeletes()
     {
         var entries = Enumerable.Range(0, 40).Select(day => Entry(_now.AddDays(-day).AddHours(-1))).ToList();

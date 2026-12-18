@@ -249,7 +249,7 @@
       key: 'retention',
       text: form.retentionMode === 'days'
         ? i18n.plural('addTarget.review.retentionDays', wholeNumber(form.keepDays) ?? 0)
-        : t('addTarget.review.retention', { daily: form.keepDaily, weekly: form.keepWeekly, monthly: form.keepMonthly, yearly: form.keepYearly })
+        : t('addTarget.review.retention', { daily: form.keepDaily, perDay: form.keepPerDay, weekly: form.keepWeekly, monthly: form.keepMonthly, yearly: form.keepYearly })
     });
     return rows;
   });
