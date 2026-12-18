@@ -285,8 +285,11 @@ existing account), and **Download script for
 SERVER** saves the setup script, lists what it does and waits: the console tests
 the share every five seconds and shows **Laganor reached the share** when it
 works. When Laganor already has a share on that machine the step says so and
-offers **Test the share**. **Use an existing share** takes the machine, share,
-shared folder, user and password instead ([staging-share.md](staging-share.md)).
+offers **Test the share**, and **Set the share up again with a script** brings
+back the shared folder, the account choice and the download. **Use an existing
+share** takes the machine, share, shared folder, user and password instead
+([staging-share.md](staging-share.md)); switching between the two never carries
+a typed password over.
 
 For an engine that can create its backup login, the connection step offers
 **Create the login for me**: a sysadmin user and password used once and never
@@ -610,13 +613,13 @@ administrators see the actions.
   their fields before anything is sent, server refusals appear under the same
   fields, and focus moves to the first of them.
 - **Mail server.** The first box: the mail server every e-mail channel with
-  *Laganor's mail server* uses, *Set up* or *Not set up* in the heading. An
+  *The mail server set up above* uses, *Set up* or *Not set up* in the heading. An
   administrator gets the server and port, connection security, user name,
   password (never filled from the server), sender, *Save*, *Discard changes*,
   *Remove the password* and a test recipient with *Send a test* (only for a
   saved server). Other roles see the server and the sender. The form rules are
   pure functions in `src/lib/mailServer.ts`. In the channel form, the e-mail
-  kind starts with *Send through*: *Own settings* or *Laganor's mail server*;
+  kind starts with *Send through*: *Own settings* or *The mail server set up above*;
   the server fields appear only for *Own settings* (fields carry
   `visibleWhen`, the same rule as storage fields).
 - **External heartbeat.** State (in amber when it is on without an address or

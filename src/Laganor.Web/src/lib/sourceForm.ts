@@ -97,7 +97,7 @@ function shareRequest(share: ShareForm): NonNullable<SourceDraftRequest['staging
     port: port !== null && Number.isInteger(port) ? port : null,
     share: share.name.trim(),
     serverRoot: share.root.trim(),
-    domain: share.account === 'local-user' ? (share.domain.trim() === '' ? null : share.domain.trim()) : slash < 0 ? null : user.slice(0, slash),
+    domain: share.account === 'local-user' ? (share.domain.trim() === '' ? null : share.domain.trim()) : slash < 0 ? '' : user.slice(0, slash),
     userName: slash < 0 || share.account === 'local-user' ? user : user.slice(slash + 1),
     requireEncryption: true
   };

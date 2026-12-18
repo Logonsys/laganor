@@ -349,7 +349,7 @@
     <value>The language is not offered.</value>
   </data>
   <data name="notify.mail-server-not-set" xml:space="preserve">
-    <value>The mail server of Laganor is not set up.</value>
+    <value>The mail server on the Notifications page is not set up.</value>
   </data>
   <data name="notify.mail-server-not-set.fix" xml:space="preserve">
     <value>Set it up under Notifications, Mail server, or give this channel its own settings.</value>

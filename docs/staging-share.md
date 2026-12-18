@@ -74,7 +74,7 @@ name.
 ## Existing share
 
 **Use an existing share** takes the machine, the share name, the shared folder on
-that machine, a user (`DOMAIN\user`) and its password. Nothing is created on the
+that machine, a user (`DOMAIN\user` or `user@domain`) and its password. Nothing is created on the
 server; **Test the share** signs in, creates the source's folder, writes and
 removes a test file and reports the free space.
 

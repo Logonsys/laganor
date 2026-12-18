@@ -70,6 +70,15 @@ public sealed class StagingShareScriptTests
     }
 
     [Fact]
+    public void AnExistingAccountMayBeGivenAsUserAtDomain()
+    {
+        var script = StagingShareScript.Render(Setup(StagingShareAccountMode.ExistingAccount) with { Account = "laganor-svc@corp.example.com" }, _text);
+
+        Assert.Contains("$account = 'laganor-svc@corp.example.com'", script, StringComparison.Ordinal);
+        Assert.Contains("$localAccount = $false", script, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TranslatedTextWithQuotesStaysInsideItsString()
     {
         var script = StagingShareScript.Render(Setup(), _text with { Testing = "Tests the share; it's done" });

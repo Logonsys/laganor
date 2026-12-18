@@ -169,6 +169,36 @@ describe('the staging share', () => {
     expect(screen.getByText('Run the script again or enter the password again.')).toBeTruthy();
   });
 
+  it('offers the script again for a share Laganor already has, with its folder and account', async () => {
+    const state = source();
+    state.staging = facts({ ...suggested, passwordStored: true });
+    state.useShare(true);
+    render(StagingBox, { source: state, defaultAgent: '/var/lib/laganor/staging/erp', machine: container });
+
+    expect(screen.queryByRole('button', { name: 'Download script for SQL01' })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Set the share up again with a script' }));
+
+    expect(screen.getByRole('button', { name: 'Download script for SQL01' })).toBeTruthy();
+    expect(screen.getByLabelText('Shared folder on SQL01')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'New local user' })).toBeTruthy();
+    expect(screen.queryByText('Laganor already has a share on SQL01.')).toBeNull();
+  });
+
+  it('does not take a password typed for an existing share as a share the script made', async () => {
+    const state = source();
+    state.staging = facts();
+    state.useShare(true);
+    render(StagingBox, { source: state, defaultAgent: '/var/lib/laganor/staging/erp', machine: container });
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Use an existing share' }));
+    state.form = { ...state.form, share: { ...state.form.share, user: 'CORP\\admin', passwordStored: true } };
+    await fireEvent.click(await screen.findByRole('button', { name: 'Create the share with a script' }));
+
+    expect(screen.getByRole('button', { name: 'Download script for SQL01' })).toBeTruthy();
+    expect(screen.queryByText('Laganor already has a share on SQL01.')).toBeNull();
+    expect(state.form.share).toMatchObject({ user: 'laganor-staging', passwordStored: false });
+  });
+
   it('lets the script share a folder on another drive and moves the folder of the source into it', async () => {
     const state = source();
     state.staging = facts();
@@ -199,6 +229,19 @@ describe('the staging share', () => {
 
     expect(screen.getByLabelText('Shared folder on SQL01')).toBeTruthy();
     expect(toRequest(state.form, sqlServer, []).stagingShare).toMatchObject({ domain: 'CORP', userName: 'backup-svc', password: 'secret' });
+  });
+
+  it('takes a user written as user@domain whole, with no domain beside it', async () => {
+    const state = source();
+    state.staging = facts();
+    state.useShare(true);
+    render(StagingBox, { source: state, defaultAgent: '/var/lib/laganor/staging/erp', machine: container });
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Use an existing share' }));
+    await fireEvent.input(screen.getByLabelText('User'), { target: { value: 'backup-svc@corp.example.com' } });
+
+    expect(screen.getByText('As DOMAIN\\user or user@domain.')).toBeTruthy();
+    expect(toRequest(state.form, sqlServer, []).stagingShare).toMatchObject({ domain: '', userName: 'backup-svc@corp.example.com' });
   });
 
   it('keeps the folder on this machine when the user switches back', () => {

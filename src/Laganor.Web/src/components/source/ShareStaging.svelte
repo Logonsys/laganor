@@ -21,7 +21,8 @@
   const share = $derived(form.share);
   const test = $derived(source.shareTest);
   const script = $derived(source.shareScript);
-  const known = $derived(share.passwordStored && script === null && !share.manual);
+  let again = $state(false);
+  const known = $derived(share.passwordStored && script === null && !share.manual && !again);
   const accounts = $derived([
     { value: 'local-user' as ShareAccount, label: t('addSource.staging.share.account.local-user') },
     { value: 'existing-account' as ShareAccount, label: t('addSource.staging.share.account.existing-account') }
@@ -147,7 +148,10 @@
       <button type="button" disabled={source.busy !== null} onclick={() => void testNow()}>{source.busy === 'share' ? t('addSource.staging.share.testing') : t('addSource.staging.share.test')}</button>
     {/if}
   {/if}
-  <button type="button" class="linkish" onclick={() => set(share.manual ? { manual: false, account: 'local-user', user: 'laganor-staging', domain: source.staging?.serverMachine ?? '', password: '' } : { manual: true, account: 'existing-account', domain: '', user: '', password: '' })}>{share.manual ? t('addSource.staging.share.scripted') : t('addSource.staging.share.existing')}</button>
+  {#if known}
+    <button type="button" class="linkish" onclick={() => { again = true; set({ account: 'local-user', user: 'laganor-staging', domain: source.staging?.serverMachine ?? '', password: '' }); }}>{t('addSource.staging.share.again')}</button>
+  {/if}
+  <button type="button" class="linkish" onclick={() => set(share.manual ? { manual: false, account: 'local-user', user: 'laganor-staging', domain: source.staging?.serverMachine ?? '', password: '', passwordStored: false } : { manual: true, account: 'existing-account', domain: '', user: '', password: '', passwordStored: false })}>{share.manual ? t('addSource.staging.share.scripted') : t('addSource.staging.share.existing')}</button>
 </div>
 
 {#if script !== null && !share.manual}

@@ -7,6 +7,29 @@ text of its GitHub release.
 
 ## [Unreleased]
 
+## [1.4.1]
+
+### Fixed
+
+- Adding a SQL Server source could lose the *Download script* button of the
+  staging share for good. Testing an existing share with a typed password and
+  then switching back to *Create the share with a script* made the console
+  take that password for a share the script had made: it said that Laganor
+  already had a share, hid the script and the account choice, and tested the
+  share as `laganor-staging` with the typed password. The switch no longer
+  carries the password over, and a share that Laganor already has now offers
+  *Set the share up again with a script*, which brings back the folder, the
+  account choice and the download.
+- The account of a staging share can be written as `user@domain` as well as
+  `DOMAIN\user`. The setup script refused the first form, and the console
+  sent it with the domain of the account that was there before.
+
+### Changed
+
+- The e-mail channel form calls its shared choice *The mail server set up
+  above* and no longer *Laganor's mail server*, which read as if Laganor
+  ran a mail service of its own. The hint says so in words.
+
 ## [1.4.0]
 
 ### Added

@@ -349,7 +349,7 @@
     <value>Bu dil sunulmuyor.</value>
   </data>
   <data name="notify.mail-server-not-set" xml:space="preserve">
-    <value>Laganor'un e-posta sunucusu kurulmamış.</value>
+    <value>Bildirimler sayfasındaki e-posta sunucusu tanımlanmamış.</value>
   </data>
   <data name="notify.mail-server-not-set.fix" xml:space="preserve">
     <value>Bildirimler altında E-posta sunucusu bölümünden kurun ya da bu kanala kendi ayarlarını verin.</value>

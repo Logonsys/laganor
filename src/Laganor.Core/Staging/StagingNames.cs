@@ -91,7 +91,7 @@ public static partial class StagingNames
 
     private static bool HasControl(string value) => value.Any(char.IsControl);
 
-    [GeneratedRegex(@"^[A-Za-z0-9 ._$-]{1,128}(\\[A-Za-z0-9 ._$@-]{1,128})?$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^([A-Za-z0-9 ._$-]{1,128}(\\[A-Za-z0-9 ._$@-]{1,128})?|[A-Za-z0-9._$-]{1,128}@[A-Za-z0-9-]{1,63}(\.[A-Za-z0-9-]{1,63}){0,8})$", RegexOptions.CultureInvariant)]
     private static partial Regex WindowsAccountPattern();
 
     [GeneratedRegex(@"^([a-z_][a-z0-9_-]{0,31}\$?|[0-9]{1,10})$", RegexOptions.CultureInvariant)]
