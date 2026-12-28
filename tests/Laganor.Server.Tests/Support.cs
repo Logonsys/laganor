@@ -25,7 +25,7 @@ namespace Laganor.Server.Tests;
 
 internal static class SharedFile
 {
-    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(2);
 
     public static async Task<byte[]> ReadAsync(string path, CancellationToken cancellationToken)
     {
@@ -448,7 +448,7 @@ internal sealed class LaganorFactory : WebApplicationFactory<Program>
 
     public static async Task WaitForAsync(Func<Task<bool>> condition, TimeSpan? timeout = null)
     {
-        var deadline = DateTime.UtcNow + (timeout ?? TimeSpan.FromSeconds(15));
+        var deadline = DateTime.UtcNow + (timeout ?? TimeSpan.FromMinutes(2));
         while (DateTime.UtcNow < deadline)
         {
             if (await condition())

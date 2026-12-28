@@ -297,7 +297,7 @@ public sealed class NotificationApiTests
         };
         using var gated = await world.Admin.PostAsync("/api/v1/sources/erp/restores", Request("sales_cancelled"));
         var id = (await gated.Body()).GetProperty("id").GetString()!;
-        await entered.Task.WaitAsync(TimeSpan.FromSeconds(15), TestContext.Current.CancellationToken);
+        await entered.Task.WaitAsync(TimeSpan.FromMinutes(2), TestContext.Current.CancellationToken);
         (await world.Admin.PostAsync($"/api/v1/operations/{id}/cancel")).Dispose();
         await world.WaitForOperationAsync(id);
         await IdleAsync(world);

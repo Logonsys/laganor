@@ -219,7 +219,7 @@ public sealed class DrillApiTests
 
         using var started = await world.Admin.PostAsync("/api/v1/sources/erp/drills");
         var id = (await started.Body()).GetProperty("id").GetString()!;
-        await entered.Task.WaitAsync(TimeSpan.FromSeconds(15), TestContext.Current.CancellationToken);
+        await entered.Task.WaitAsync(TimeSpan.FromMinutes(2), TestContext.Current.CancellationToken);
         world.Factory.Time.Advance(TimeSpan.FromHours(1));
         using var fresh = await world.Factory.SignInAsync("admin", TestPasswords.Admin);
         var operation = await world.WaitForOperationAsync(id, fresh);

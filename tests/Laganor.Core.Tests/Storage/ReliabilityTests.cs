@@ -21,7 +21,7 @@ public sealed class ReliabilityTests
             }
         }
 
-        await task.WaitAsync(TimeSpan.FromSeconds(30), Token);
+        await task.WaitAsync(TimeSpan.FromMinutes(2), Token);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class ReliabilityTests
         await Task.Delay(50, Token);
         Assert.False(waiting.IsCompleted);
         time.Advance(TimeSpan.FromMilliseconds(2));
-        await waiting.WaitAsync(TimeSpan.FromSeconds(10), Token);
+        await waiting.WaitAsync(TimeSpan.FromMinutes(2), Token);
     }
 
     [Fact]

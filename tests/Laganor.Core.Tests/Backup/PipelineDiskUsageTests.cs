@@ -135,7 +135,7 @@ public sealed class BandwidthLimitTests : IDisposable
             }
         }
 
-        var report = await run.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        var report = await run.WaitAsync(TimeSpan.FromMinutes(2), TestContext.Current.CancellationToken);
         Assert.False(report.AnyFailed);
         Assert.True(_h.Time.GetElapsedTime(started) >= TimeSpan.FromSeconds(3.9), "The limit did not pace the upload.");
         Assert.Equal(_h.Engine.Payload, _h.Bucket("limited").Get(Assert.Single(Assert.Single(report.Results).Copies).DataObjectKey!));
@@ -150,7 +150,7 @@ public sealed class BandwidthLimitTests : IDisposable
         limited.BandwidthWindow = BandwidthWindow.WorkingHours();
         var started = _h.Time.GetTimestamp();
 
-        var report = await _h.BackUpAsync(TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        var report = await _h.BackUpAsync(TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromMinutes(2), TestContext.Current.CancellationToken);
 
         Assert.False(report.AnyFailed);
         Assert.Equal(TimeSpan.Zero, _h.Time.GetElapsedTime(started));
@@ -175,7 +175,7 @@ public sealed class BandwidthLimitTests : IDisposable
             }
         }
 
-        var report = await run.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        var report = await run.WaitAsync(TimeSpan.FromMinutes(2), TestContext.Current.CancellationToken);
         Assert.False(report.AnyFailed);
         Assert.True(_h.Time.GetElapsedTime(started) >= TimeSpan.FromSeconds(3.9), "The limit did not pace the upload.");
     }

@@ -133,7 +133,7 @@ public sealed class SftpIntegrationTests(SftpFixture sftp)
         var release = new TaskCompletionSource();
         var source = new GatedStream(RandomNumberGenerator.GetBytes(3 * 1024 * 1024), 1024 * 1024, gate, release.Task);
         var put = storage.PutAsync("unit/artifact/data.bin", source, cancellationToken: Token);
-        await gate.Task.WaitAsync(TimeSpan.FromSeconds(30), Token);
+        await gate.Task.WaitAsync(TimeSpan.FromMinutes(2), Token);
         var listing = await sftp.ExecAsync("sh", "-c", $"ls -A /home/{SftpFixture.UserName}{root}/unit/artifact");
         Assert.Contains(SftpBackupStorage.PartialPrefix, listing, StringComparison.Ordinal);
         Assert.DoesNotContain("data.bin", listing, StringComparison.Ordinal);

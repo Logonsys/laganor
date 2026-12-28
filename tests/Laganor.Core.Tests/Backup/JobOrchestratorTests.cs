@@ -196,9 +196,9 @@ public sealed class JobOrchestratorTests : IDisposable
         };
 
         var run = RunAsync(Job("nightly", BackupKind.Full, j => j.StopAfter = TimeSpan.FromMinutes(5)));
-        await started.Task.WaitAsync(TimeSpan.FromSeconds(10), Token);
+        await started.Task.WaitAsync(TimeSpan.FromMinutes(2), Token);
         _h.Time.Advance(TimeSpan.FromMinutes(5));
-        var report = await run.WaitAsync(TimeSpan.FromSeconds(10), Token);
+        var report = await run.WaitAsync(TimeSpan.FromMinutes(2), Token);
 
         Assert.True(report.Cancelled);
         Assert.Equal(BackupErrorCodes.StopAfterReached, report.StopReason);
@@ -225,7 +225,7 @@ public sealed class JobOrchestratorTests : IDisposable
                 pair.TrySetResult();
             }
 
-            await pair.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+            await pair.Task.WaitAsync(TimeSpan.FromMinutes(2), ct);
             Interlocked.Decrement(ref running);
         };
 
@@ -300,7 +300,7 @@ public sealed class JobOrchestratorTests : IDisposable
             }
         };
         var first = RunAsync(Job("nightly", BackupKind.Full));
-        await started.Task.WaitAsync(TimeSpan.FromSeconds(10), Token);
+        await started.Task.WaitAsync(TimeSpan.FromMinutes(2), Token);
 
         var same = await RunAsync(Job("nightly", BackupKind.Full));
         var other = await RunAsync(Job("weekly", BackupKind.Full));

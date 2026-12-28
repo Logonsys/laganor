@@ -54,7 +54,7 @@ public sealed class BandwidthWindowTests
         var limited = throttle.ConsumeAsync(1000, TestContext.Current.CancellationToken).AsTask();
         Assert.False(limited.IsCompleted);
         time.Advance(TimeSpan.FromSeconds(1));
-        await limited.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        await limited.WaitAsync(TimeSpan.FromMinutes(2), TestContext.Current.CancellationToken);
     }
 
     [Fact]

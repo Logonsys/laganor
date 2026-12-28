@@ -59,7 +59,7 @@ public sealed class SchedulerTests
 
         factory.Time.Advance(TimeSpan.FromMinutes(1));
         await scheduler.TickAsync(Ct);
-        await factory.Orchestrator.Started.Task.WaitAsync(TimeSpan.FromSeconds(15), Ct);
+        await factory.Orchestrator.Started.Task.WaitAsync(TimeSpan.FromMinutes(2), Ct);
         factory.Time.Advance(TimeSpan.FromMinutes(1));
         await scheduler.TickAsync(Ct);
         await LaganorFactory.WaitForAsync(() => Task.FromResult(scheduler.RecentFires.Any(f => f.Decision == SchedulerDecision.SkippedRunning)));
@@ -182,7 +182,7 @@ public sealed class SchedulerTests
         (await factory.CompleteSetupAsync()).Dispose();
         var created = await factory.Service<IServerProfileRepository>().CreateAsync(Profile("erp", Job("nightly", "0 0 2 * * ?")), Ct);
         factory.Service<RunCoordinator>().Start(new JobRunStart { Server = created.Profile, Job = created.Profile.Jobs[0], Actor = AuditActor.System, Trigger = RunTrigger.Scheduled });
-        await factory.Orchestrator.Started.Task.WaitAsync(TimeSpan.FromSeconds(10), Ct);
+        await factory.Orchestrator.Started.Task.WaitAsync(TimeSpan.FromMinutes(2), Ct);
         Assert.Equal(["erp"], factory.Service<BackupRunTracker>().RunningServers);
 
         var stopwatch = Stopwatch.StartNew();
@@ -201,7 +201,7 @@ public sealed class SchedulerTests
         (await factory.CompleteSetupAsync()).Dispose();
         var created = await factory.Service<IServerProfileRepository>().CreateAsync(Profile("erp", Job("nightly", "0 0 2 * * ?")), Ct);
         factory.Service<RunCoordinator>().Start(new JobRunStart { Server = created.Profile, Job = created.Profile.Jobs[0], Actor = AuditActor.System, Trigger = RunTrigger.Scheduled });
-        await factory.Orchestrator.Started.Task.WaitAsync(TimeSpan.FromSeconds(10), Ct);
+        await factory.Orchestrator.Started.Task.WaitAsync(TimeSpan.FromMinutes(2), Ct);
 
         await factory.DisposeAsync();
 

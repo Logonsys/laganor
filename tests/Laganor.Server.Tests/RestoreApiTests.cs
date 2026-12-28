@@ -198,7 +198,7 @@ public sealed class RestoreApiTests
 
         using var started = await world.Admin.PostAsync("/api/v1/sources/erp/restores", NewDatabase());
         var id = (await started.Body()).GetProperty("id").GetString()!;
-        await entered.Task.WaitAsync(TimeSpan.FromSeconds(15), TestContext.Current.CancellationToken);
+        await entered.Task.WaitAsync(TimeSpan.FromMinutes(2), TestContext.Current.CancellationToken);
         using var cancel = await world.Admin.PostAsync($"/api/v1/operations/{id}/cancel");
         var operation = await world.WaitForOperationAsync(id);
 

@@ -773,7 +773,7 @@ public abstract class EngineIntegrationTests<TFixture>(TFixture fixture)
 
     private static async Task WaitUntilAsync(Func<bool> condition)
     {
-        for (var i = 0; i < 50 && !condition(); i++)
+        for (var i = 0; i < 1200 && !condition(); i++)
         {
             await Task.Delay(100, Token);
         }

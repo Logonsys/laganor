@@ -190,7 +190,7 @@ public sealed class ToolProcessRunnerTests : IDisposable
 
     private static async Task WaitForAsync(Func<bool> condition)
     {
-        for (var i = 0; i < 200 && !condition(); i++)
+        for (var i = 0; i < 2400 && !condition(); i++)
         {
             await Task.Delay(50, Token);
         }

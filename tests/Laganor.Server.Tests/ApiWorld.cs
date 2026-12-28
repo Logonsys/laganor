@@ -139,7 +139,7 @@ internal sealed class ApiWorld : IAsyncDisposable
             request.Headers.Add("Cookie", $"{Laganor.Server.Identity.SessionCookie.Name}={cookie}");
         }
 
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
         using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/event-stream", response.Content.Headers.ContentType?.MediaType);

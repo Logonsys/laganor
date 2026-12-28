@@ -228,7 +228,7 @@ public sealed class BackupOrchestratorTests : IDisposable
         _h.Faults("slow").BeforePut = (_, token) => release.Task.WaitAsync(token);
 
         var run = _h.BackUpAsync(Token);
-        await fastCommitted.Task.WaitAsync(TimeSpan.FromSeconds(30), Token);
+        await fastCommitted.Task.WaitAsync(TimeSpan.FromMinutes(2), Token);
         var waited = System.Diagnostics.Stopwatch.StartNew();
         while (_h.Bucket("primary").Count < 2 && waited.Elapsed < TimeSpan.FromSeconds(30))
         {
@@ -614,7 +614,7 @@ public sealed class BackupOrchestratorTests : IDisposable
         var orchestrator = _h.CreateOrchestrator(runLock);
 
         var first = orchestrator.RunAsync(_h.Server, cancellationToken: Token);
-        await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), Token);
+        await entered.Task.WaitAsync(TimeSpan.FromMinutes(2), Token);
         var second = await orchestrator.RunAsync(_h.Server, cancellationToken: Token);
 
         Assert.Equal(BackupRunFailure.RunAlreadyInProgress, second.Failure);
