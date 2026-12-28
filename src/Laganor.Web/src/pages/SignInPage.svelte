@@ -147,7 +147,7 @@
       {#if options?.sso != null}
         <div class="status-panel sso-entry">
           {#if passwordOpen}<p class="divider" aria-hidden="true"><span>{t('signIn.or')}</span></p>{/if}
-          <a class="button-link wide" class:pri={!passwordOpen} href={ssoHref}>{t('signIn.withSso', { name: options.sso.displayName })}</a>
+          <a class={['button-link wide', { pri: !passwordOpen }]} href={ssoHref}>{t('signIn.withSso', { name: options.sso.displayName })}</a>
           {#if !passwordOpen}<p class="hint">{t('signIn.ssoOnlyHint')}</p>{/if}
         </div>
       {/if}

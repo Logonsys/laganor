@@ -1,6 +1,8 @@
 using Laganor.Core.Backup;
 using Laganor.Core.Chains;
+using Laganor.Core.Configuration;
 using Laganor.Core.Engines;
+using Laganor.Core.Restore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
@@ -30,6 +32,7 @@ public sealed class BackupLoginChainTests(SqlServerFixture fixture) : IAsyncLife
 
     public async ValueTask DisposeAsync()
     {
+        await fixture.DropDatabaseIfExistsAsync(_database + "_copy");
         await fixture.DropDatabaseIfExistsAsync(_database);
         foreach (var file in _files)
         {
@@ -54,6 +57,62 @@ public sealed class BackupLoginChainTests(SqlServerFixture fixture) : IAsyncLife
             cancellationToken: Token);
         _files.Add(artifact.Path);
         return artifact;
+    }
+
+    private async Task<(RestoreTargetFacts Facts, ConsistencyCheckResult Check, SqlServerRestore Restore, ServerProfile Server)> RestoreCopyAsync()
+    {
+        var full = await BackupAsync(BackupKind.Full);
+        var server = fixture.BackupLoginProfile(_database);
+        var restore = new SqlServerRestore(fixture.Connections, NullLogger<SqlServerRestore>.Instance);
+        var query = new RestoreTargetQuery { Server = server, Database = _database + "_copy", OriginalDatabase = _database, OriginalOnTarget = true };
+        var facts = await restore.InspectAsync(query, Token);
+        var elsewhere = await restore.InspectAsync(query with { OriginalOnTarget = false }, Token);
+        Assert.Null(elsewhere.CanCheckCopy);
+        Assert.Null(elsewhere.CanRemoveCopy);
+        await restore.RestoreAsync(
+            new EngineRestoreRequest
+            {
+                Server = server,
+                Staging = fixture.StagingMap(server),
+                Steps = [new ChainRestoreStep(full.Path, new ChainArtifact("full", BackupKind.Full, false, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch, full.Metadata))],
+                Database = _database + "_copy",
+            },
+            cancellationToken: Token);
+        return (facts, await restore.CheckAsync(server, _database + "_copy", Token), restore, server);
+    }
+
+    [Fact]
+    public async Task AProvisionedBackupLoginRestoresACopyButMayNeitherCheckNorRemoveItAndIsToldBefore()
+    {
+        var (facts, check, restore, server) = await RestoreCopyAsync();
+
+        Assert.True(facts.CanRestore);
+        Assert.False(facts.CanCheckCopy);
+        Assert.False(facts.CanRemoveCopy);
+        Assert.Equal(RestoreCodes.CheckNotPermitted, check.NotRunCode);
+        var refused = await Assert.ThrowsAsync<EngineOperationException>(() => restore.DropAsync(server, _database + "_copy", Token));
+        Assert.Equal(RestoreCodes.RemovalNotPermitted, refused.Code);
+        Assert.True(await restore.ExistsAsync(server, _database + "_copy", Token));
+
+        var administrator = await restore.InspectAsync(
+            new RestoreTargetQuery { Server = fixture.AdminProfile(_database), Database = _database + "_other", OriginalDatabase = _database, OriginalOnTarget = true },
+            Token);
+        Assert.True(administrator.CanCheckCopy);
+        Assert.True(administrator.CanRemoveCopy);
+    }
+
+    [Fact]
+    public async Task ABackupLoginThatOwnsTheDatabaseChecksAndRemovesTheCopy()
+    {
+        await fixture.ExecuteAsync($"ALTER ROLE db_owner ADD MEMBER {SqlStatements.QuoteIdentifier(SqlServerFixture.BackupLogin)};", _database, Token);
+
+        var (facts, check, restore, server) = await RestoreCopyAsync();
+
+        Assert.True(facts.CanCheckCopy);
+        Assert.True(facts.CanRemoveCopy);
+        Assert.True(check.Passed, check.Detail);
+        await restore.DropAsync(server, _database + "_copy", Token);
+        Assert.False(await restore.ExistsAsync(server, _database + "_copy", Token));
     }
 
     [Fact]

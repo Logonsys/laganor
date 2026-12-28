@@ -26,6 +26,8 @@ public sealed record BackupRequest
 
     public IProgress<long>? BytesWritten { get; init; }
 
+    public Func<BackupArtifact, Task>? Taken { get; init; }
+
     public string AgentPath => Staging.AgentPath(FileName);
 }
 
@@ -38,6 +40,10 @@ public sealed record BackupArtifact(string Path)
     public bool Compressed { get; init; }
 
     public string? StoredKey { get; init; }
+
+    public bool OnServer { get; init; }
+
+    public bool Unconfirmed { get; init; }
 }
 
 public sealed record DirectWriteTarget(Storage.ObjectStoreLocation Location, string Key)

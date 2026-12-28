@@ -254,7 +254,8 @@ For every unit:
       format v1 file with its own salt) and put last; its presence commits the
       copy.
    5. The copy is recorded as `committed`, with its ciphertext hash.
-5. When every copy has committed or failed, the staging file is deleted.
+5. When every copy has committed or failed, the staging file is deleted. The
+   one exception is a log backup that no target stored, see 2.3.
 
 Transient errors are retried per target with exponential backoff and jitter
 (the delay before attempt *n* is between half and all of
@@ -355,6 +356,62 @@ with `RESTORE ... FROM URL` (file list, full, differential and log steps) under
 the same per-folder credentials, created before the first step and dropped
 when the restore ends, whatever its outcome.
 
+### 2.3 Log backups that no target stored
+
+A full or differential backup that could not be stored is simply taken again.
+A log backup cannot be: the server hands out each stretch of its log once, so
+throwing the file away would leave a hole in the chain. A log backup that no
+target stored therefore stays in the staging folder, its copies are recorded
+as `failed`, and the error detail of the database says that the file waits
+there.
+
+- A retry within the same run uploads the waiting file again instead of taking
+  another log backup.
+- The next run of the job uploads the waiting files first, the oldest first,
+  and then goes on with the chain. While the target stays down, the following
+  log backups wait as well and continue the same chain.
+- The logs of a job that was deleted or switched off are uploaded by the next
+  run of any job of the source.
+- Before the upload the file is compared with the checksum in the catalog; a
+  file that changed is never uploaded. It is encrypted with the key that is
+  active at the time of the upload.
+- Stopping a run after the log backup was taken does not throw it away: the
+  file is finished, recorded and kept.
+- When a waiting file is gone or cannot be used, the chain is broken
+  (`core.chain-base-failed`) and the next run starts a new one with a full
+  backup, if `rules.fullWhenChainBroken` allows it.
+- Local retention leaves waiting files alone until a newer full backup of the
+  same database is stored; after that they are deleted after
+  `Retention.LocalDays` like any other leftover.
+
+Once one target has stored the log, the staging file is deleted as for every
+other backup.
+
+A log backup can also stop **before** it is ready for the upload. Laganor
+writes a small state file, `<backup file>.pending.json`, into the staging
+folder before it asks the server for a log, and refuses to take the log when
+that file cannot be written. The state file names the backup, its chain and
+what the server answered; it holds no password. A log that the server handed
+out and that could not be finished is kept with it, the error detail of the
+database says so, and a retry or the next run of the job finishes it first:
+
+| What happened | What the next run does |
+| --- | --- |
+| The staging share refused the file, or Laganor could not see it where the server wrote it | fetches it, verifies and stores it, then deletes it from the share |
+| The verification failed | verifies the same file again |
+| SQL Server wrote the log straight to the target, but the checksum, the verification or the manifest failed | reads the object again and writes its manifest; the consistency sweep leaves the object alone meanwhile |
+| The connection broke, the command timed out or the service died while SQL Server took the log | asks `msdb`, then the backup header, whether the log was finished; a finished one is stored, an unfinished one is deleted and a new log is taken |
+| The log sequence numbers could not be read | reads them again |
+
+While such a log cannot be finished, the chain counts as broken
+(`core.chain-base-failed`) and the next run takes a full backup, if
+`rules.fullWhenChainBroken` allows it; the log is still finished when it can
+be. A log that can never be finished is deleted once a newer full backup is
+stored and `Retention.LocalDays` have passed. PostgreSQL keeps the WAL of an
+interrupted backup in its own way, see
+[engine-postgresql.md](engine-postgresql.md#111-taking-them); MySQL and MariaDB keep
+their binary logs on the server, so an interrupted copy is simply taken again.
+
 ## 3. Object layout, manifest and catalog
 
 The key layout and the manifest are specified in
@@ -400,7 +457,8 @@ standard error). A rebuild writes a `catalog.rebuilt` audit record.
   committed before the grace period);
 - reports data objects in folders without a manifest whose modification time
   is older than the grace period (default 24 hours) as orphans, the remains of
-  crashed or failed uploads, and deletes them when `DeleteOrphans` is set.
+  crashed or failed uploads, and deletes them when `DeleteOrphans` is set. A
+  log that waits for its manifest (2.3) is not an orphan.
 
 It writes `catalog.swept`, or `catalog.orphan-deleted` when it deleted
 something.
@@ -441,7 +499,12 @@ Retention runs after every backup run, per target, from the catalog:
 - Both work on **chains**: a backup with a parent (a differential or log backup,
   `ParentArtifactId`) belongs to the full backup at the start of its chain and
   is kept as long as that full backup is kept; a full backup is kept as long as
-  anything kept depends on it. An expired chain is deleted
+  anything kept depends on it, whichever rule keeps the dependent and however
+  old the full backup is. A chain is deleted only when none of its backups is
+  kept. The console explains a backup with the same computation that deletes
+  it. The last copy of a backup also stays while a backup stored on another
+  target depends on it; the console then names the chain as the reason and
+  shows until when the dependent backups are kept. An expired chain is deleted
   dependents first, the deepest first; when a dependent cannot be deleted
   (locked or failed), the backups it depends on stay until the next run.
 - **Locks win**: a copy whose retain-until date has not passed is not tried, and
@@ -463,7 +526,11 @@ Retention runs after every backup run, per target, from the catalog:
 - Every deletion writes `retention.copy-deleted`.
 
 Local staging files that a crashed run left behind are still deleted after
-`Retention.LocalDays`.
+`Retention.LocalDays`, except log backups that wait for their upload or were
+not finished (see 2.3).
+
+Database names are compared exactly: `Orders` and `orders` are two databases
+with their own restore points wherever the server allows both.
 
 ## 5. Restore
 

@@ -138,13 +138,13 @@
         </thead>
         <tbody>
           {#each summary.keys as key (key.id)}
-            {@const escrow = escrowSentence(key, kit)}
-            <tr class:sel={selected?.id === key.id}>
+            {const escrow = $derived(escrowSentence(key, kit))}
+            <tr class={{ sel: selected?.id === key.id }}>
               <th scope="row"><button type="button" class="linkish mono" aria-pressed={selected?.id === key.id} title={key.id} onclick={() => select(key.id)}>{shortKeyId(key.id)}</button></th>
               <td>{t(`key.state.${key.state}`)}</td>
               <td class="mono">{inUseText(key, kit)}</td>
               <td class="n">{i18n.number(key.artifacts)}</td>
-              <td class="wrap" class:tx-warn={escrow.tone === 'warn'}>{escrow.text}</td>
+              <td class={['wrap', { 'tx-warn': escrow.tone === 'warn' }]}>{escrow.text}</td>
               <td class="wrap">{neededSentence(key, kit)}</td>
             </tr>
           {/each}
@@ -181,7 +181,7 @@
           <div class="stack">
             <input bind:this={fileInput} class="sr-only" type="file" tabindex="-1" accept=".json,application/json" aria-hidden="true" onchange={(event) => void chooseFile(event)} />
             <div class="tb"><button type="button" id="k-import-file" disabled={busy} aria-describedby="k-import-file-state" onclick={() => fileInput?.click()}>{t('keys.import.choose')}</button></div>
-            <span class="hint" class:mono={importName !== null} id="k-import-file-state">{importName ?? t('keys.import.noFile')}</span>
+            <span class={['hint', { mono: importName !== null }]} id="k-import-file-state">{importName ?? t('keys.import.noFile')}</span>
             {#if issueFor(issues, 'document') !== null}<span class="error-line">{issueFor(issues, 'document')}</span>{/if}
           </div>
           <label for="k-import-pp">{t('keys.import.passphrase')}</label>

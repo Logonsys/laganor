@@ -126,9 +126,9 @@
     {#if !administrator}
       <div class="f sep">
         <span>{t('notify.field.email.host')}</span>
-        <span class:mono={stored.value.host != null}>{stored.value.host == null ? t('mailServer.state.notSet') : `${stored.value.host}:${i18n.number(stored.value.port ?? 587)}`}</span>
+        <span class={{ mono: stored.value.host != null }}>{stored.value.host == null ? t('mailServer.state.notSet') : `${stored.value.host}:${i18n.number(stored.value.port ?? 587)}`}</span>
         <span>{t('notify.field.email.from')}</span>
-        <span class:mono={stored.value.from != null}>{stored.value.from ?? t('mailServer.state.notSet')}</span>
+        <span class={{ mono: stored.value.from != null }}>{stored.value.from ?? t('mailServer.state.notSet')}</span>
       </div>
     {:else}
       <div class="f sep">

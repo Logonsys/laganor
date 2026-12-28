@@ -37,7 +37,7 @@
   }
 
   function checkText(item: DrillItem): string {
-    if (item.checkOutcome == null) {
+    if (item.checkOutcome == null || item.checkOutcome === 'not-run') {
       return t('drill.check.notRun');
     }
     return item.checkOutcome === 'failed' && item.checkErrors != null ? t('drill.check.failedCount', { count: i18n.number(item.checkErrors) }) : t(`drill.check.${item.checkOutcome}`);
@@ -70,7 +70,7 @@
     {#if report === null}
       <StateMessage status={drill.report.status} error={drill.report.error} />
     {:else}
-      {@const run = report.run}
+      {const run = $derived(report.run)}
       <dl>
         <dt>{t('drill.col.outcome')}</dt>
         <dd><strong class={tone(run.outcome)}>{t(`drill.outcome.${run.outcome}`)}</strong> {#if run.outcome !== 'running'}{i18n.plural('drill.latest.text', run.databases, { passed: run.passed })}{/if}{#if run.error} <span class="tx-bad">{run.error.message}</span>{/if}</dd>

@@ -172,11 +172,11 @@
       </thead>
       <tbody>
         {#each jobs.drafts as draft, index (draft.key)}
-          {@const selected = jobs.selected?.key === draft.key}
-          {@const live = draft.live}
-          {@const result = live === null ? null : jobResult(live, percentFor(draft), kit)}
-          {@const next = nextRun(draft)}
-          <tr class="tint-{rowTint(live)}" class:sel={selected}>
+          {const selected = $derived(jobs.selected?.key === draft.key)}
+          {const live = $derived(draft.live)}
+          {const result = $derived(live === null ? null : jobResult(live, percentFor(draft), kit))}
+          {const next = $derived(nextRun(draft))}
+          <tr class={[`tint-${rowTint(live)}`, { sel: selected }]}>
             <th scope="row">
               <button type="button" class="linkish" aria-pressed={selected} onclick={() => jobs.select(draft.key)}>{draft.form.name.trim() === '' ? t('jobs.unnamed') : draft.form.name}</button>
               {#if draft.base === null}<span class="flag tx-warn">{t('jobs.state.new')}</span>{:else if isDraftDirty(draft)}<span class="flag tx-warn">{t('jobs.state.changed')}</span>{/if}
@@ -196,7 +196,7 @@
               {#if result === null}
                 <span class="sub">{t('jobs.result.unsaved')}</span>
               {:else}
-                <span class="tx-{result.tone}" class:strong={result.tone === 'bad' || result.tone === 'warn'}>{result.text}</span>
+                <span class={[`tx-${result.tone}`, { strong: result.tone === 'bad' || result.tone === 'warn' }]}>{result.text}</span>
                 {#if live?.lastRun && (live.lastRun.fullInstead ?? 0) > 0}<span class="sub block tx-warn">{i18n.plural('jobs.result.fullInstead', live.lastRun.total, { failed: live.lastRun.fullInstead ?? 0, reason: live.lastRun.chainReason?.message ?? '' })}</span>{/if}
                 {#if live?.alert}<span class="sub block tx-warn">{live.alert.message}</span>{/if}
                 {#if live?.missedStart}<span class="sub block tx-warn">{missedStartText(live.missedStart, zone, kit)}</span>{/if}
@@ -279,10 +279,10 @@
     {/if}
 
     {#if hint !== null && isFirstUse(list.jobs)}
-      {@const now = worstLoss(hint.current.give)}
-      {@const log = hint.log === null ? null : bestCovered(hint.log.give, 'log')}
-      {@const differential = hint.differential === null ? null : bestCovered(hint.differential.give, 'differential')}
-      {@const total = hint.current.give.databases.length}
+      {const now = $derived(worstLoss(hint.current.give))}
+      {const log = $derived(hint.log === null ? null : bestCovered(hint.log.give, 'log'))}
+      {const differential = $derived(hint.differential === null ? null : bestCovered(hint.differential.give, 'differential'))}
+      {const total = $derived(hint.current.give.databases.length)}
       <div class="msg sep firstuse">
         <p>
           {t('jobs.first.what')}

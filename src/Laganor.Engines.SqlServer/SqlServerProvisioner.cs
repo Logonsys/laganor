@@ -56,7 +56,7 @@ public sealed partial class SqlServerProvisioner : IEngineProvisioner
 
             var granted = new List<string>();
             var failed = new List<ProvisionFailure>();
-            foreach (var database in databases.Distinct(StringComparer.OrdinalIgnoreCase))
+            foreach (var database in databases.Distinct(StringComparer.Ordinal))
             {
                 try
                 {

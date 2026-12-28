@@ -119,7 +119,7 @@
       {#if issueFor(issues, 'passphrase') !== null}<p class="error">{issueFor(issues, 'passphrase')}</p>{/if}
     {/if}
     <span>{t('wizard.key.id')}</span>
-    <span class="value" class:mono={keyId !== null}>{keyId ?? t('wizard.key.none')}</span>
+    <span class={['value', { mono: keyId !== null }]}>{keyId ?? t('wizard.key.none')}</span>
     <span>{t('wizard.key.keptIn')}</span>
     <span class="value">{keptIn}</span>
   </div>

@@ -301,6 +301,7 @@ public static class PhysicalArchive
             }
 
             await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
+            stream.Flush(flushToDisk: true);
         }
     }
 

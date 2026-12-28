@@ -79,7 +79,7 @@
           {#each rows as row (row.name)}
             <tr>
               <th scope="row" class="mono">{row.name}{#if row.system}<span class="sub">{' '}{t('databases.system')}</span>{/if}</th>
-              <td class:tx-warn={row.online === false}>{row.state === null ? t('databases.unknown') : stateText(row.state)}</td>
+              <td class={{ 'tx-warn': row.online === false }}>{row.state === null ? t('databases.unknown') : stateText(row.state)}</td>
               <td class="num">{row.sizeBytes == null ? t('databases.unknown') : row.sizeBytes > 0 ? formatBytes(row.sizeBytes, i18n.language) : t('addSource.databases.sizeUnknown')}</td>
               {#if detailLabel != null}<td>{row.detailText ?? ''}</td>{/if}
               <td>{row.selected === null ? t('databases.unknown') : row.selected ? t('state.yes') : t('state.no')}</td>

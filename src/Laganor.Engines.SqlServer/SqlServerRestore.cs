@@ -79,6 +79,10 @@ public sealed partial class SqlServerRestore : IEngineRestore
             await using (command.ConfigureAwait(false))
             {
                 command.Parameters.Add(SqlServerBackupService.DatabaseParameter(query.Database));
+                command.Parameters.Add(new SqlParameter(SqlStatements.OriginalParameter, SqlDbType.NVarChar, SqlStatements.MaxIdentifierLength)
+                {
+                    Value = query is { OriginalOnTarget: true, OriginalDatabase: { } original } ? original : DBNull.Value,
+                });
                 var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
                 await using (reader.ConfigureAwait(false))
                 {
@@ -89,6 +93,9 @@ public sealed partial class SqlServerRestore : IEngineRestore
                     var state = reader.IsDBNull(3) ? null : reader.GetString(3);
                     var owner = !reader.IsDBNull(4) && reader.GetInt32(4) == 1;
                     var exists = state is not null;
+                    var administrator = !reader.IsDBNull(5) && reader.GetInt32(5) == 1;
+                    var altersAny = !reader.IsDBNull(6) && reader.GetInt32(6) == 1;
+                    bool? controlsOriginal = reader.IsDBNull(7) ? null : reader.GetInt32(7) == 1;
                     var canRestore = query.Mode == RestoreMode.Replace ? exists && (serverRole || owner) : canCreate;
                     facts = facts with
                     {
@@ -96,6 +103,8 @@ public sealed partial class SqlServerRestore : IEngineRestore
                         DatabaseExists = exists,
                         DatabaseState = state,
                         CanRestore = canRestore,
+                        CanCheckCopy = administrator ? true : controlsOriginal,
+                        CanRemoveCopy = administrator || altersAny ? true : controlsOriginal,
                         PermissionCode = canRestore ? null
                             : query.Mode == RestoreMode.Replace ? SqlServerRestoreCodes.ReplacePermissionMissing
                             : SqlServerRestoreCodes.CreatePermissionMissing,
@@ -272,6 +281,11 @@ public sealed partial class SqlServerRestore : IEngineRestore
             finally
             {
                 connection.InfoMessage -= onInfo;
+                if (request.Steps.FirstOrDefault(s => s.Remote is null) is { } local)
+                {
+                    await ShareStaging.RemoveRunFolderAsync(_shares, request.Staging, local.Path).ConfigureAwait(false);
+                }
+
                 foreach (var name in credentials)
                 {
                     await SqlServerBackupService.DropCredentialAsync(connection, name, CancellationToken.None).ConfigureAwait(false);
@@ -304,6 +318,10 @@ public sealed partial class SqlServerRestore : IEngineRestore
                     LogCheckFailed(database, errors.Count);
                     return new ConsistencyCheckResult(false, errors.Count, string.Join(" | ", errors.Take(10).Select(e => e.Message)));
                 }
+                catch (SqlException ex) when (!cancellationToken.IsCancellationRequested && SqlErrors.Contains(ex, SqlErrors.CheckNotPermitted))
+                {
+                    return ConsistencyCheckResult.NotRun(RestoreCodes.CheckNotPermitted, ex.Message);
+                }
             }
         }
     }
@@ -321,12 +339,20 @@ public sealed partial class SqlServerRestore : IEngineRestore
                 return;
             }
 
-            if (string.Equals(state, OnlineState, StringComparison.OrdinalIgnoreCase))
+            try
             {
-                await ExecuteAsync(connection, SqlStatements.SetSingleUser, database, null, null, cancellationToken).ConfigureAwait(false);
+                if (string.Equals(state, OnlineState, StringComparison.OrdinalIgnoreCase))
+                {
+                    await ExecuteAsync(connection, SqlStatements.SetSingleUser, database, null, null, cancellationToken).ConfigureAwait(false);
+                }
+
+                await ExecuteAsync(connection, SqlStatements.DropDatabase, database, null, null, cancellationToken).ConfigureAwait(false);
+            }
+            catch (SqlException ex) when (!cancellationToken.IsCancellationRequested && SqlErrors.IsRemovalRefused(SqlErrors.Describe(ex)))
+            {
+                throw new EngineOperationException(RestoreCodes.RemovalNotPermitted, $"The sign-in may not remove the database '{database}': {ex.Message}", ex);
             }
 
-            await ExecuteAsync(connection, SqlStatements.DropDatabase, database, null, null, cancellationToken).ConfigureAwait(false);
             LogDropped(server.DisplayName, database);
         }
     }

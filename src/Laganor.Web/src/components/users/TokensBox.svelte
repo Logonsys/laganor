@@ -150,14 +150,14 @@
         </thead>
         <tbody>
           {#each tokens as token (token.id)}
-            {@const expires = tokenExpiry(token, page.now, kit)}
+            {const expires = $derived(tokenExpiry(token, page.now, kit))}
             <tr>
               <th scope="row" class="wrap">{token.name}</th>
               <td class="mono">{token.prefix}</td>
               <td class="mono">{token.ownerName ?? ''}</td>
               <td>{t(`role.${token.role}`)}</td>
               <td class="mono">{formatUtcDay(token.createdUtc)}</td>
-              <td class="wrap" class:tx-warn={expires.tone === 'warn'}>{expires.text}</td>
+              <td class={['wrap', { 'tx-warn': expires.tone === 'warn' }]}>{expires.text}</td>
               <td class="mono">{token.lastUsedUtc == null ? t('users.never') : formatUtcMinute(token.lastUsedUtc)}</td>
               <td class="mono">{token.lastUsedAddress ?? t('users.notApplicable')}</td>
               <td><button type="button" class="linkish acc" disabled={busy} onclick={() => { revoking = token; revokeOf = null; }}>{t('users.tokens.revoke')}</button></td>

@@ -83,6 +83,8 @@ public sealed record ChainCheckRequest
 
     public required BackupKind Kind { get; init; }
 
+    public StagingPathMap? Staging { get; init; }
+
     public IReadOnlyList<ChainCandidate> Candidates { get; init; } = [];
 }
 

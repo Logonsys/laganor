@@ -45,12 +45,26 @@ public sealed class PostgreSqlChain : IEngineChain
             return LogFit.Gap;
         }
 
-        if (start > previousEnd)
+        if (start > previousEnd || !HoldsAllWal(log))
         {
             return LogFit.Gap;
         }
 
         return end > previousEnd ? LogFit.Continues : LogFit.Before;
+    }
+
+    public static bool HoldsAllWal(ChainArtifact log)
+    {
+        ArgumentNullException.ThrowIfNull(log);
+        if (Number(log, PhysicalNames.WalFiles) is { } files
+            && Number(log, PhysicalNames.WalSegmentSize) is { } segmentSize and > 0
+            && PostgreSqlBackupService.StartOf(log) is { } start
+            && PostgreSqlBackupService.EndOf(log) is { } end)
+        {
+            return files >= WalFolder.SegmentsBetween(start, end, segmentSize);
+        }
+
+        return true;
     }
 
     public static ChainCheckResult Choose(IReadOnlyList<ChainCandidate> candidates)
@@ -61,6 +75,19 @@ public sealed class PostgreSqlChain : IEngineChain
             .Where(c => c.Artifact.Kind == BackupKind.Full && c.Stored && IsCluster(c.Artifact) && PostgreSqlBackupService.EndOf(c.Artifact) is not null)
             .ToList();
         var newestLog = logs.FirstOrDefault();
+        if (logs.FirstOrDefault(l => l.Stored && !HoldsAllWal(l.Artifact)) is { } damaged)
+        {
+            if (fulls.FirstOrDefault(f => f.Artifact.StartedUtc > damaged.Artifact.StartedUtc) is not { } since)
+            {
+                return ChainCheckResult.Broken(ChainCodes.LogGap);
+            }
+
+            if (damaged == newestLog)
+            {
+                return ChainCheckResult.Continues(since.Artifact.ArtifactId);
+            }
+        }
+
         if (newestLog is not null)
         {
             if (newestLog.Stored)
@@ -77,7 +104,7 @@ public sealed class PostgreSqlChain : IEngineChain
             : ChainCheckResult.Broken(ChainCodes.NoBase);
     }
 
-    public static string? CheckServer(ChainArtifact parent, ServerIdentity identity, ReplicationSlotState? slot)
+    public static string? CheckServer(ChainArtifact parent, ServerIdentity identity, ReplicationSlotState? slot, string? walFolder = null)
     {
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(identity);
@@ -100,7 +127,7 @@ public sealed class PostgreSqlChain : IEngineChain
         return slot.RestartLsn is not { } restart
                || string.Equals(slot.WalStatus, "lost", StringComparison.Ordinal)
                || PostgreSqlBackupService.EndOf(parent) is not { } end
-               || restart > end
+               || (restart > end && !IsReceived(parent, walFolder, end, restart))
             ? PostgreSqlErrorCodes.WalLost
             : null;
     }
@@ -122,13 +149,24 @@ public sealed class PostgreSqlChain : IEngineChain
         var parent = request.Candidates.First(c => c.Artifact.ArtifactId == chosen.ParentArtifactId).Artifact;
         var identity = await _backup.IdentifyAsync(request.Server, cancellationToken).ConfigureAwait(false);
         var slot = await _backup.ReadSlotAsync(request.Server, PhysicalNames.SlotFor(request.Server.Id), cancellationToken).ConfigureAwait(false);
-        return CheckServer(parent, identity, slot) is { } code ? ChainCheckResult.Broken(code) : chosen;
+        var walFolder = request.Staging is { } staging
+            ? WalFolder.For(staging.AgentDirectory, PhysicalNames.SlotFor(request.Server.Id), identity.SystemId, identity.Timeline)
+            : null;
+        return CheckServer(parent, identity, slot, walFolder) is { } code ? ChainCheckResult.Broken(code) : chosen;
     }
+
+    private static bool IsReceived(ChainArtifact parent, string? walFolder, Lsn end, Lsn restart)
+        => walFolder is not null
+           && Number(parent, PhysicalNames.WalSegmentSize) is { } segmentSize
+           && WalFolder.Covers(walFolder, end, restart, segmentSize);
 
     public Task RestoreChainAsync(ChainRestoreRequest request, IProgress<int>? percent = null, CancellationToken cancellationToken = default)
         => throw new EngineOperationException(
             EngineErrorCodes.CapabilityNotSupported,
             "PostgreSQL restores WAL chains through the engine restore, not the chain restore.");
+
+    private static long? Number(ChainArtifact artifact, string key)
+        => artifact.Metadata.TryGetValue(key, out var text) && long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var value) ? value : null;
 
     private static bool Same(ChainArtifact previous, ChainArtifact log, string key)
         => !previous.Metadata.TryGetValue(key, out var a) || !log.Metadata.TryGetValue(key, out var b) || string.Equals(a, b, StringComparison.Ordinal);

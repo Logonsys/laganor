@@ -132,6 +132,13 @@ uses its per-server staging directory as a local spool: Laganor copies each
 backup from the share into it and each restore file from it to the share, so
 the database engine never needs access to this directory.
 
+Log backups that wait for their upload stay in this directory. Next to them,
+`<backup file>.pending.json` describes a log backup that is being taken or was
+not finished, and `laganor-wal-*` folders hold the WAL that an interrupted
+PostgreSQL log backup had already received. The next run of the job uses and
+removes them ([storage.md](storage.md#23-log-backups-that-no-target-stored));
+deleting them by hand breaks the backup chain and costs a full backup.
+
 Encryption happens while uploading: the plaintext file is read, encrypted in
 memory chunk by chunk and streamed to every storage target, so no encrypted
 copy (`.enc`) and no other intermediate file is ever written to local disk,

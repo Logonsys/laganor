@@ -24,6 +24,8 @@ internal sealed record ArtifactUpload
 
     public JsonObject EngineMetadata { get; init; } = [];
 
+    public string? PendingFile { get; init; }
+
     public bool Encrypted => Encryptor is not null && KeyId is not null;
 
     public long ExpectedCiphertextSize
@@ -125,7 +127,7 @@ internal sealed partial class CopyPublisher
             var cancelled = ex is OperationCanceledException && cancellationToken.IsCancellationRequested;
             var failure = cancelled ? null : StorageException.Classify(ex);
             var code = cancelled ? BackupErrorCodes.Cancelled : ErrorCodeOf(ex, failure!);
-            if (data is not null)
+            if (data is not null && (alreadyStored is null || upload.Artifact.BackupKind != ArtifactNames.LogBackup))
             {
                 await TryDeleteAsync(storage, dataKey).ConfigureAwait(false);
             }

@@ -274,16 +274,16 @@
       </thead>
       <tbody>
         {#each users as user (user.id)}
-          {@const state = userState(user, page.now, kit)}
-          {@const method = signInMethod(user, page.requireSecondFactor, kit, page.sso.data?.displayName)}
-          <tr class:sel={selected?.id === user.id}>
+          {const state = $derived(userState(user, page.now, kit))}
+          {const method = $derived(signInMethod(user, page.requireSecondFactor, kit, page.sso.data?.displayName))}
+          <tr class={{ sel: selected?.id === user.id }}>
             <th scope="row"><button type="button" class="linkish mono" aria-pressed={selected?.id === user.id} onclick={() => select(user)}>{user.userName}</button></th>
             <td class="wrap">{user.displayName}</td>
             <td>{t(`role.${user.role}`)}</td>
-            <td class="wrap" class:tx-warn={method.tone === 'warn'}>{method.text}</td>
+            <td class={['wrap', { 'tx-warn': method.tone === 'warn' }]}>{method.text}</td>
             <td class="mono">{user.consoleSignIn === false ? t('users.notApplicable') : user.lastSignInUtc == null ? t('users.never') : formatUtcMinute(user.lastSignInUtc)}</td>
             <td class="mono">{user.lastSignInAddress ?? t('users.notApplicable')}</td>
-            <td class="wrap" class:tx-warn={state.tone === 'warn'}>{state.text}</td>
+            <td class={['wrap', { 'tx-warn': state.tone === 'warn' }]}>{state.text}</td>
             <td class="num"><input type="checkbox" role="switch" class="sw" aria-label={t('users.enableAria', { user: user.userName })} checked={user.enabled} disabled={busy || (user.enabled && isLastAdministrator(user, users))} onchange={(event) => { const on = event.currentTarget.checked; event.currentTarget.checked = user.enabled; setEnabled(user, on); }} /></td>
           </tr>
           {#if result?.at === user.id}<tr class="row-result"><td colspan="8"><ActionResult {outcome} tasks={false} /></td></tr>{/if}

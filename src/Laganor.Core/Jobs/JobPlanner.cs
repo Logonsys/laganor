@@ -21,6 +21,8 @@ public sealed record PlanUnit(string Name, long SizeBytes, IReadOnlyDictionary<B
 
 public sealed record JobRunSample(string JobId, DateTimeOffset StartedUtc, DateTimeOffset? FinishedUtc, bool Succeeded, long UploadedBytes);
 
+public sealed record DependentStarts(JobSchedule Schedule, StorageRetentionPolicy Policy);
+
 public sealed record PlanTarget(
     string Id,
     string Name,
@@ -164,6 +166,7 @@ public static class JobPlanner
     public const double DifferentialShareEstimate = 0.1;
     public const double LogShareEstimatePerHour = 0.005;
     public const int MaxSimulationDays = 3660;
+    private const int FullLookbackDays = 62;
     public static readonly TimeSpan Week = TimeSpan.FromDays(7);
 
     public static SchedulePlan Evaluate(PlanInput input)
@@ -308,12 +311,13 @@ public static class JobPlanner
         var to = from + Week;
         var enabled = input.ScheduleEnabled ? input.Jobs.Where(j => j.Enabled).ToList() : [];
         var starts = enabled.ToDictionary(j => j.Id, j => JobScheduleEvaluator.Between(j.Schedule, input.Zone, from, to + Week), StringComparer.Ordinal);
+        var scopes = enabled.ToDictionary(j => j.Id, j => ScopeOf(j, input.Units), StringComparer.Ordinal);
         var databases = new List<DatabaseLoss>();
         LongestRestore? longest = null;
         var objective = input.Source.Objective?.MaxDataLossMinutes is { } minutes ? TimeSpan.FromMinutes(minutes) : (TimeSpan?)null;
         foreach (var unit in input.Units.OrderBy(u => u.Name, StringComparer.OrdinalIgnoreCase))
         {
-            var covering = enabled.Where(j => Covers(j, unit, input.Source)).ToList();
+            var covering = enabled.Where(j => Covers(j, unit, scopes[j.Id])).ToList();
             var fullJobs = covering.Where(j => j.Kind == BackupKind.Full).ToList();
             var dependents = covering.Where(j => j.Kind != BackupKind.Full && fullJobs.Any(f => f.Unit == j.Unit)).ToList();
             var useful = fullJobs.Concat(dependents).ToList();
@@ -327,7 +331,7 @@ public static class JobPlanner
             else
             {
                 var blocked = enabled
-                    .Where(j => j.Kind != BackupKind.Full && j.Unit == BackupUnit.Database && InScope(j, unit, input.Source) && unit.IneligibleReason(j.Kind) is not null)
+                    .Where(j => j.Kind != BackupKind.Full && j.Unit == BackupUnit.Database && InScope(unit, scopes[j.Id]) && unit.IneligibleReason(j.Kind) is not null)
                     .Select(j => unit.IneligibleReason(j.Kind))
                     .FirstOrDefault();
                 reason = blocked;
@@ -372,29 +376,22 @@ public static class JobPlanner
         return new GivePlan(input.Source.Objective, databases, groups, outside, longest, runs, total, basis, uploads, input.UnitsLive);
     }
 
-    public static bool InScope(BackupJob job, PlanUnit unit, ServerProfile source)
+    private static IReadOnlySet<string>? ScopeOf(BackupJob job, IReadOnlyList<PlanUnit> units)
+        => job.Unit != BackupUnit.Instance && job.Scope.Mode == JobScopeMode.Chosen
+            ? DatabaseNames.Resolve(job.Scope.Databases, units.Select(u => u.Name))
+            : null;
+
+    private static bool InScope(PlanUnit unit, IReadOnlySet<string>? scope) => scope is null || scope.Contains(unit.Name);
+
+    private static bool Covers(BackupJob job, PlanUnit unit, IReadOnlySet<string>? scope)
+        => InScope(unit, scope) && (job.Unit == BackupUnit.Instance || unit.IneligibleReason(job.Kind) is null);
+
+    public static IReadOnlyList<PlanUnit> UnitsFor(BackupJob job, IReadOnlyList<PlanUnit> units)
     {
         ArgumentNullException.ThrowIfNull(job);
-        ArgumentNullException.ThrowIfNull(unit);
-        ArgumentNullException.ThrowIfNull(source);
-        return job.Unit == BackupUnit.Instance || job.Scope.Mode switch
-        {
-            JobScopeMode.Chosen => job.Scope.Databases.Contains(unit.Name, StringComparer.OrdinalIgnoreCase),
-            _ => true,
-        };
-    }
-
-    public static bool Covers(BackupJob job, PlanUnit unit, ServerProfile source)
-    {
-        ArgumentNullException.ThrowIfNull(job);
-        ArgumentNullException.ThrowIfNull(unit);
-        return InScope(job, unit, source) && (job.Unit == BackupUnit.Instance || unit.IneligibleReason(job.Kind) is null);
-    }
-
-    public static IReadOnlyList<PlanUnit> UnitsFor(BackupJob job, IReadOnlyList<PlanUnit> units, ServerProfile source)
-    {
         ArgumentNullException.ThrowIfNull(units);
-        return job.Scope.Mode == JobScopeMode.All ? units : [.. units.Where(u => Covers(job, u, source))];
+        var scope = ScopeOf(job, units);
+        return job.Scope.Mode == JobScopeMode.All ? units : [.. units.Where(u => Covers(job, u, scope))];
     }
 
     private static WeekLane Lane(string sourceId, string sourceName, BackupJob job, IReadOnlyList<JobRunSample> runs, TimeZoneInfo zone, DateTimeOffset from, DateTimeOffset to, bool scheduleEnabled)
@@ -465,32 +462,44 @@ public static class JobPlanner
 
     private static (long? Bytes, int? Points, PlanBasis Basis) Project(PlanInput input, BackupJob job, string targetId, StorageRetentionPolicy policy)
     {
-        var units = UnitsFor(job, input.Units, input.Source);
+        var units = UnitsFor(job, input.Units);
         var (perRun, sizeBasis) = PerRunBytes(input, job, units);
         if (job.Kind == BackupKind.Full)
         {
-            var kept = KeptCount(job.Schedule, policy, input.Zone, input.NowUtc);
+            var kept = KeptCount(job.Schedule, policy, input.Zone, input.NowUtc, DependentsOf(input, job, targetId));
             return (kept * perRun, kept, sizeBasis == PlanBasis.History ? PlanBasis.HistoryAverage : PlanBasis.Estimate);
         }
 
-        var root = input.Jobs
-            .Where(j => j.Enabled && j.Kind == BackupKind.Full && WritesTo(input, j, targetId))
-            .OrderByDescending(j => JobScheduleEvaluator.Between(j.Schedule, input.Zone, input.NowUtc, input.NowUtc + Week).Count)
-            .FirstOrDefault();
+        var root = RootJob(input, targetId);
         if (root is null)
         {
             var alone = KeptCount(job.Schedule, policy, input.Zone, input.NowUtc);
             return (alone * perRun, alone, PlanBasis.Estimate);
         }
 
-        var rootPolicy = root.TargetFor(targetId)?.Retention ?? input.Targets.First(t => t.Id == targetId).Policy;
-        var segments = KeptCount(root.Schedule, rootPolicy, input.Zone, input.NowUtc);
+        var segments = KeptCount(root.Schedule, PolicyOf(input, root, targetId), input.Zone, input.NowUtc, DependentsOf(input, root, targetId));
         var rootRuns = Math.Max(1, JobScheduleEvaluator.Between(root.Schedule, input.Zone, input.NowUtc, input.NowUtc + Week).Count);
         var mineRuns = JobScheduleEvaluator.Between(job.Schedule, input.Zone, input.NowUtc, input.NowUtc + Week).Count;
         var perSegment = (double)mineRuns / rootRuns;
         var count = (int)Math.Round(segments * perSegment, MidpointRounding.AwayFromZero);
         return ((long)(segments * perSegment * perRun), count, sizeBasis == PlanBasis.History ? PlanBasis.HistoryAverage : PlanBasis.Estimate);
     }
+
+    private static BackupJob? RootJob(PlanInput input, string targetId)
+        => input.Jobs
+            .Where(j => j.Enabled && j.Kind == BackupKind.Full && WritesTo(input, j, targetId))
+            .OrderByDescending(j => JobScheduleEvaluator.Between(j.Schedule, input.Zone, input.NowUtc, input.NowUtc + Week).Count)
+            .FirstOrDefault();
+
+    private static StorageRetentionPolicy PolicyOf(PlanInput input, BackupJob job, string targetId)
+        => job.TargetFor(targetId)?.Retention ?? input.Targets.First(t => t.Id == targetId).Policy;
+
+    private static List<DependentStarts> DependentsOf(PlanInput input, BackupJob full, string targetId)
+        => RootJob(input, targetId)?.Id != full.Id
+            ? []
+            : [.. input.Jobs
+                .Where(j => j.Enabled && j.Kind != BackupKind.Full && j.Unit == full.Unit && WritesTo(input, j, targetId))
+                .Select(j => new DependentStarts(j.Schedule, PolicyOf(input, j, targetId)))];
 
     private static bool WritesTo(PlanInput input, BackupJob job, string targetId)
     {
@@ -508,11 +517,11 @@ public static class JobPlanner
             .Where(e => string.Equals(e.Artifact.JobId, job.Id, StringComparison.Ordinal))
             .GroupBy(e => e.Artifact.ArtifactId, StringComparer.Ordinal)
             .Select(g => g.First())
-            .GroupBy(e => e.Artifact.Unit, StringComparer.OrdinalIgnoreCase)
+            .GroupBy(e => e.Artifact.Unit, StringComparer.Ordinal)
             .ToDictionary(
                 g => g.Key,
                 g => (long)g.OrderByDescending(e => e.Artifact.StartedUtc).Take(DurationSampleSize).Average(e => e.Copy.CiphertextSize),
-                StringComparer.OrdinalIgnoreCase);
+                StringComparer.Ordinal);
         long total = 0;
         var estimated = false;
         foreach (var unit in units)
@@ -558,7 +567,7 @@ public static class JobPlanner
             return new JobUpload(job.Id, job.DisplayName, job.Kind, average * runsPerWeek, PlanBasis.HistoryAverage, 0);
         }
 
-        var units = UnitsFor(job, input.Units, input.Source);
+        var units = UnitsFor(job, input.Units);
         var perRun = units.Sum(u => EstimateBytes(job, u.SizeBytes));
         var targetCount = Math.Max(1, CountTargets(input, job));
         return new JobUpload(job.Id, job.DisplayName, job.Kind, perRun * runsPerWeek * targetCount, PlanBasis.Estimate, 0);
@@ -567,11 +576,16 @@ public static class JobPlanner
     private static int CountTargets(PlanInput input, BackupJob job)
         => input.Targets.Count(t => t.Enabled && WritesTo(input, job, t.Id));
 
-    public static int KeptCount(JobSchedule schedule, StorageRetentionPolicy policy, TimeZoneInfo zone, DateTimeOffset nowUtc)
+    public static int KeptCount(
+        JobSchedule schedule,
+        StorageRetentionPolicy policy,
+        TimeZoneInfo zone,
+        DateTimeOffset nowUtc,
+        IReadOnlyList<DependentStarts>? dependents = null)
     {
         ArgumentNullException.ThrowIfNull(schedule);
         ArgumentNullException.ThrowIfNull(policy);
-        var days = SpanDays(policy);
+        var days = Math.Max(SpanDays(policy), (dependents ?? []).Select(d => OwnDays(d.Policy) + FullLookbackDays).DefaultIfEmpty().Max());
         var extraYears = 0;
         if (days > MaxSimulationDays)
         {
@@ -583,18 +597,45 @@ public static class JobPlanner
         var endOfToday = RetentionPlanner.StartOfDay(today.AddDays(1), zone).AddTicks(-1);
         var from = endOfToday.AddDays(-days);
         var occurrences = JobScheduleEvaluator.Between(schedule, zone, from, endOfToday.AddTicks(1));
-        if (!policy.IsTiered && policy.Days <= 0)
+        if (KeepsForever(policy) || (dependents ?? []).Any(d => KeepsForever(d.Policy)))
         {
             return occurrences.Count;
         }
 
-        var entries = occurrences
-            .Select(o => new CatalogEntry(
-                new CatalogArtifact { ArtifactId = ArtifactKeys.NewArtifactId(o), SourceId = "plan", EngineId = "plan", Unit = "plan", StartedUtc = o },
-                new CatalogCopy { ArtifactId = "", TargetId = "plan", State = CopyState.Committed }))
-            .ToList();
-        return RetentionPlanner.KeptRoots(entries, policy, endOfToday, zone).Count + extraYears;
+        var fulls = occurrences.Select(o => Planned(o, null)).ToList();
+        var policies = new Dictionary<string, StorageRetentionPolicy>(StringComparer.Ordinal);
+        var entries = new List<CatalogEntry>(fulls);
+        foreach (var dependent in dependents ?? [])
+        {
+            var since = endOfToday.AddDays(-Math.Min(OwnDays(dependent.Policy), MaxSimulationDays));
+            foreach (var start in JobScheduleEvaluator.Between(LastOfEachDay(dependent.Schedule), zone, since, endOfToday.AddTicks(1)))
+            {
+                if (fulls.FindLast(f => f.Artifact.StartedUtc < start) is { } full)
+                {
+                    var entry = Planned(start, full.Artifact.ArtifactId);
+                    policies[entry.Artifact.ArtifactId] = dependent.Policy;
+                    entries.Add(entry);
+                }
+            }
+        }
+
+        var reasons = RetentionPlanner.Explain(entries, a => policies.GetValueOrDefault(a.ArtifactId, policy), endOfToday, zone);
+        return fulls.Count(f => reasons.ContainsKey(f.Artifact.ArtifactId)) + extraYears;
     }
+
+    private static CatalogEntry Planned(DateTimeOffset start, string? parent)
+        => new(
+            new CatalogArtifact { ArtifactId = ArtifactKeys.NewArtifactId(start), SourceId = "plan", EngineId = "plan", Unit = "plan", StartedUtc = start, ParentArtifactId = parent },
+            new CatalogCopy { ArtifactId = "", TargetId = "plan", State = CopyState.Committed });
+
+    private static JobSchedule LastOfEachDay(JobSchedule schedule)
+        => schedule.Repeat != ScheduleRepeat.Cron && JobScheduleEvaluator.TimesOfDay(schedule) is [.., var last]
+            ? new JobSchedule { Repeat = ScheduleRepeat.OnDays, Days = [.. schedule.Days], At = last }
+            : schedule;
+
+    private static bool KeepsForever(StorageRetentionPolicy policy) => !policy.IsTiered && policy.Days <= 0;
+
+    private static int OwnDays(StorageRetentionPolicy policy) => policy.IsTiered ? SpanDays(policy) : Math.Max(policy.Days, 0) + 1;
 
     private static int SpanDays(StorageRetentionPolicy policy)
     {

@@ -135,12 +135,12 @@
     <dl class="figures">
       <div>
         <dt>{t('ov.figures.within')}</dt>
-        <dd class:tx-warn={target !== null && target.within < target.total}>{target === null ? t('ov.notKnown') : target.total === 0 ? t('ov.noneYet') : `${i18n.number(target.within)} / ${i18n.number(target.total)}`}</dd>
+        <dd class={{ 'tx-warn': target !== null && target.within < target.total }}>{target === null ? t('ov.notKnown') : target.total === 0 ? t('ov.noneYet') : `${i18n.number(target.within)} / ${i18n.number(target.total)}`}</dd>
         <dd class="sub">{target === null || target.total === 0 ? t('ov.figures.withinNone') : target.behind.length === 0 ? t('ov.figures.withinAll') : t('ov.figures.withinBehind', { names: target.behind.join(', ') })}</dd>
       </div>
       <div>
         <dt>{t('ov.figures.success', { days: stats?.recentDays ?? 7 })}</dt>
-        <dd class:tx-warn={rate !== null && rate < 100}>{stats === null ? t('ov.notKnown') : rate === null ? t('ov.noneYet') : t('ov.percent', { value: i18n.number(rate) })}</dd>
+        <dd class={{ 'tx-warn': rate !== null && rate < 100 }}>{stats === null ? t('ov.notKnown') : rate === null ? t('ov.noneYet') : t('ov.percent', { value: i18n.number(rate) })}</dd>
         <dd class="sub">{stats === null || rate === null ? t('ov.figures.successNone') : t('ov.figures.successOf', { succeeded: i18n.number(stats.succeededRuns), runs: i18n.number(stats.runs) })}</dd>
       </div>
       <div>
@@ -151,11 +151,11 @@
       <div>
         <dt>{t('ov.figures.stored')}</dt>
         <dd>{stats === null ? t('ov.notKnown') : stats.artifacts === 0 ? t('ov.noneYet') : formatBytes(stats.storedBytes, i18n.language)}</dd>
-        <dd class="sub" class:tx-warn={stats !== null && stats.artifacts > 0 && stats.encryptedArtifacts < stats.artifacts}>{stats === null || stats.artifacts === 0 ? t('ov.figures.storedNone') : stats.encryptedArtifacts === stats.artifacts ? t('ov.figures.encryptedAll') : t('ov.figures.encryptedSome', { encrypted: i18n.number(stats.encryptedArtifacts), total: i18n.number(stats.artifacts) })}</dd>
+        <dd class={['sub', { 'tx-warn': stats !== null && stats.artifacts > 0 && stats.encryptedArtifacts < stats.artifacts }]}>{stats === null || stats.artifacts === 0 ? t('ov.figures.storedNone') : stats.encryptedArtifacts === stats.artifacts ? t('ov.figures.encryptedAll') : t('ov.figures.encryptedSome', { encrypted: i18n.number(stats.encryptedArtifacts), total: i18n.number(stats.artifacts) })}</dd>
       </div>
       <div>
         <dt>{t('ov.figures.drills', { days: stats?.drillDays ?? 30 })}</dt>
-        <dd class:tx-warn={stats !== null && stats.succeededDrills < stats.drills}>{stats === null ? t('ov.notKnown') : stats.drills === 0 ? t('ov.noneYet') : `${i18n.number(stats.succeededDrills)} / ${i18n.number(stats.drills)}`}</dd>
+        <dd class={{ 'tx-warn': stats !== null && stats.succeededDrills < stats.drills }}>{stats === null ? t('ov.notKnown') : stats.drills === 0 ? t('ov.noneYet') : `${i18n.number(stats.succeededDrills)} / ${i18n.number(stats.drills)}`}</dd>
         <dd class="sub">{stats?.lastDrillUtc ? t('ov.figures.drillLast', { time: formatUtc(stats.lastDrillUtc) }) : t('ov.figures.drillNone')}</dd>
       </div>
       <div>
@@ -173,7 +173,7 @@
       <thead><tr><th scope="col">{t('warnings.severity')}</th><th scope="col">{t('warnings.warning')}</th><th scope="col">{t('warnings.subject')}</th></tr></thead>
       <tbody>
         {#each warnings as warning, index (index)}
-          {@const link = subjectLink(warning, sourceNames, targetNames, session.role)}
+          {const link = $derived(subjectLink(warning, sourceNames, targetNames, session.role))}
           <tr>
             <td class="tx-{severityTone(warning.severity)}">{t(`severity.${warning.severity}`)}</td>
             <td class="wrap">{warning.message}</td>
@@ -210,9 +210,9 @@
       </thead>
       <tbody>
         {#each overview.data?.sources ?? [] as source (source.id)}
-          {@const status = sourceState(source.id)}
-          {@const runs = stats === null ? null : sourceRate(stats, source.id)}
-          {@const full = source.backupKinds.find((kind) => kind.backupKind === 'full')}
+          {const status = $derived(sourceState(source.id))}
+          {const runs = $derived(stats === null ? null : sourceRate(stats, source.id))}
+          {const full = $derived(source.backupKinds.find((kind) => kind.backupKind === 'full'))}
           <tr>
             <th scope="row"><a href={hrefFor({ name: 'source', id: source.id })}>{source.name}</a></th>
             <td>{engineName(source.engine, data.engines.data)}</td>
@@ -220,7 +220,7 @@
             <td class="mono">{full?.lastSuccessUtc ? formatUtc(full.lastSuccessUtc) : t('protection.never')}</td>
             <td class="mono">{full?.lastFailureUtc ? formatUtc(full.lastFailureUtc) : t('protection.none')}</td>
             <td class="mono">{source.nextRunUtc ? formatUtc(source.nextRunUtc) : t('overview.not-scheduled')}</td>
-            <td class="n" class:tx-warn={runs !== null && runs.succeeded < runs.runs}>{stats === null ? t('ov.notKnown') : runs === null ? t('ov.sources.noRuns') : t('ov.sources.rateOf', { succeeded: i18n.number(runs.succeeded), runs: i18n.number(runs.runs) })}</td>
+            <td class={['n', { 'tx-warn': runs !== null && runs.succeeded < runs.runs }]}>{stats === null ? t('ov.notKnown') : runs === null ? t('ov.sources.noRuns') : t('ov.sources.rateOf', { succeeded: i18n.number(runs.succeeded), runs: i18n.number(runs.runs) })}</td>
             <td class="n">{formatBytes(source.storedPlaintextBytes, i18n.language)}</td>
           </tr>
         {/each}
@@ -246,7 +246,7 @@
             <tr>
               <th scope="row" class="mono">{bar.day.slice(5)}</th>
               <td><span class="bar" style:height="{bar.height}%"><span class="bar-bad" style:height="{bar.runs === 0 ? 0 : Math.round((bar.failed / bar.runs) * 100)}%"></span></span><span class="n">{bar.runs === 0 ? '' : i18n.number(bar.runs)}</span></td>
-              <td class:tx-bad={bar.failed > 0}>{bar.failed === 0 ? '' : i18n.number(bar.failed)}</td>
+              <td class={{ 'tx-bad': bar.failed > 0 }}>{bar.failed === 0 ? '' : i18n.number(bar.failed)}</td>
             </tr>
           {/each}
         </tbody>
@@ -257,7 +257,7 @@
         <dt>{t('ov.runs.throughput')}</dt>
         <dd>{stats.throughputBytesPerSecond == null ? t('ov.noneYet') : t('ov.runs.throughputValue', { size: formatBytes(stats.throughputBytesPerSecond, i18n.language) })}{#if stats.throughputBytesPerSecond != null}<span class="sub">{t('ov.runs.throughputBasis', { days: stats.recentDays })}</span>{/if}</dd>
         <dt>{t('ov.runs.failures', { days: stats.recentDays })}</dt>
-        <dd class:tx-bad={stats.failures.length > 0}>{stats.failures.length === 0 ? t('ov.runs.noFailures') : stats.failures.map((entry) => `${entry.phase == null ? t('ov.runs.phaseUnknown') : t(`ov.phase.${entry.phase}`)} ${i18n.number(entry.count)}`).join(', ')}</dd>
+        <dd class={{ 'tx-bad': stats.failures.length > 0 }}>{stats.failures.length === 0 ? t('ov.runs.noFailures') : stats.failures.map((entry) => `${entry.phase == null ? t('ov.runs.phaseUnknown') : t(`ov.phase.${entry.phase}`)} ${i18n.number(entry.count)}`).join(', ')}</dd>
       </dl>
     {/if}
   </section>
@@ -292,8 +292,8 @@
       </thead>
       <tbody>
         {#each overview.data?.targets ?? [] as target (target.id)}
-          {@const status = targetState(target.id, target.enabled)}
-          {@const activity = stats?.targets.find((entry) => entry.targetId === target.id)}
+          {const status = $derived(targetState(target.id, target.enabled))}
+          {const activity = $derived(stats?.targets.find((entry) => entry.targetId === target.id))}
           <tr>
             <th scope="row"><a href={hrefFor({ name: 'target', id: target.id })}>{target.name}</a></th>
             <td>{storageKindName(target.kind, data.storageKinds.data)}</td>
@@ -339,7 +339,7 @@
             <tr>
               <th scope="row"><a href={hrefFor({ name: 'source', id: row.sourceId, tab: 'backups' })}>{sourceNames.get(row.sourceId) ?? row.sourceId}</a></th>
               <td class="mono">{formatUtc(row.lastRestoreUtc)}</td>
-              <td class:tx-bad={row.lastOutcome === 'failed'} class:tx-warn={row.lastOutcome !== 'failed' && row.lastOutcome !== 'succeeded'}>{t(`ov.readiness.outcome.${row.lastOutcome ?? 'unknown'}`)}{row.lastWasDrill ? t('ov.readiness.drill') : ''}</td>
+              <td class={{ 'tx-bad': row.lastOutcome === 'failed', 'tx-warn': row.lastOutcome !== 'failed' && row.lastOutcome !== 'succeeded' }}>{t(`ov.readiness.outcome.${row.lastOutcome ?? 'unknown'}`)}{row.lastWasDrill ? t('ov.readiness.drill') : ''}</td>
               <td class="n">{row.lastSeconds == null ? '' : seconds(row.lastSeconds)}</td>
               <td class="n fold">{row.longest == null ? t('ov.noneYet') : `${seconds(row.longest.seconds)} (${row.longest.database})`}</td>
             </tr>
@@ -352,7 +352,7 @@
 
   {#if show('security')}
   <Box title={t('host.encryption')} wide={tab !== 'summary'} status={overview.status} error={overview.error}>
-    {@const keys = overview.data?.keys}
+    {const keys = $derived(overview.data?.keys)}
     {#if keys}
       <dl>
         <dt>{t('host.keyring')}</dt>
@@ -366,13 +366,13 @@
         <dt>{t('host.keys')}</dt>
         <dd class="mono">{i18n.number(keys.keys)}</dd>
         <dt>{t('host.unconfirmedEscrow')}</dt>
-        <dd class="mono" class:tx-warn={keys.unconfirmedEscrow.length > 0}>{i18n.number(keys.unconfirmedEscrow.length)}</dd>
+        <dd class={['mono', { 'tx-warn': keys.unconfirmedEscrow.length > 0 }]}>{i18n.number(keys.unconfirmedEscrow.length)}</dd>
         <dt>{t('ov.security.encrypted')}</dt>
         <dd>{stats === null ? t('ov.notKnown') : stats.artifacts === 0 ? t('ov.noneYet') : t('ov.security.encryptedOf', { encrypted: i18n.number(stats.encryptedArtifacts), total: i18n.number(stats.artifacts) })}</dd>
         <dt>{t('ov.security.vault')}</dt>
         <dd>{system === null ? t('ov.notKnown') : system.vault.errorCode != null ? system.vault.errorCode : t('ov.security.vaultValue', { protector: system.vault.protector })}</dd>
         <dt>{t('ov.security.certificate')}</dt>
-        <dd class:tx-warn={certificateDays !== null && certificateDays < 30}>{system === null ? t('ov.notKnown') : system.network.certificate == null ? t('ov.security.noTls', { mode: system.network.tlsMode }) : t('ov.security.certificateValue', { time: formatUtc(system.network.certificate.notAfterUtc), days: i18n.number(certificateDays ?? 0) })}</dd>
+        <dd class={{ 'tx-warn': certificateDays !== null && certificateDays < 30 }}>{system === null ? t('ov.notKnown') : system.network.certificate == null ? t('ov.security.noTls', { mode: system.network.tlsMode }) : t('ov.security.certificateValue', { time: formatUtc(system.network.certificate.notAfterUtc), days: i18n.number(certificateDays ?? 0) })}</dd>
         {#if allows(session.role, 'administer')}
           <dt>{t('ov.security.users')}</dt>
           <dd>{data.userCount.data === null ? t('ov.notKnown') : i18n.number(data.userCount.data)} <a href={hrefFor({ name: 'users', tab: 'users' })}>{t('ov.security.openUsers')}</a></dd>
@@ -385,7 +385,7 @@
   {/if}
 
   {#if show('system')}
-  <section class="box" class:wide={tab !== 'summary'} aria-label={t('tree.system')}>
+  <section class={['box', { wide: tab !== 'summary' }]} aria-label={t('tree.system')}>
     <h2>{t('tree.system')}<span><a href={hrefFor({ name: 'system' })}>{t('ov.system.open')}</a></span></h2>
     {#if system === null}
       <p class="msg" role="status">{t('state.loading')}</p>
@@ -398,13 +398,13 @@
         <dt>{t('system.uptime')}</dt>
         <dd class="mono">{formatDuration(system.uptimeSeconds, days)}</dd>
         <dt>{t('system.scheduler')}</dt>
-        <dd class:tx-warn={!system.scheduler.scheduleEnabled}>{system.scheduler.scheduleEnabled ? i18n.plural('ov.system.jobs', system.scheduler.jobs.length) : t('ov.system.schedulerOff')}</dd>
+        <dd class={{ 'tx-warn': !system.scheduler.scheduleEnabled }}>{system.scheduler.scheduleEnabled ? i18n.plural('ov.system.jobs', system.scheduler.jobs.length) : t('ov.system.schedulerOff')}</dd>
         <dt>{t('ov.system.free')}</dt>
         <dd>{system.dataDirectory.freeBytes == null ? t('ov.notKnown') : formatBytes(system.dataDirectory.freeBytes, i18n.language)}</dd>
         <dt>{t('tree.notifications')}</dt>
         <dd><ChannelStates channels={data.notificationChannels.data} /></dd>
         <dt>{t('ov.system.checks')}</dt>
-        <dd class:tx-warn={!system.dataDirectory.private.ok || !system.dataDirectory.staging.ok || !system.database.current}>{system.dataDirectory.private.ok && system.dataDirectory.staging.ok && system.database.current ? t('ov.system.checksOk') : t('ov.system.checksBad')}</dd>
+        <dd class={{ 'tx-warn': !system.dataDirectory.private.ok || !system.dataDirectory.staging.ok || !system.database.current }}>{system.dataDirectory.private.ok && system.dataDirectory.staging.ok && system.database.current ? t('ov.system.checksOk') : t('ov.system.checksBad')}</dd>
       </dl>
     {/if}
   </section>

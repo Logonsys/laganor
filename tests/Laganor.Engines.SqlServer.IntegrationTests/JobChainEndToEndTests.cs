@@ -5,6 +5,7 @@ using Laganor.Core;
 using Laganor.Core.Backup;
 using Laganor.Core.Catalog;
 using Laganor.Core.Chains;
+using Laganor.Core.Configuration;
 using Laganor.Core.Crypto;
 using Laganor.Core.Engines;
 using Laganor.Core.Jobs;
@@ -137,6 +138,86 @@ public sealed class JobChainEndToEndTests(SqlServerFixture fixture) : IAsyncLife
         var differentialArtifact = unit.Single(e => e.Kind == BackupKind.Differential).Artifact;
         Assert.Equal(promoted.ArtifactId, differentialArtifact.ParentArtifactId);
 
+        Assert.Equal(4, await RestoredRowsAsync(server, plan));
+    }
+
+    [Fact]
+    public async Task ALogTakenWhileTheTargetIsDownIsUploadedLaterAndItsChangesCanBeRestored()
+    {
+        var server = fixture.AdminProfile(_database);
+        var full = new BackupJob { Id = "nightly", Name = "Nightly", Kind = BackupKind.Full, Rules = new JobRules { CopyOnly = false } };
+        var log = new BackupJob { Id = "logs", Name = "Logs", Kind = BackupKind.Log };
+        server.Jobs = [full, log];
+        var orchestrator = Services.GetRequiredService<IBackupOrchestrator>();
+        var catalog = Services.GetRequiredService<IBackupCatalog>();
+        var target = Path.Combine(_root, "target");
+
+        await InsertAsync(1);
+        var first = await orchestrator.RunAsync(new BackupRunRequest { Server = server, Job = full }, cancellationToken: Token);
+        Assert.False(first.AnyFailed, first.FailureDetail);
+        await InsertAsync(2);
+        Directory.Move(target, target + "-away");
+        await File.WriteAllTextAsync(target, "down", Token);
+        var failed = Assert.Single((await orchestrator.RunAsync(new BackupRunRequest { Server = server, Job = log }, cancellationToken: Token)).Results);
+        Assert.Equal((BackupStatus.Failed, ArtifactNames.LogBackup), (failed.Status, failed.BackupKind));
+        Assert.True(File.Exists(failed.BackupPath));
+
+        File.Delete(target);
+        Directory.Move(target + "-away", target);
+        await InsertAsync(3);
+        var next = Assert.Single((await orchestrator.RunAsync(new BackupRunRequest { Server = server, Job = log }, cancellationToken: Token)).Results);
+
+        Assert.Equal((BackupStatus.Success, ArtifactNames.LogBackup, (string?)null), (next.Status, next.BackupKind, next.ChainCode));
+        Assert.False(File.Exists(failed.BackupPath));
+        var entries = await catalog.ListAsync(new CatalogQuery { SourceId = server.Id, Unit = _database, States = [CopyState.Committed] }, Token);
+        var engine = Services.GetRequiredService<IDatabaseEngineRegistry>().Resolve(server);
+        var plan = ChainPlanner.Plan(ChainEntry.Group(entries), engine.Chain)!;
+        Assert.Equal([BackupKind.Full, BackupKind.Log, BackupKind.Log], plan.Steps.Select(s => s.Kind));
+        Assert.Equal(failed.ArtifactId, plan.Steps[1].Artifact.ArtifactId);
+        Assert.Equal(3, await RestoredRowsAsync(server, plan));
+    }
+
+    [Fact]
+    public async Task ALogThatSqlServerWroteWhereLaganorCannotSeeItIsFinishedByTheNextRun()
+    {
+        var server = fixture.AdminProfile(_database);
+        var full = new BackupJob { Id = "nightly", Name = "Nightly", Kind = BackupKind.Full, Rules = new JobRules { CopyOnly = false } };
+        var log = new BackupJob { Id = "logs", Name = "Logs", Kind = BackupKind.Log };
+        server.Jobs = [full, log];
+        var orchestrator = Services.GetRequiredService<IBackupOrchestrator>();
+        var elsewhere = Directory.CreateDirectory(Path.Combine(fixture.AgentStagingDirectory, "elsewhere-" + _database));
+        try
+        {
+            await InsertAsync(1);
+            var first = await orchestrator.RunAsync(new BackupRunRequest { Server = server, Job = full }, cancellationToken: Token);
+            Assert.False(first.AnyFailed, first.FailureDetail);
+            await InsertAsync(2);
+            server.ServerStagingDirectory = SqlServerFixture.SqlServerStagingDirectory + "/" + elsewhere.Name;
+            var failed = Assert.Single((await orchestrator.RunAsync(new BackupRunRequest { Server = server, Job = log }, cancellationToken: Token)).Results);
+            Assert.Equal((BackupStatus.Failed, EngineErrorCodes.StagingFileNotVisible), (failed.Status, failed.ErrorCode));
+
+            var written = Assert.Single(elsewhere.GetFiles());
+            written.MoveTo(Path.Combine(fixture.AgentStagingDirectory, written.Name));
+            server.ServerStagingDirectory = SqlServerFixture.SqlServerStagingDirectory;
+            await InsertAsync(3);
+            var next = Assert.Single((await orchestrator.RunAsync(new BackupRunRequest { Server = server, Job = log }, cancellationToken: Token)).Results);
+
+            Assert.Equal((BackupStatus.Success, ArtifactNames.LogBackup, (string?)null), (next.Status, next.BackupKind, next.ChainCode));
+            Assert.DoesNotContain(PendingLogs.Read(fixture.AgentStagingDirectory), l => l.Unit == _database);
+            var entries = await Services.GetRequiredService<IBackupCatalog>().ListAsync(new CatalogQuery { SourceId = server.Id, Unit = _database, States = [CopyState.Committed] }, Token);
+            var plan = ChainPlanner.Plan(ChainEntry.Group(entries), Services.GetRequiredService<IDatabaseEngineRegistry>().Resolve(server).Chain)!;
+            Assert.Equal([BackupKind.Full, BackupKind.Log, BackupKind.Log], plan.Steps.Select(s => s.Kind));
+            Assert.Equal(3, await RestoredRowsAsync(server, plan));
+        }
+        finally
+        {
+            elsewhere.Delete(recursive: true);
+        }
+    }
+
+    private async Task<int> RestoredRowsAsync(ServerProfile server, RestorePlan plan)
+    {
+        var engine = Services.GetRequiredService<IDatabaseEngineRegistry>().Resolve(server);
         var restore = Services.GetRequiredService<IRestoreService>();
         var folder = Path.Combine(fixture.AgentStagingDirectory, "jobs-" + Guid.NewGuid().ToString("N")[..8]);
         var steps = new List<ChainRestoreStep>();
@@ -168,7 +249,7 @@ public sealed class JobChainEndToEndTests(SqlServerFixture fixture) : IAsyncLife
             Directory.Delete(folder, recursive: true);
         }
 
-        Assert.Equal(4, (int)(await fixture.ScalarAsync("SELECT COUNT(*) FROM dbo.Items;", restoredName, Token))!);
+        return (int)(await fixture.ScalarAsync("SELECT COUNT(*) FROM dbo.Items;", restoredName, Token))!;
     }
 
     private sealed class SilentNotifier : IBackupNotifier

@@ -72,7 +72,7 @@
   }
 </script>
 
-<section class="box wide" class:recalc={jobs.planning} aria-label={t('jobs.keep.title')} aria-busy={jobs.planning}>
+<section class={['box wide', { recalc: jobs.planning }]} aria-label={t('jobs.keep.title')} aria-busy={jobs.planning}>
   <h2>{t('jobs.keep.title')}<span>{jobs.planning ? t('jobs.recalculating') : t('jobs.keep.aside')}</span></h2>
   {#if rows === null}
     {#if jobs.planError !== null}
@@ -95,9 +95,9 @@
       </thead>
       <tbody>
         {#each rows as row (row.targetId)}
-          {@const on = writes(row)}
-          {@const entry = entryFor(row.targetId)}
-          {@const problem = issueFor(row)}
+          {const on = $derived(writes(row))}
+          {const entry = $derived(entryFor(row.targetId))}
+          {const problem = $derived(issueFor(row))}
           <tr>
             <th scope="row">{row.targetName}{#if !row.targetEnabled}<span class="sub block">{t('jobs.keep.targetDisabled')}</span>{/if}</th>
             <td class="wrap">

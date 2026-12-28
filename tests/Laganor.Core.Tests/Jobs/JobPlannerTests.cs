@@ -282,6 +282,29 @@ public sealed class JobPlannerTests
     }
 
     [Fact]
+    public void FullsThatKeptLogsStillNeedAreCounted()
+    {
+        var weekly = new JobSchedule { Repeat = ScheduleRepeat.OnDays, Days = [DayOfWeek.Sunday], At = new TimeOnly(3, 0) };
+        var policy = new StorageRetentionPolicy { Days = 3, KeepLastPerUnit = 1 };
+        var logs = new DependentStarts(Log().Schedule, new StorageRetentionPolicy { Days = 14, KeepLastPerUnit = 1 });
+
+        Assert.Equal(1, JobPlanner.KeptCount(weekly, policy, TimeZoneInfo.Utc, _now));
+        Assert.Equal(3, JobPlanner.KeptCount(weekly, policy, TimeZoneInfo.Utc, _now, [logs]));
+    }
+
+    [Fact]
+    public void AChosenDatabaseIsNotMistakenForOneThatDiffersOnlyInLetterCase()
+    {
+        List<PlanUnit> units = [new("Orders", 1, new Dictionary<BackupKind, string>()), new("orders", 1, new Dictionary<BackupKind, string>())];
+        var job = Full();
+        job.Scope = new JobScope { Mode = JobScopeMode.Chosen, Databases = ["orders"] };
+
+        Assert.Equal(["orders"], JobPlanner.UnitsFor(job, units).Select(u => u.Name));
+        job.Scope.Databases = ["ORDERS"];
+        Assert.Equal(2, JobPlanner.UnitsFor(job, units).Count);
+    }
+
+    [Fact]
     public void TieredPoliciesKeepOnePointPerBucket()
     {
         var kept = JobPlanner.KeptCount(Full().Schedule, StorageRetentionPolicy.Tiered(7, 5, 12, 0), TimeZoneInfo.Utc, _now);

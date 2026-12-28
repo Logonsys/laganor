@@ -111,7 +111,7 @@
   }
 </script>
 
-<section class="box wide" class:recalc={jobs.planning} aria-label={title()} aria-busy={jobs.planning}>
+<section class={['box wide', { recalc: jobs.planning }]} aria-label={title()} aria-busy={jobs.planning}>
   <h2>{title()}<span>{jobs.planning ? t('jobs.recalculating') : t('jobs.give.aside')}</span></h2>
   {#if give === null}
     {#if jobs.planError !== null}
@@ -200,7 +200,7 @@
         {:else if give.databases.length === 0 && give.uploadBasis === 'estimate'}
           <span class="sub">{t('jobs.give.notKnown')}</span>
         {:else}
-          {@const top = [...give.uploadByJob].sort((a, b) => b.bytes - a.bytes)[0]}
+          {const top = $derived([...give.uploadByJob].sort((a, b) => b.bytes - a.bytes)[0])}
           {t('jobs.give.uploadText', { size: formatBytes(give.uploadBytesPerWeek, i18n.language) })}{#if top !== undefined && give.uploadByJob.length > 1 && top.share > 0}{t('jobs.give.uploadShare', { percent: i18n.number(Math.round(top.share * 100)), job: top.jobName })}{/if}
           <span class="sub block">{t(`jobs.give.basis.${give.uploadBasis}`)}</span>
         {/if}
@@ -267,8 +267,8 @@
         <ActionResult outcome={runFailure} tasks={false} />
       {/if}
     {:else if started !== null && page.startedJob !== null}
-      {@const name = page.startedJob.name}
-      {@const runId = started.runId}
+      {const name = $derived(page.startedJob.name)}
+      {const runId = $derived(started.runId)}
       <OperationResult operation={started} describe={(operation) => backupOutcome(operation, t, name)}>
         {#snippet finished()}
           <div class="tb pad">

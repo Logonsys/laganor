@@ -40,8 +40,8 @@
   {:else}
     <div class="kind-tiles" role="radiogroup" aria-label={t('addTarget.kind.kind')}>
       {#each kinds as kind (kind.kind)}
-        {@const selected = form.kind === kind.kind}
-        <label class="kind-tile" class:selected class:off={locked && !selected}>
+        {const selected = $derived(form.kind === kind.kind)}
+        <label class={['kind-tile', { selected, off: locked && !selected }]}>
           <input class="sr-only" type="radio" name="t-kind" value={kind.kind} checked={selected} disabled={locked && !selected} onchange={() => chooseKind(kind.kind)} />
           <span class="kind-name">{kind.description.displayName}</span>
           {#if kind.description.summary != null}<span class="kind-summary">{kind.description.summary}</span>{/if}

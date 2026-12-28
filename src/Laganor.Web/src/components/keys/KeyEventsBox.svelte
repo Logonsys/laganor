@@ -36,12 +36,12 @@
       </thead>
       <tbody>
         {#each events.items as record (record.sequence)}
-          {@const keyId = eventKeyId(record)}
+          {const keyId = $derived(eventKeyId(record))}
           <tr>
             <td class="mono">{formatUtcMinute(record.occurredUtc)}</td>
             <th scope="row">{actorText(record, page.users.data, kit)}</th>
             <td class="mono">{record.sourceAddress ?? t('keys.events.thisMachine')}</td>
-            <td class="wrap" class:tx-warn={record.outcome !== 'success'}>{eventText(record, kit)}</td>
+            <td class={['wrap', { 'tx-warn': record.outcome !== 'success' }]}>{eventText(record, kit)}</td>
             <td class="mono" title={keyId}>{keyId === '' ? '' : tinyKeyId(keyId)}</td>
           </tr>
         {/each}

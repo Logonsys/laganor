@@ -205,11 +205,11 @@
     <p class="msg">{t('sso.intro')}</p>
     <dl class="terms sep recovery sso">
       {#each ssoSteps as step, index (step)}
-        {@const state = editing === step ? 'open' : states[step]}
+        {const state = $derived(editing === step ? 'open' : states[step])}
         <dt aria-current={shown === step ? 'step' : undefined}>
           <span class="stack">
             <span>{index + 1}. {t(`sso.step.${step}`)}</span>
-            <span class="sub" class:tx-warn={state === 'open'}>{t(`sso.state.${state}`)}</span>
+            <span class={['sub', { 'tx-warn': state === 'open' }]}>{t(`sso.state.${state}`)}</span>
           </span>
         </dt>
         <dd>
@@ -298,7 +298,7 @@
                       <thead><tr><th scope="col">{t('sso.people.group')}</th><th scope="col">{t('sso.people.role')}</th><th scope="col"><span class="sr-only">{t('sso.people.remove')}</span></th></tr></thead>
                       <tbody>
                         {#each form.mappings as mapping, position (position)}
-                          {@const problem = mappingProblems.find((item) => item.index === position)}
+                          {const problem = $derived(mappingProblems.find((item) => item.index === position))}
                           <tr>
                             <td>
                               <input type="text" class="narrow" spellcheck="false" autocomplete="off" aria-label={t('sso.people.groupOf', { row: position + 1 })} value={mapping.group} disabled={busy} aria-invalid={problem !== undefined} oninput={(event) => setMapping(position, { group: event.currentTarget.value })} />
@@ -373,7 +373,7 @@
                 <span>{t('sso.switch.password')}</span>
                 <div class="stack">
                   <Segmented name="sso-password" label={t('sso.switch.password')} options={passwordModes.map((value) => ({ value, label: t(`sso.password.${value}`) }))} value={form.passwordSignIn} disabled={busy} onchange={(value) => change({ passwordSignIn: value })} />
-                  <span class="hint" class:tx-warn={form.passwordSignIn === 'nobody'}>{t(`sso.switch.password.${form.passwordSignIn}Hint`)}</span>
+                  <span class={['hint', { 'tx-warn': form.passwordSignIn === 'nobody' }]}>{t(`sso.switch.password.${form.passwordSignIn}Hint`)}</span>
                 </div>
               </div>
               <div class="swl">

@@ -80,7 +80,7 @@
               </th>
             </tr>
             {#each group.items as item, row (row)}
-              {@const size = storedSize(item)}
+              {const size = $derived(storedSize(item))}
               <tr>
                 <td class="mono">{item.startedUtc ? formatUtc(item.startedUtc) : ''}</td>
                 <th scope="row" class="mono">{item.unit}{#if canOperate && item.artifactId != null && item.unitKind === 'database' && item.copies.some((copy) => copy.state === 'committed')}<a class="rowaction" href={hrefFor({ name: 'restore', id: page.id, database: item.unit, backup: item.artifactId })} aria-label={t('backups.restoreThis', { database: item.unit, time: formatUtc(item.startedUtc) })}>{t('backups.restore')}</a>{/if}</th>

@@ -109,7 +109,7 @@
       <span>{outcomeText()}</span>
       {#if result !== null}
         <span><RichText template={t(conditionKey(result.condition), {})} mono={{ database: result.targetDatabase, source: result.database, time: formatUtc(result.pointUtc) }} plain={{ server }} /></span>
-        {#if result.checkOutcome === 'passed'}<span>{t('restore.result.checkPassed')}</span>{:else if result.checkOutcome === 'failed'}<span class="tx-bad">{i18n.plural('restore.result.checkFailed', result.checkErrors ?? 0)}</span>{/if}
+        {#if result.checkOutcome === 'passed'}<span>{t('restore.result.checkPassed')}</span>{:else if result.checkOutcome === 'failed'}<span class="tx-bad">{i18n.plural('restore.result.checkFailed', result.checkErrors ?? 0)}</span>{:else if result.checkOutcome === 'not-run'}<span class="tx-warn">{t('restore.result.checkNotRun')}</span>{/if}
         <span class="sub">{result.serverRead === true ? t('restore.result.serverRead') : result.stagingRemoved ? t('restore.result.stagingRemoved') : t('restore.result.stagingLeft')}</span>
       {/if}
     </div>

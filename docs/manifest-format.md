@@ -86,7 +86,7 @@ format does not change for them.
   "plaintextSha256": "6A09E667BB67AE853C6EF372A54FF53A510E527F9B05688C1F83D9AB5BE0CD19",
   "ciphertextSize": 1073746033,
   "ciphertextSha256": "D9AB5BE0CD196A09E667BB67AE853C6EF372A54FF53A510E527F9B05688C1F83",
-  "dataObjectKey": "erp/Sales/20261201T013000123Z-0a1b2c3d/Sales_20261201_013000Z.bak.enc",
+  "dataObjectKey": "erp/Sales/20261201T013000123Z-0a1b2c3d/Sales_20261201_013000Z-0a1b2c3d.bak.enc",
   "encryption": {
     "formatVersion": 1,
     "keyId": "3f2a-91c0-77de-4b10-a5e2-0c93-1d47-be08",
@@ -94,8 +94,8 @@ format does not change for them.
   },
   "parts": [
     {
-      "name": "Sales_20261201_013000Z.bak",
-      "key": "erp/Sales/20261201T013000123Z-0a1b2c3d/Sales_20261201_013000Z.bak.enc",
+      "name": "Sales_20261201_013000Z-0a1b2c3d.bak",
+      "key": "erp/Sales/20261201T013000123Z-0a1b2c3d/Sales_20261201_013000Z-0a1b2c3d.bak.enc",
       "plaintextSize": 1073741824,
       "plaintextSha256": "6A09E667BB67AE853C6EF372A54FF53A510E527F9B05688C1F83D9AB5BE0CD19",
       "ciphertextSize": 1073746033,
@@ -142,7 +142,10 @@ Every artifact gets its own folder on every target:
   characters) become `_`, trailing dots and spaces become `_`, and Windows
   device names such as `CON` or `LPT1` get a leading `_`.
 - `<file name>` is the name the engine gave the artifact, for example
-  `Sales_20261201_013000Z.bak`, plus `.enc` when it is encrypted.
+  `Sales_20261201_013000Z-0a1b2c3d.bak`, plus `.enc` when it is encrypted. The
+  eight digits are the end of the artifact id, so two backups that start in the
+  same second have different names. Backups of Laganor 1.4.1 and earlier have
+  names without them (`Sales_20261201_013000Z.bak`) and stay readable.
 
 **Object names are not secret.** Anyone who can list a storage target sees the
 source ids (or storage prefixes), the database names and the backup times in

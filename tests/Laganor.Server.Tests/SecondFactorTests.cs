@@ -272,13 +272,7 @@ public sealed class SecondFactorTests
             bodies.Add(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         }
 
-        byte[] database;
-        await using (var file = new FileStream(Path.Combine(factory.Private, "laganor.db"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-        using (var copy = new MemoryStream())
-        {
-            await file.CopyToAsync(copy, TestContext.Current.CancellationToken);
-            database = copy.ToArray();
-        }
+        var database = await SharedFile.ReadAsync(Path.Combine(factory.Private, "laganor.db"), TestContext.Current.CancellationToken);
         var everything = string.Join("\n", bodies) + factory.Logs.Everything() + string.Join("\n", (await factory.AuditAsync()).Select(a => a.Detail))
                          + System.Text.Encoding.Latin1.GetString(database);
         Assert.DoesNotContain(secret, everything, StringComparison.Ordinal);

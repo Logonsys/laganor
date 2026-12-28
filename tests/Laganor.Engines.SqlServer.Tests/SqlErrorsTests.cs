@@ -6,6 +6,14 @@ namespace Laganor.Engines.SqlServer.Tests;
 public sealed class SqlErrorsTests
 {
     [Theory]
+    [InlineData(true, 5011, 5069)]
+    [InlineData(true, 3701)]
+    [InlineData(false, 5061, 5069)]
+    [InlineData(false, 1205)]
+    public void OnlyAMissingPermissionCountsAsARefusedRemoval(bool refused, params int[] numbers)
+        => Assert.Equal(refused, SqlErrors.IsRemovalRefused(numbers.Select(n => new SqlErrorInfo(n, ""))));
+
+    [Theory]
     [InlineData(3211, "10 percent processed.", 10)]
     [InlineData(3211, "100 percent processed.", 100)]
     [InlineData(3211, "5 Prozent verarbeitet.", 5)]

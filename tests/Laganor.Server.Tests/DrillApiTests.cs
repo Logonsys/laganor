@@ -172,6 +172,39 @@ public sealed class DrillApiTests
         Assert.Equal(["passed", "skipped"], report.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("outcome").GetString()));
     }
 
+    [Theory]
+    [InlineData(true, false, RestoreCodes.RemovalNotPermitted)]
+    [InlineData(false, true, RestoreCodes.CheckNotPermitted)]
+    public async Task ADrillTheSignInCannotFinishIsRefusedBeforeItRestores(bool canCheck, bool canRemove, string code)
+    {
+        await using var world = await CatalogAndRestoreApiTests.BackedUpWorldAsync();
+        world.Engine.RestoreFake.CanCheckCopy = canCheck;
+        world.Engine.RestoreFake.CanRemoveCopy = canRemove;
+
+        var operation = await DrillAsync(world);
+
+        Assert.Equal("failed", operation.GetProperty("state").GetString());
+        Assert.Equal(code, operation.GetProperty("errorCode").GetString());
+        Assert.Empty(world.Engine.RestoreFake.Restores);
+        Assert.Empty(world.Engine.RestoreFake.Existing);
+    }
+
+    [Fact]
+    public async Task ACopyThatCannotBeRemovedFailsTheNextDrillWithItsReason()
+    {
+        await using var world = await CatalogAndRestoreApiTests.BackedUpWorldAsync();
+        world.Engine.RestoreFake.DropFailure = new Laganor.Core.Engines.EngineOperationException(RestoreCodes.RemovalNotPermitted, "refused");
+
+        var left = await DrillAsync(world);
+        var next = await DrillAsync(world);
+
+        Assert.Equal(RestoreCodes.DrillDropFailed, left.GetProperty("errorCode").GetString());
+        Assert.Equal("drill-left", (await ReportAsync(world, left)).GetProperty("items")[0].GetProperty("condition").GetString());
+        Assert.Equal("failed", next.GetProperty("state").GetString());
+        Assert.Equal(RestoreCodes.RemovalNotPermitted, next.GetProperty("errorCode").GetString());
+        Assert.Single(world.Engine.RestoreFake.Restores);
+    }
+
     [Fact]
     public async Task ADrillThatRunsPastItsTimeLimitStopsRemovesItsCopyAndSaysSo()
     {

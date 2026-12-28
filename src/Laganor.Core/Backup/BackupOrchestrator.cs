@@ -23,6 +23,9 @@ namespace Laganor.Core.Backup;
 
 public sealed partial class BackupOrchestrator : IBackupOrchestrator
 {
+    private const string HeldDetail = "; the log backup stays in the staging folder and the next run uploads it";
+    private const string PendingDetail = "; the log backup is kept and the next run finishes it";
+
     private readonly IOptionsMonitor<LaganorOptions> _options;
     private readonly IDatabaseEngineRegistry _engines;
     private readonly IBackupEncryptor _encryptor;
@@ -263,6 +266,7 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
         var storages = new RunStorages(_storageProviders, selection.Usable);
         await using (storages.ConfigureAwait(false))
         {
+            await UploadHeldLogsAsync(run, settings, storages, cancellationToken).ConfigureAwait(false);
             var parallelism = Math.Clamp(job?.Parallelism ?? 1, 1, BackupJob.MaxParallelism);
             using var gate = new SemaphoreSlim(parallelism, parallelism);
             var tasks = new List<Task>(total);
@@ -400,7 +404,31 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
                 }
             }
 
-            result = await BackupUnitAsync(run, settings, storages, unit, index, total, attempt, cancellationToken).ConfigureAwait(false);
+            if (run.Unstored.TryGetValue(unit.Name, out var unstored))
+            {
+                try
+                {
+                    result = await UploadAsync(run, storages, unstored, _time.GetTimestamp(), index, total, attempt, cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception) when (cancellationToken.IsCancellationRequested)
+                {
+                    return null;
+                }
+                catch (Exception ex)
+                {
+                    LogDatabaseFailed(ex, run.Server.DisplayName, unit.Name, BackupPhase.Uploading);
+                    result = result! with { ErrorCode = ErrorCodeOf(ex), ErrorDetail = ex.Message };
+                }
+            }
+            else if (run.Unfinished.TryRemove(unit.Name, out var unfinished))
+            {
+                result = await ResumeUnitAsync(run, settings, storages, unit, unfinished, index, total, attempt, cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                result = await BackupUnitAsync(run, settings, storages, unit, index, total, attempt, cancellationToken).ConfigureAwait(false);
+            }
+
             if (result is null)
             {
                 return null;
@@ -438,7 +466,7 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
             IReadOnlyList<ChainCandidate> candidates;
             try
             {
-                (check, candidates) = await CheckChainAsync(run, settings.Engine, unit.Name, method, cancellationToken).ConfigureAwait(false);
+                (check, candidates) = await CheckChainAsync(run, settings.Engine, settings.Staging, unit.Name, method, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception) when (cancellationToken.IsCancellationRequested)
             {
@@ -507,7 +535,7 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
         return result is null || chainCode is null ? result : result with { ChainCode = chainCode };
     }
 
-    private async Task<(ChainCheckResult Result, IReadOnlyList<ChainCandidate> Candidates)> CheckChainAsync(RunContext run, IDatabaseEngine engine, string database, BackupMethod method, CancellationToken cancellationToken)
+    private async Task<(ChainCheckResult Result, IReadOnlyList<ChainCandidate> Candidates)> CheckChainAsync(RunContext run, IDatabaseEngine engine, StagingPathMap staging, string database, BackupMethod method, CancellationToken cancellationToken)
     {
         var kind = method.Kind;
         var unitKind = ArtifactNames.UnitKindOf(method.Unit);
@@ -518,22 +546,41 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
                 new CatalogQuery { SourceId = run.Server.Id, Unit = database, UnitKind = unitKind },
                 cancellationToken)
             .ConfigureAwait(false);
-        var candidates = ChainCandidates(entries.Where(e => string.Equals(e.Artifact.Unit, database, StringComparison.Ordinal)));
+        var ofUnit = entries.Where(e => string.Equals(e.Artifact.Unit, database, StringComparison.Ordinal)).ToList();
+        var candidates = ChainCandidates(ofUnit, run.Held.ContainsKey);
         var result = await chain.CheckAsync(
-                new ChainCheckRequest { Server = run.Server, Database = database, Kind = kind, Candidates = candidates },
+                new ChainCheckRequest { Server = run.Server, Database = database, Kind = kind, Staging = staging, Candidates = candidates },
                 cancellationToken)
             .ConfigureAwait(false);
+        if (kind == BackupKind.Log && !result.Intact && run.Waiting.ContainsKey(database))
+        {
+            result = ChainCheckResult.Broken(ChainCodes.BaseFailed);
+        }
+
+        if (kind == BackupKind.Log && result.ParentArtifactId is { } parent)
+        {
+            var needed = BackupChains.Of(ofUnit, _ => chain).NeedsOf(parent);
+            var lost = ofUnit
+                .Where(e => needed.Contains(e.Artifact.ArtifactId) && !run.Held.ContainsKey(e.Artifact.ArtifactId))
+                .GroupBy(e => e.Artifact.ArtifactId, StringComparer.Ordinal)
+                .Any(copies => copies.All(e => HeldLogs.IsUnstored(e.Copy)));
+            if (lost)
+            {
+                result = ChainCheckResult.Broken(ChainCodes.BaseFailed);
+            }
+        }
+
         return (result, candidates);
     }
 
-    public static IReadOnlyList<ChainCandidate> ChainCandidates(IEnumerable<CatalogEntry> entriesOfUnit)
+    public static IReadOnlyList<ChainCandidate> ChainCandidates(IEnumerable<CatalogEntry> entriesOfUnit, Func<string, bool>? held = null)
     {
         ArgumentNullException.ThrowIfNull(entriesOfUnit);
         return
         [
             .. entriesOfUnit
                 .GroupBy(e => e.Artifact.ArtifactId, StringComparer.Ordinal)
-                .Select(g => new ChainCandidate(ChainArtifact.From(g.First().Artifact), g.Any(e => e.Copy.State == CopyState.Committed)))
+                .Select(g => new ChainCandidate(ChainArtifact.From(g.First().Artifact), g.Any(e => e.Copy.State == CopyState.Committed) || held?.Invoke(g.Key) == true))
                 .OrderByDescending(c => c.Artifact.StartedUtc)
                 .ThenByDescending(c => c.Artifact.ArtifactId, StringComparer.Ordinal),
         ];
@@ -553,13 +600,31 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
         int attempt,
         CancellationToken cancellationToken)
     {
-        var options = settings.Options;
         var started = _time.GetTimestamp();
         var artifactStarted = _time.GetUtcNow();
         var phase = BackupPhase.BackingUp;
         var kindName = ArtifactNames.KindName(target.Method.Kind);
+        var artifactId = ArtifactKeys.NewArtifactId(artifactStarted);
+        var fileName = BackupFileName.Create(database, artifactStarted, target.Method.ArtifactExtension, artifactId);
+        var draft = new PendingLog
+        {
+            ArtifactId = artifactId,
+            SourceId = run.Server.Id,
+            EngineId = target.Engine.Id,
+            Unit = database,
+            UnitKind = target.Method.Unit,
+            FileName = fileName,
+            JobId = run.Job?.Id,
+            ParentArtifactId = target.Method.Kind == BackupKind.Full ? null : parentArtifactId,
+            StartedUtc = artifactStarted,
+            Compression = settings.Options.Backup.Compression,
+            TargetId = settings.Direct is null ? null : storages.Targets[0].Id,
+            StoredKey = settings.Direct is null
+                ? null
+                : ArtifactKeys.DataKey(ArtifactKeys.Folder(run.Server.EffectiveStoragePrefix, database, artifactId), fileName, encrypted: false),
+        };
+        var keeper = target.Method.Kind == BackupKind.Log ? new LogKeeper(target.Staging.AgentDirectory, draft, _time) : null;
         string? backupPath = null;
-        string? stagingPath = null;
 
         void Enter(BackupPhase next, long size = 0)
         {
@@ -569,251 +634,748 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
 
         try
         {
+            phase = BackupPhase.Encrypting;
+            var keyId = settings.Direct is null ? KeyFor(settings) : null;
             Enter(BackupPhase.BackingUp);
+            if (keeper is not null)
+            {
+                await keeper.BeginAsync().ConfigureAwait(false);
+            }
+
             var request = new BackupRequest
             {
                 Server = run.Server,
                 Database = database,
                 Method = target.Method,
                 Staging = target.Staging,
-                FileName = UniqueFileName(target.Staging.AgentDirectory, database, artifactStarted, target.Method.ArtifactExtension),
-                Compression = options.Backup.Compression,
+                FileName = fileName,
+                Compression = draft.Compression,
                 CopyOnly = copyOnly,
                 Parent = parentArtifact,
+                Taken = keeper is null ? null : keeper.TakenAsync,
                 BytesWritten = new InlineProgress<long>(bytes =>
                     run.Report(new BackupProgress(BackupPhase.BackingUp, database, index, total) { TransferredBytes = bytes, Kind = kindName, Attempt = attempt })),
             };
+            var local = keeper is null ? cancellationToken : CancellationToken.None;
+            BackupArtifact engineArtifact;
             if (settings.Direct is { } plan)
             {
-                return await BackupDirectAsync(run, settings, plan, request, target, storages, parentArtifactId, copyOnly, artifactStarted, started, database, index, total, attempt, kindName, Enter, cancellationToken)
+                request = request with
+                {
+                    Direct = new DirectWriteTarget(plan.Location, draft.StoredKey!) { NativeEncryptionCertificate = plan.Certificate, Verify = settings.Verify },
+                };
+                engineArtifact = await target.Engine.Backup.BackupAsync(request, null, cancellationToken).ConfigureAwait(false);
+                await RecordTakenAsync(run, keeper, engineArtifact).ConfigureAwait(false);
+                return await FinishDirectAsync(run, storages.Targets[0], storages, draft, target.Method.Kind, engineArtifact, copyOnly, null, keeper, started, index, total, attempt, Enter, local)
                     .ConfigureAwait(false);
             }
 
             Directory.CreateDirectory(target.Staging.AgentDirectory);
-            stagingPath = request.AgentPath;
+            backupPath = request.AgentPath;
             var backupPercent = new InlineProgress<int>(p =>
                 run.Report(new BackupProgress(BackupPhase.BackingUp, database, index, total) { Percent = p, Kind = kindName, Attempt = attempt }));
-            var engineArtifact = await target.Engine.Backup.BackupAsync(request, backupPercent, cancellationToken)
-                .ConfigureAwait(false);
+            engineArtifact = await target.Engine.Backup.BackupAsync(request, backupPercent, cancellationToken).ConfigureAwait(false);
             backupPath = engineArtifact.Path;
-            var staged = new StagedArtifact(run.Server, target.Staging, backupPath)
-            {
-                Metadata = engineArtifact.Metadata,
-                UnitKind = ArtifactNames.UnitKindOf(target.Method.Unit),
-            };
-            try
-            {
-                if (settings.Verify && target.Engine.Capabilities.SupportsNativeVerify)
-                {
-                    Enter(BackupPhase.Verifying);
-                    await target.Engine.Backup.VerifyAsync(staged, cancellationToken)
-                        .ConfigureAwait(false);
-                }
-            }
-            finally
-            {
-                await target.Engine.Backup.ReleaseAsync(staged, CancellationToken.None).ConfigureAwait(false);
-            }
-
-            long? decodedSize = null;
-            if (options.Backup.Compression && !engineArtifact.Compressed)
-            {
-                Enter(BackupPhase.Compressing);
-                decodedSize = new FileInfo(backupPath).Length;
-                backupPath = await ContentCompression.CompressAsync(backupPath, cancellationToken).ConfigureAwait(false);
-            }
-
-            Enter(BackupPhase.Hashing);
-            var (sha256, plainSize) = await ComputeSha256Async(backupPath, cancellationToken).ConfigureAwait(false);
-
-            Enter(BackupPhase.Encrypting);
-            KeyId? keyId = null;
-            if (options.Encryption.Enabled)
-            {
-                keyId = _encryptor.ActiveKeyId
-                    ?? throw new BackupEncryptionException(
-                        BackupEncryptionErrors.NoActiveKey,
-                        "The keyring has no active key to encrypt with.");
-            }
-
-            var metadata = MetadataOf(engineArtifact);
-            var partName = Path.GetFileName(backupPath);
-            var artifact = new CatalogArtifact
-            {
-                ArtifactId = ArtifactKeys.NewArtifactId(artifactStarted),
-                SourceId = run.Server.Id,
-                EngineId = target.Engine.Id,
-                Unit = database,
-                UnitKind = ArtifactNames.UnitKindOf(target.Method.Unit),
-                BackupKind = kindName,
-                StartedUtc = artifactStarted,
-                FinishedUtc = _time.GetUtcNow(),
-                PlaintextSize = plainSize,
-                PlaintextSha256 = sha256,
-                Encrypted = keyId is not null,
-                KeyId = keyId?.ToString(),
-                ChunkSize = keyId is null ? null : options.Encryption.ChunkSize,
-                ProductVersion = ProductInfo.Version,
-                ParentArtifactId = target.Method.Kind == BackupKind.Full ? null : parentArtifactId,
-                CopyOnly = engineArtifact.CopyOnly ?? copyOnly ?? false,
-                JobId = run.Job?.Id,
-                EngineMetadata = metadata.ToJsonString(),
-                Parts = [new ArtifactPart(partName, plainSize, sha256) { DecodedSize = decodedSize }],
-            };
-            await _catalog.UpsertArtifactAsync(artifact, cancellationToken).ConfigureAwait(false);
-
-            var upload = new ArtifactUpload
-            {
-                Artifact = artifact,
-                StagingPath = backupPath,
-                PartName = partName,
-                Folder = ArtifactKeys.Folder(run.Server.EffectiveStoragePrefix, database, artifact.ArtifactId),
-                Encryptor = keyId is null ? null : _encryptor,
-                KeyId = keyId,
-                ChunkSize = options.Encryption.ChunkSize,
-                EngineMetadata = metadata,
-            };
-            Enter(BackupPhase.Uploading, upload.ExpectedCiphertextSize);
-            var publisher = new CopyPublisher(_catalog, _time, Jitter, _logger);
-            var copies = await Task.WhenAll(storages.Targets.Select(storageTarget => PublishCopyAsync(
-                    run, publisher, upload, storageTarget, storages, _throttles.For(storageTarget), database, index, total, kindName, cancellationToken)))
-                .ConfigureAwait(false);
-            FileCleanup.TryDelete(backupPath);
-
-            var first = copies.FirstOrDefault(c => c.Status == BackupCopyStatus.Committed);
-            var stored = copies.Any(c => c.Status == BackupCopyStatus.Committed);
-            var failed = copies.Where(c => c.Status == BackupCopyStatus.Failed).ToList();
-            var result = new BackupResult
-            {
-                Database = database,
-                Status = BackupStatus.Success,
-                BackupPath = backupPath,
-                PlainSha256 = sha256,
-                ArtifactId = artifact.ArtifactId,
-                StorageObjectId = first is null ? null : $"{first.TargetId}:{first.DataObjectKey}",
-                StorageObjectName = first?.DataObjectKey is { } key ? StorageKey.NameOf(key) : null,
-                SizeBytes = plainSize,
-                Duration = _time.GetElapsedTime(started),
-                Copies = copies,
-                BackupKind = kindName,
-            };
-
-            if (failed.Count > 0)
-            {
-                var detail = string.Join("; ", failed.Select(c => $"{c.TargetId}: {c.ErrorCode}"));
-                LogCopiesFailed(run.Server.DisplayName, database, detail);
-                run.Report(new BackupProgress(BackupPhase.Failed, database, index, total)
-                {
-                    Code = BackupProgressCode.CopyFailed,
-                    Detail = detail,
-                    Kind = kindName,
-                    Attempt = attempt,
-                });
-                return result with
-                {
-                    Status = stored ? BackupStatus.Partial : BackupStatus.Failed,
-                    FailedPhase = BackupPhase.Uploading,
-                    ErrorCode = BackupErrorCodes.CopyFailed,
-                    ErrorDetail = detail,
-                };
-            }
-
-            run.Report(new BackupProgress(BackupPhase.Done, database, index, total, plainSize) { Kind = kindName, Attempt = attempt });
-            return result;
+            await RecordTakenAsync(run, keeper, engineArtifact).ConfigureAwait(false);
+            var upload = await FinishAsync(run, settings, draft, target.Method.Kind, engineArtifact, copyOnly, null, keyId, keeper, phase => Enter(phase), local).ConfigureAwait(false);
+            phase = BackupPhase.Uploading;
+            (backupPath, keeper) = (null, null);
+            return await UploadAsync(run, storages, upload, started, index, total, attempt, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
-            FileCleanup.TryDelete(backupPath);
-            FileCleanup.TryDelete(stagingPath);
+            Discard();
             return null;
         }
         catch (Exception ex)
         {
+            return FailedUnit(run, ex, database, phase, kindName, started, index, total, attempt, Discard());
+        }
+
+        bool Discard()
+        {
+            if (keeper is { Reported: true })
+            {
+                run.Unfinished[database] = keeper.Log;
+                run.Waiting.TryAdd(database, 0);
+                LogLogUnfinished(run.Server.DisplayName, database, fileName);
+                return true;
+            }
+
+            keeper?.Drop();
             FileCleanup.TryDelete(backupPath);
-            FileCleanup.TryDelete(stagingPath);
-            LogDatabaseFailed(ex, run.Server.DisplayName, database, phase);
-            run.Report(new BackupProgress(BackupPhase.Failed, database, index, total)
+            if (backupPath is not null)
             {
-                Code = BackupProgressCode.DatabaseFailed,
-                Detail = ex.Message,
-                Kind = kindName,
-                Attempt = attempt,
-            });
-            return new BackupResult
-            {
-                Database = database,
-                Status = BackupStatus.Failed,
-                FailedPhase = phase,
-                ErrorCode = ErrorCodeOf(ex),
-                ErrorDetail = ex.Message,
-                Duration = _time.GetElapsedTime(started),
-                BackupKind = kindName,
-            };
+                FileCleanup.TryDelete(backupPath + ContentCompression.ZstdSuffix);
+            }
+
+            return false;
         }
     }
 
-    private async Task<BackupResult> BackupDirectAsync(
+    private BackupResult FailedUnit(RunContext run, Exception exception, string database, BackupPhase phase, string kindName, long started, int index, int total, int attempt, bool kept)
+    {
+        LogDatabaseFailed(exception, run.Server.DisplayName, database, phase);
+        run.Report(new BackupProgress(BackupPhase.Failed, database, index, total)
+        {
+            Code = BackupProgressCode.DatabaseFailed,
+            Detail = exception.Message,
+            Kind = kindName,
+            Attempt = attempt,
+        });
+        return new BackupResult
+        {
+            Database = database,
+            Status = BackupStatus.Failed,
+            FailedPhase = phase,
+            ErrorCode = ErrorCodeOf(exception),
+            ErrorDetail = kept ? exception.Message + PendingDetail : exception.Message,
+            Duration = _time.GetElapsedTime(started),
+            BackupKind = kindName,
+        };
+    }
+
+    private KeyId? KeyFor(RunSettings settings)
+        => !settings.Options.Encryption.Enabled
+            ? null
+            : _encryptor.ActiveKeyId
+              ?? throw new BackupEncryptionException(BackupEncryptionErrors.NoActiveKey, "The keyring has no active key to encrypt with.");
+
+    private async Task RecordTakenAsync(RunContext run, LogKeeper? keeper, BackupArtifact artifact)
+    {
+        if (keeper is not { Reported: true })
+        {
+            return;
+        }
+
+        try
+        {
+            await keeper.TakenAsync(artifact with { OnServer = false, Unconfirmed = false }).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LogPendingLogFailed(ex, run.Server.DisplayName, keeper.Log.Unit, keeper.Log.FileName);
+        }
+    }
+
+    private async Task<ArtifactUpload> FinishAsync(
         RunContext run,
         RunSettings settings,
-        DirectWritePlan plan,
-        BackupRequest request,
-        EngineTarget target,
-        RunStorages storages,
-        string? parentArtifactId,
+        PendingLog draft,
+        BackupKind kind,
+        BackupArtifact engineArtifact,
         bool? copyOnly,
-        DateTimeOffset artifactStarted,
-        long started,
-        string database,
+        DateTimeOffset? finishedUtc,
+        KeyId? keyId,
+        LogKeeper? keeper,
+        Action<BackupPhase> enter,
+        CancellationToken cancellationToken)
+    {
+        var options = settings.Options;
+        var path = engineArtifact.Path;
+        long? decodedSize = null;
+        if (keeper is not null && !File.Exists(path) && File.Exists(path + ContentCompression.ZstdSuffix))
+        {
+            path += ContentCompression.ZstdSuffix;
+            decodedSize = keeper.Log.DecodedSize;
+        }
+        else
+        {
+            var staged = new StagedArtifact(run.Server, settings.Staging, path)
+            {
+                Metadata = engineArtifact.Metadata,
+                UnitKind = ArtifactNames.UnitKindOf(draft.UnitKind),
+            };
+            try
+            {
+                if (settings.Verify && settings.Engine.Capabilities.SupportsNativeVerify)
+                {
+                    enter(BackupPhase.Verifying);
+                    await settings.Engine.Backup.VerifyAsync(staged, cancellationToken).ConfigureAwait(false);
+                }
+            }
+            finally
+            {
+                await settings.Engine.Backup.ReleaseAsync(staged, CancellationToken.None).ConfigureAwait(false);
+            }
+
+            if (draft.Compression && !engineArtifact.Compressed)
+            {
+                enter(BackupPhase.Compressing);
+                try
+                {
+                    var size = new FileInfo(path).Length;
+                    if (keeper is not null)
+                    {
+                        await keeper.CompressingAsync(size).ConfigureAwait(false);
+                    }
+
+                    path = await ContentCompression.CompressAsync(path, cancellationToken).ConfigureAwait(false);
+                    decodedSize = size;
+                }
+                catch (IOException ex) when (keeper is not null && File.Exists(path))
+                {
+                    LogStoredUncompressed(ex, run.Server.DisplayName, draft.Unit);
+                }
+            }
+        }
+
+        enter(BackupPhase.Hashing);
+        var (sha256, size256) = await ComputeSha256Async(path, cancellationToken).ConfigureAwait(false);
+        enter(BackupPhase.Encrypting);
+        var metadata = MetadataOf(engineArtifact);
+        var partName = Path.GetFileName(path);
+        var artifact = ArtifactOf(run, draft, kind, engineArtifact, copyOnly, finishedUtc, metadata) with
+        {
+            PlaintextSize = size256,
+            PlaintextSha256 = sha256,
+            Encrypted = keyId is not null,
+            KeyId = keyId?.ToString(),
+            ChunkSize = keyId is null ? null : options.Encryption.ChunkSize,
+            Parts = [new ArtifactPart(partName, size256, sha256) { DecodedSize = decodedSize }],
+        };
+        await _catalog.UpsertArtifactAsync(artifact, cancellationToken).ConfigureAwait(false);
+        return new ArtifactUpload
+        {
+            Artifact = artifact,
+            StagingPath = path,
+            PartName = partName,
+            Folder = ArtifactKeys.Folder(run.Server.EffectiveStoragePrefix, draft.Unit, artifact.ArtifactId),
+            Encryptor = keyId is null ? null : _encryptor,
+            KeyId = keyId,
+            ChunkSize = options.Encryption.ChunkSize,
+            EngineMetadata = metadata,
+            PendingFile = keeper?.File,
+        };
+    }
+
+    private CatalogArtifact ArtifactOf(RunContext run, PendingLog draft, BackupKind kind, BackupArtifact engineArtifact, bool? copyOnly, DateTimeOffset? finishedUtc, JsonObject metadata)
+        => new()
+        {
+            ArtifactId = draft.ArtifactId,
+            SourceId = run.Server.Id,
+            EngineId = draft.EngineId,
+            Unit = draft.Unit,
+            UnitKind = ArtifactNames.UnitKindOf(draft.UnitKind),
+            BackupKind = ArtifactNames.KindName(kind),
+            StartedUtc = draft.StartedUtc,
+            FinishedUtc = finishedUtc ?? _time.GetUtcNow(),
+            ProductVersion = ProductInfo.Version,
+            ParentArtifactId = draft.ParentArtifactId,
+            CopyOnly = engineArtifact.CopyOnly ?? copyOnly ?? false,
+            JobId = draft.JobId,
+            EngineMetadata = metadata.ToJsonString(),
+        };
+
+    private async Task<BackupResult?> ResumeUnitAsync(
+        RunContext run,
+        RunSettings settings,
+        RunStorages storages,
+        PlannedUnit unit,
+        PendingLog log,
         int index,
         int total,
         int attempt,
-        string kindName,
-        Action<BackupPhase, long> enter,
         CancellationToken cancellationToken)
     {
-        var artifactId = ArtifactKeys.NewArtifactId(artifactStarted);
-        var folder = ArtifactKeys.Folder(run.Server.EffectiveStoragePrefix, database, artifactId);
-        var partName = request.FileName;
-        var key = ArtifactKeys.DataKey(folder, partName, encrypted: false);
-        var direct = request with
+        var started = _time.GetTimestamp();
+        var phase = BackupPhase.BackingUp;
+        var kindName = ArtifactNames.LogBackup;
+
+        void Enter(BackupPhase next, long size = 0)
         {
-            Direct = new DirectWriteTarget(plan.Location, key) { NativeEncryptionCertificate = plan.Certificate, Verify = settings.Verify },
-            Compression = settings.Options.Backup.Compression,
+            phase = next;
+            run.Report(new BackupProgress(next, unit.Name, index, total, size) { Kind = kindName, Attempt = attempt });
+        }
+
+        try
+        {
+            Enter(BackupPhase.BackingUp);
+            var resumed = await ResumeAsync(run, settings, storages, log, cancellationToken).ConfigureAwait(false);
+            if (resumed is var (keeper, artifact))
+            {
+                if (log.StoredKey is not null)
+                {
+                    return await FinishDirectAsync(run, TargetOf(storages, log), storages, keeper.Log, BackupKind.Log, artifact, null, keeper.Log.TakenUtc, keeper, started, index, total, attempt, Enter, CancellationToken.None)
+                        .ConfigureAwait(false);
+                }
+
+                var upload = await FinishAsync(run, settings, keeper.Log, BackupKind.Log, artifact, null, keeper.Log.TakenUtc, KeyFor(settings), keeper, next => Enter(next), CancellationToken.None).ConfigureAwait(false);
+                phase = BackupPhase.Uploading;
+                return await UploadAsync(run, storages, upload, started, index, total, attempt, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch (Exception) when (cancellationToken.IsCancellationRequested)
+        {
+            return null;
+        }
+        catch (Exception ex)
+        {
+            run.Unfinished[unit.Name] = PendingLogs.Read(settings.Staging.AgentDirectory).FirstOrDefault(l => string.Equals(l.ArtifactId, log.ArtifactId, StringComparison.Ordinal)) ?? log;
+            return FailedUnit(run, ex, unit.Name, phase, kindName, started, index, total, attempt, kept: true);
+        }
+
+        run.Waiting.TryRemove(unit.Name, out _);
+        return await BackupUnitAsync(run, settings, storages, unit, index, total, attempt, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static StorageTarget TargetOf(RunStorages storages, PendingLog log)
+        => storages.Targets.FirstOrDefault(t => string.Equals(t.Id, log.TargetId, StringComparison.Ordinal))
+           ?? throw new StorageException(StorageErrorKind.Permanent, StorageErrorCodes.TargetNotFound, $"Storage target '{log.TargetId}', which holds the log backup, is not a target of this run.");
+
+    private async Task<(LogKeeper Keeper, BackupArtifact Artifact)?> ResumeAsync(RunContext run, RunSettings settings, RunStorages storages, PendingLog log, CancellationToken cancellationToken)
+    {
+        var keeper = new LogKeeper(settings.Staging.AgentDirectory, log, _time) { Reported = true };
+        var engine = settings.Engine;
+        var path = settings.Staging.AgentPath(log.FileName);
+        var direct = log.StoredKey is { } key
+            ? new DirectWriteTarget(
+                _storageProviders.DescribeForServerWrite(TargetOf(storages, log))
+                    ?? throw new EngineOperationException(BackupErrorCodes.DirectWriteUnavailable, $"Storage target '{log.TargetId}' does not take direct writes any more."),
+                key)
+            {
+                Verify = settings.Verify,
+            }
+            : null;
+        var artifact = log.Artifact is { OnServer: false, Unconfirmed: false } known
+            ? known with { Path = direct is null ? path : "" }
+            : await engine.Backup.CollectAsync(
+                    new BackupRequest
+                    {
+                        Server = run.Server,
+                        Database = log.Unit,
+                        Method = engine.Capabilities.FindMethod(BackupKind.Log, log.UnitKind)
+                            ?? throw new EngineOperationException(EngineErrorCodes.CapabilityNotSupported, $"Database engine '{engine.Id}' takes no log backups of {log.UnitKind}."),
+                        Staging = settings.Staging,
+                        FileName = log.FileName,
+                        Compression = log.Compression,
+                        Direct = direct,
+                        Taken = keeper.TakenAsync,
+                    },
+                    log.Artifact,
+                    cancellationToken)
+                .ConfigureAwait(false);
+        if (artifact is not null && (direct is not null || File.Exists(path) || File.Exists(path + ContentCompression.ZstdSuffix)))
+        {
+            await RecordTakenAsync(run, keeper, artifact).ConfigureAwait(false);
+            return (keeper, artifact);
+        }
+
+        if (artifact is not null)
+        {
+            LogPendingLogGone(run.Server.DisplayName, log.Unit, path);
+        }
+
+        if (direct is null)
+        {
+            FileCleanup.TryDelete(path);
+        }
+
+        keeper.Drop();
+        return null;
+    }
+
+    private async Task FinishPendingLogsAsync(RunContext run, RunSettings settings, RunStorages storages, CancellationToken cancellationToken)
+    {
+        var pending = PendingLogs.Read(settings.Staging.AgentDirectory)
+            .Where(l => string.Equals(l.SourceId, run.Server.Id, StringComparison.Ordinal) && string.Equals(l.EngineId, settings.Engine.Id, StringComparison.Ordinal));
+        foreach (var ofJob in pending.GroupBy(l => l.JobId, StringComparer.Ordinal))
+        {
+            var allowed = MayFinish(run, ofJob.Key, out var takenOver);
+            using (takenOver)
+            {
+                foreach (var log in ofJob)
+                {
+                    try
+                    {
+                        if (allowed && await FinishPendingLogAsync(run, settings, storages, log, cancellationToken).ConfigureAwait(false))
+                        {
+                            continue;
+                        }
+                    }
+                    catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+                    {
+                        LogPendingLogFailed(ex, run.Server.DisplayName, log.Unit, log.FileName);
+                    }
+
+                    if (!allowed || !await GiveUpAsync(run, settings, log, cancellationToken).ConfigureAwait(false))
+                    {
+                        run.Waiting.TryAdd(log.Unit, 0);
+                    }
+                }
+            }
+        }
+    }
+
+    private async Task<bool> GiveUpAsync(RunContext run, RunSettings settings, PendingLog log, CancellationToken cancellationToken)
+    {
+        if (!RetentionPlanner.IsLocalFileExpired(log.StartedUtc, settings.Options.Retention, _time.GetUtcNow()))
+        {
+            return false;
+        }
+
+        var entries = await _catalog.ListAsync(
+                new CatalogQuery { SourceId = log.SourceId, Unit = log.Unit, UnitKind = ArtifactNames.UnitKindOf(log.UnitKind), States = [CopyState.Committed] },
+                cancellationToken)
+            .ConfigureAwait(false);
+        if (!entries.Any(e => string.Equals(e.Artifact.Unit, log.Unit, StringComparison.Ordinal)
+                              && ArtifactNames.KindOf(e.Artifact.BackupKind) == BackupKind.Full
+                              && e.Artifact.StartedUtc > log.StartedUtc))
+        {
+            return false;
+        }
+
+        var path = settings.Staging.AgentPath(log.FileName);
+        LogPendingLogGivenUp(run.Server.DisplayName, log.Unit, log.FileName);
+        if (log.StoredKey is null)
+        {
+            await settings.Engine.Backup.ReleaseAsync(new StagedArtifact(run.Server, settings.Staging, path), CancellationToken.None).ConfigureAwait(false);
+            FileCleanup.TryDelete(path);
+            FileCleanup.TryDelete(path + ContentCompression.ZstdSuffix);
+        }
+
+        PendingLogs.Delete(settings.Staging.AgentDirectory, log.FileName);
+        return true;
+    }
+
+    private async Task<bool> FinishPendingLogAsync(RunContext run, RunSettings settings, RunStorages storages, PendingLog log, CancellationToken cancellationToken)
+    {
+        var directory = settings.Staging.AgentDirectory;
+        var copies = await _catalog.GetCopiesAsync(log.ArtifactId, cancellationToken).ConfigureAwait(false);
+        if (copies.Any(c => c.State == CopyState.Committed) || (copies.Count > 0 && log.StoredKey is null))
+        {
+            PendingLogs.Delete(directory, log.FileName);
+            return true;
+        }
+
+        if (await ResumeAsync(run, settings, storages, log, cancellationToken).ConfigureAwait(false) is not var (keeper, artifact))
+        {
+            return true;
+        }
+
+        var finished = keeper.Log.TakenUtc ?? log.StartedUtc;
+        if (log.StoredKey is not null)
+        {
+            var result = await FinishDirectAsync(run, TargetOf(storages, log), storages, keeper.Log, BackupKind.Log, artifact, null, finished, keeper, _time.GetTimestamp(), 0, 0, 1, null, cancellationToken).ConfigureAwait(false);
+            if (result.Status == BackupStatus.Success)
+            {
+                LogHeldLogStored(run.Server.DisplayName, log.Unit, log.ArtifactId);
+            }
+            else
+            {
+                run.Held.TryAdd(log.ArtifactId, 0);
+            }
+
+            return true;
+        }
+
+        var upload = await FinishAsync(run, settings, keeper.Log, BackupKind.Log, artifact, null, finished, KeyFor(settings), keeper, _ => { }, cancellationToken).ConfigureAwait(false);
+        await RecordUnstoredAsync(storages, upload, []).ConfigureAwait(false);
+        keeper.Drop();
+        return true;
+    }
+
+    private bool MayFinish(RunContext run, string? jobId, out IDisposable? takenOver)
+    {
+        takenOver = null;
+        if (string.Equals(jobId, run.Job?.Id, StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        if (run.Server.Jobs.Any(j => j.Enabled && string.Equals(j.Id, jobId, StringComparison.Ordinal)))
+        {
+            return false;
+        }
+
+        takenOver = _runLock.TryAcquire(run.Server.Id, jobId);
+        return takenOver is not null;
+    }
+
+    private async Task<BackupResult> UploadAsync(
+        RunContext run,
+        RunStorages storages,
+        ArtifactUpload upload,
+        long started,
+        int index,
+        int total,
+        int attempt,
+        CancellationToken cancellationToken)
+    {
+        var artifact = upload.Artifact;
+        var database = artifact.Unit;
+        var kindName = artifact.BackupKind;
+        var expected = upload.ExpectedCiphertextSize;
+        run.Report(new BackupProgress(BackupPhase.Uploading, database, index, total, expected) { Kind = kindName, Attempt = attempt });
+        var publisher = new CopyPublisher(_catalog, _time, Jitter, _logger);
+        BackupCopyResult[] copies = [];
+        var kept = false;
+        try
+        {
+            copies = await Task.WhenAll(storages.Targets.Select(storageTarget => PublishCopyAsync(
+                    publisher, upload, storageTarget, storages, _throttles.For(storageTarget), ProgressOn(storageTarget), cancellationToken)))
+                .ConfigureAwait(false);
+        }
+        finally
+        {
+            kept = await KeepUnstoredLogAsync(run, storages, upload, copies).ConfigureAwait(false);
+            if (!kept)
+            {
+                FileCleanup.TryDelete(upload.StagingPath);
+                FileCleanup.TryDelete(upload.PendingFile);
+            }
+        }
+
+        IProgress<long> ProgressOn(StorageTarget storageTarget) => new InlineProgress<long>(bytes =>
+            run.Report(new BackupProgress(BackupPhase.Uploading, database, index, total, expected)
+            {
+                TargetId = storageTarget.Id,
+                TransferredBytes = bytes,
+                Percent = expected > 0 ? (int)Math.Clamp(bytes * 100 / expected, 0, 100) : 100,
+                Kind = kindName,
+            }));
+
+        var first = copies.FirstOrDefault(c => c.Status == BackupCopyStatus.Committed);
+        var stored = copies.Any(c => c.Status == BackupCopyStatus.Committed);
+        var failed = copies.Where(c => c.Status == BackupCopyStatus.Failed).ToList();
+        var result = new BackupResult
+        {
+            Database = database,
+            Status = BackupStatus.Success,
+            BackupPath = upload.StagingPath,
+            PlainSha256 = artifact.PlaintextSha256,
+            ArtifactId = artifact.ArtifactId,
+            StorageObjectId = first is null ? null : $"{first.TargetId}:{first.DataObjectKey}",
+            StorageObjectName = first?.DataObjectKey is { } key ? StorageKey.NameOf(key) : null,
+            SizeBytes = artifact.PlaintextSize,
+            Duration = _time.GetElapsedTime(started),
+            Copies = copies,
+            BackupKind = kindName,
         };
-        var engineArtifact = await target.Engine.Backup.BackupAsync(direct, null, cancellationToken).ConfigureAwait(false);
-        var storageTarget = storages.Targets[0];
+
+        if (failed.Count > 0)
+        {
+            var detail = string.Join("; ", failed.Select(c => $"{c.TargetId}: {c.ErrorCode}"));
+            LogCopiesFailed(run.Server.DisplayName, database, detail);
+            run.Report(new BackupProgress(BackupPhase.Failed, database, index, total)
+            {
+                Code = BackupProgressCode.CopyFailed,
+                Detail = detail,
+                Kind = kindName,
+                Attempt = attempt,
+            });
+            return result with
+            {
+                Status = stored ? BackupStatus.Partial : BackupStatus.Failed,
+                FailedPhase = BackupPhase.Uploading,
+                ErrorCode = BackupErrorCodes.CopyFailed,
+                ErrorDetail = kept ? detail + HeldDetail : detail,
+            };
+        }
+
+        run.Report(new BackupProgress(BackupPhase.Done, database, index, total, artifact.PlaintextSize) { Kind = kindName, Attempt = attempt });
+        return result;
+    }
+
+    private async Task<bool> KeepUnstoredLogAsync(RunContext run, RunStorages storages, ArtifactUpload upload, IReadOnlyCollection<BackupCopyResult> copies)
+    {
+        var artifact = upload.Artifact;
+        run.Unstored.TryRemove(artifact.Unit, out _);
+        if (artifact.BackupKind != ArtifactNames.LogBackup || copies.Any(c => c.Status == BackupCopyStatus.Committed))
+        {
+            return false;
+        }
+
+        try
+        {
+            if (await RecordUnstoredAsync(storages, upload, copies).ConfigureAwait(false))
+            {
+                return false;
+            }
+
+            FileCleanup.TryDelete(upload.PendingFile);
+        }
+        catch (Exception ex)
+        {
+            LogHeldLogsFailed(ex, run.Server.DisplayName);
+        }
+
+        if (!OnlyThisFileFailed(copies))
+        {
+            run.Held.TryAdd(artifact.ArtifactId, 0);
+        }
+
+        run.Unstored[artifact.Unit] = upload;
+        LogLogHeld(run.Server.DisplayName, artifact.Unit, artifact.ArtifactId);
+        return true;
+    }
+
+    private async Task<bool> RecordUnstoredAsync(RunStorages storages, ArtifactUpload upload, IReadOnlyCollection<BackupCopyResult> copies)
+    {
+        var recorded = await _catalog.GetCopiesAsync(upload.Artifact.ArtifactId, CancellationToken.None).ConfigureAwait(false);
+        if (recorded.Any(c => c.State == CopyState.Committed))
+        {
+            return true;
+        }
+
+        var now = _time.GetUtcNow();
+        foreach (var target in storages.Targets.Where(t => recorded.All(c => !string.Equals(c.TargetId, t.Id, StringComparison.Ordinal))))
+        {
+            await _catalog.UpsertCopyAsync(
+                    new CatalogCopy
+                    {
+                        ArtifactId = upload.Artifact.ArtifactId,
+                        TargetId = target.Id,
+                        State = CopyState.Failed,
+                        ManifestKey = ArtifactKeys.ManifestKey(upload.Folder, upload.Encrypted),
+                        DataObjectKey = ArtifactKeys.DataKey(upload.Folder, upload.PartName, upload.Encrypted),
+                        ErrorCode = copies.FirstOrDefault(c => c.TargetId == target.Id)?.ErrorCode ?? BackupErrorCodes.Cancelled,
+                        CreatedUtc = now,
+                        StateChangedUtc = now,
+                    },
+                    CancellationToken.None)
+                .ConfigureAwait(false);
+        }
+
+        return false;
+    }
+
+    private static bool OnlyThisFileFailed(IReadOnlyCollection<BackupCopyResult> copies)
+        => copies.Count > 0 && copies.All(c => c.ErrorCode is StorageErrorCodes.ObjectTooLarge or StorageErrorCodes.IntegrityMismatch);
+
+    private async Task UploadHeldLogsAsync(RunContext run, RunSettings settings, RunStorages storages, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await FinishPendingLogsAsync(run, settings, storages, cancellationToken).ConfigureAwait(false);
+            var found = await HeldLogs.FindAsync(_catalog, run.Server.Id, settings.Staging.AgentDirectory, _engines.ArtifactExtensions, cancellationToken).ConfigureAwait(false);
+            var unreachable = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var ofJob in found.GroupBy(h => h.Artifact.JobId, StringComparer.Ordinal))
+            {
+                var allowed = MayFinish(run, ofJob.Key, out var takenOver);
+                using var release = takenOver;
+                foreach (var held in ofJob)
+                {
+                    if (!allowed || !await UploadHeldLogAsync(run, settings, storages, held, unreachable, cancellationToken).ConfigureAwait(false))
+                    {
+                        run.Held.TryAdd(held.Artifact.ArtifactId, 0);
+                    }
+                }
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            LogHeldLogsFailed(ex, run.Server.DisplayName);
+        }
+        catch (OperationCanceledException)
+        {
+            LogHeldLogsInterrupted(run.Server.DisplayName);
+        }
+    }
+
+    private async Task<bool> UploadHeldLogAsync(
+        RunContext run,
+        RunSettings settings,
+        RunStorages storages,
+        HeldLog held,
+        HashSet<string> unreachable,
+        CancellationToken cancellationToken)
+    {
+        var artifact = held.Artifact;
+        var recorded = storages.Targets.Where(t => held.Copies.Any(c => string.Equals(c.TargetId, t.Id, StringComparison.Ordinal))).ToList();
+        var targets = (recorded.Count > 0 ? recorded : storages.Targets).Where(t => !unreachable.Contains(t.Id)).ToList();
+        if (targets.Count == 0)
+        {
+            return false;
+        }
+
+        var (sha256, _) = await ComputeSha256Async(held.Path, cancellationToken).ConfigureAwait(false);
+        if (!string.Equals(sha256, artifact.PlaintextSha256, StringComparison.OrdinalIgnoreCase))
+        {
+            LogHeldLogChanged(run.Server.DisplayName, artifact.Unit, held.Path);
+            return true;
+        }
+
+        KeyId? keyId = null;
+        if (artifact.Encrypted || settings.Options.Encryption.Enabled)
+        {
+            keyId = _encryptor.ActiveKeyId;
+            if (keyId is null)
+            {
+                return false;
+            }
+
+            artifact = artifact with { Encrypted = true, KeyId = keyId.ToString(), ChunkSize = settings.Options.Encryption.ChunkSize };
+            await _catalog.UpsertArtifactAsync(artifact, cancellationToken).ConfigureAwait(false);
+        }
+
+        var upload = new ArtifactUpload
+        {
+            Artifact = artifact,
+            StagingPath = held.Path,
+            PartName = artifact.Parts[0].Name,
+            Folder = ArtifactKeys.Folder(run.Server.EffectiveStoragePrefix, artifact.Unit, artifact.ArtifactId),
+            Encryptor = keyId is null ? null : _encryptor,
+            KeyId = keyId,
+            ChunkSize = settings.Options.Encryption.ChunkSize,
+            EngineMetadata = JsonNode.Parse(artifact.EngineMetadata) as JsonObject ?? [],
+        };
+        var publisher = new CopyPublisher(_catalog, _time, Jitter, _logger);
+        var copies = await Task.WhenAll(targets.Select(t => PublishCopyAsync(publisher, upload, t, storages, _throttles.For(t), null, cancellationToken))).ConfigureAwait(false);
+        if (copies.Any(c => c.Status == BackupCopyStatus.Committed))
+        {
+            FileCleanup.TryDelete(held.Path);
+            LogHeldLogStored(run.Server.DisplayName, artifact.Unit, artifact.ArtifactId);
+            return true;
+        }
+
+        if (OnlyThisFileFailed(copies))
+        {
+            return true;
+        }
+
+        unreachable.UnionWith(copies.Select(c => c.TargetId));
+        return false;
+    }
+
+    private async Task<BackupResult> FinishDirectAsync(
+        RunContext run,
+        StorageTarget storageTarget,
+        RunStorages storages,
+        PendingLog draft,
+        BackupKind kind,
+        BackupArtifact engineArtifact,
+        bool? copyOnly,
+        DateTimeOffset? finishedUtc,
+        LogKeeper? keeper,
+        long started,
+        int index,
+        int total,
+        int attempt,
+        Action<BackupPhase, long>? enter,
+        CancellationToken cancellationToken)
+    {
+        var database = draft.Unit;
+        var kindName = ArtifactNames.KindName(kind);
+        var key = draft.StoredKey!;
         var storage = storages.Get(storageTarget);
-        enter(BackupPhase.Hashing, 0);
+        enter?.Invoke(BackupPhase.Hashing, 0);
         var (sha256, size) = await HashStoredAsync(storage, key, cancellationToken).ConfigureAwait(false);
         var metadata = MetadataOf(engineArtifact);
-        var artifact = new CatalogArtifact
+        var artifact = ArtifactOf(run, draft, kind, engineArtifact, copyOnly, finishedUtc, metadata) with
         {
-            ArtifactId = artifactId,
-            SourceId = run.Server.Id,
-            EngineId = target.Engine.Id,
-            Unit = database,
-            UnitKind = ArtifactNames.UnitKindOf(target.Method.Unit),
-            BackupKind = kindName,
-            StartedUtc = artifactStarted,
-            FinishedUtc = _time.GetUtcNow(),
             PlaintextSize = size,
             PlaintextSha256 = sha256,
-            Encrypted = false,
-            ProductVersion = ProductInfo.Version,
-            ParentArtifactId = target.Method.Kind == BackupKind.Full ? null : parentArtifactId,
-            CopyOnly = engineArtifact.CopyOnly ?? copyOnly ?? false,
-            JobId = run.Job?.Id,
-            EngineMetadata = metadata.ToJsonString(),
-            Parts = [new ArtifactPart(partName, size, sha256)],
+            Parts = [new ArtifactPart(draft.FileName, size, sha256)],
         };
         await _catalog.UpsertArtifactAsync(artifact, cancellationToken).ConfigureAwait(false);
-        enter(BackupPhase.Uploading, size);
+        enter?.Invoke(BackupPhase.Uploading, size);
         var upload = new ArtifactUpload
         {
             Artifact = artifact,
             StagingPath = "",
-            PartName = partName,
-            Folder = folder,
+            PartName = draft.FileName,
+            Folder = StorageKey.ParentOf(key),
             EngineMetadata = metadata,
         };
         var copy = await new CopyPublisher(_catalog, _time, Jitter, _logger)
@@ -824,7 +1386,7 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
             Database = database,
             Status = copy.Status == BackupCopyStatus.Committed ? BackupStatus.Success : BackupStatus.Failed,
             PlainSha256 = sha256,
-            ArtifactId = artifactId,
+            ArtifactId = draft.ArtifactId,
             StorageObjectId = $"{storageTarget.Id}:{key}",
             StorageObjectName = StorageKey.NameOf(key),
             SizeBytes = size,
@@ -834,11 +1396,31 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
         };
         if (copy.Status != BackupCopyStatus.Committed)
         {
-            run.Report(new BackupProgress(BackupPhase.Failed, database, index, total) { Code = BackupProgressCode.CopyFailed, Detail = copy.ErrorCode, Kind = kindName, Attempt = attempt });
-            return result with { FailedPhase = BackupPhase.Uploading, ErrorCode = BackupErrorCodes.CopyFailed, ErrorDetail = $"{storageTarget.Id}: {copy.ErrorCode}" };
+            if (enter is not null)
+            {
+                if (keeper is { Reported: true })
+                {
+                    run.Unfinished[database] = keeper.Log;
+                    run.Held.TryAdd(draft.ArtifactId, 0);
+                }
+                else
+                {
+                    keeper?.Drop();
+                }
+
+                run.Report(new BackupProgress(BackupPhase.Failed, database, index, total) { Code = BackupProgressCode.CopyFailed, Detail = copy.ErrorCode, Kind = kindName, Attempt = attempt });
+            }
+
+            var detail = $"{storageTarget.Id}: {copy.ErrorCode}";
+            return result with { FailedPhase = BackupPhase.Uploading, ErrorCode = BackupErrorCodes.CopyFailed, ErrorDetail = keeper is { Reported: true } ? detail + PendingDetail : detail };
         }
 
-        run.Report(new BackupProgress(BackupPhase.Done, database, index, total, size) { Kind = kindName, Attempt = attempt });
+        keeper?.Drop();
+        if (enter is not null)
+        {
+            run.Report(new BackupProgress(BackupPhase.Done, database, index, total, size) { Kind = kindName, Attempt = attempt });
+        }
+
         return result;
     }
 
@@ -853,31 +1435,13 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
         }
     }
 
-    internal static string UniqueFileName(string directory, string database, DateTimeOffset started, string extension)
-    {
-        for (var offset = 0; offset < 600; offset++)
-        {
-            var name = BackupFileName.Create(database, started.AddSeconds(offset), extension);
-            if (!File.Exists(Path.Combine(directory, name)))
-            {
-                return name;
-            }
-        }
-
-        return BackupFileName.Create(database, started, extension);
-    }
-
     private static async Task<BackupCopyResult> PublishCopyAsync(
-        RunContext run,
         CopyPublisher publisher,
         ArtifactUpload upload,
         StorageTarget storageTarget,
         RunStorages storages,
         IUploadThrottle? throttle,
-        string database,
-        int index,
-        int total,
-        string kindName,
+        IProgress<long>? progress,
         CancellationToken cancellationToken)
     {
         await Task.Yield();
@@ -895,15 +1459,6 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
             };
         }
 
-        var expected = upload.ExpectedCiphertextSize;
-        var progress = new InlineProgress<long>(bytes =>
-            run.Report(new BackupProgress(BackupPhase.Uploading, database, index, total, expected)
-            {
-                TargetId = storageTarget.Id,
-                TransferredBytes = bytes,
-                Percent = expected > 0 ? (int)Math.Clamp(bytes * 100 / expected, 0, 100) : 100,
-                Kind = kindName,
-            }));
         return await publisher.PublishAsync(upload, storageTarget, storage, throttle, progress, cancellationToken).ConfigureAwait(false);
     }
 
@@ -933,15 +1488,16 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
         JobScope? scope,
         BackupKind kind)
     {
-        var only = onlyUnits is { Count: > 0 } ? new HashSet<string>(onlyUnits, StringComparer.OrdinalIgnoreCase) : null;
-        var chosen = scope is { Mode: JobScopeMode.Chosen } ? new HashSet<string>(scope.Databases, StringComparer.OrdinalIgnoreCase) : null;
+        var listed = candidates.ToList();
+        var only = onlyUnits is { Count: > 0 } ? DatabaseNames.Resolve(onlyUnits, listed.Select(unit => unit.Name)) : null;
+        var chosen = scope is { Mode: JobScopeMode.Chosen } ? DatabaseNames.Resolve(scope.Databases, listed.Select(unit => unit.Name)) : null;
         var seen = new HashSet<(BackupUnit, string)>();
-        return candidates
+        return listed
             .Where(unit => only is null || only.Contains(unit.Name))
             .Where(unit => chosen is null || (unit.Unit == BackupUnit.Database && chosen.Contains(unit.Name)))
             .Where(unit => kind == BackupKind.Full || unit.Unit == BackupUnit.Database)
             .Where(unit => scope is not { Mode: JobScopeMode.Eligible } || unit.IneligibleReason(kind) is null)
-            .Where(unit => seen.Add((unit.Unit, unit.Name.ToUpperInvariant())))
+            .Where(unit => seen.Add((unit.Unit, unit.Name)))
             .Select(unit => (unit, method: unit.Unit == BackupUnit.Database ? databaseMethod : engine.Capabilities.FindMethod(BackupKind.Full, unit.Unit)))
             .Where(pair => pair.method is not null)
             .OrderBy(pair => pair.unit.Unit == BackupUnit.Globals ? 0 : 1)
@@ -1117,6 +1673,36 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
     [LoggerMessage(Level = LogLevel.Error, Message = "Backup of {Database} on {Server} was not stored on every target: {Detail}.")]
     private partial void LogCopiesFailed(string server, string database, string detail);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Log backup {Artifact} of {Database} on {Server} is not stored on any target; it stays in the staging folder and the next run uploads it.")]
+    private partial void LogLogHeld(string server, string database, string artifact);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Log backup {Artifact} of {Database} on {Server} was waiting in the staging folder and is now stored.")]
+    private partial void LogHeldLogStored(string server, string database, string artifact);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The log backup of {Database} on {Server} that waits in {File} is not the file that was written; it is not uploaded.")]
+    private partial void LogHeldLogChanged(string server, string database, string file);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The log backup {File} of {Database} on {Server} was taken but could not be finished; it is kept and the next run finishes it.")]
+    private partial void LogLogUnfinished(string server, string database, string file);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The unfinished log backup {File} of {Database} on {Server} could not be processed; it is kept.")]
+    private partial void LogPendingLogFailed(Exception exception, string server, string database, string file);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The log backup {File} of {Database} on {Server} could never be finished and a newer full backup is stored; it is removed.")]
+    private partial void LogPendingLogGivenUp(string server, string database, string file);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The unfinished log backup of {Database} on {Server} is gone; {File} does not exist any more.")]
+    private partial void LogPendingLogGone(string server, string database, string file);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The log backup of {Database} on {Server} could not be compressed; it is stored uncompressed.")]
+    private partial void LogStoredUncompressed(Exception exception, string server, string database);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The log backups of {Server} that wait in the staging folder could not be processed.")]
+    private partial void LogHeldLogsFailed(Exception exception, string server);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "The run of {Server} was stopped while it uploaded the log backups that wait in the staging folder.")]
+    private partial void LogHeldLogsInterrupted(string server);
+
     [LoggerMessage(Level = LogLevel.Warning, Message = "Backup run for {Server} found nothing to back up in its selection.")]
     private partial void LogNothingSelected(string server);
 
@@ -1160,6 +1746,33 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
     }
 
     private sealed record DirectWritePlan(ObjectStoreLocation Location, string? Certificate);
+
+    private sealed class LogKeeper(string directory, PendingLog log, TimeProvider time)
+    {
+        public PendingLog Log { get; private set; } = log;
+
+        public string File { get; } = PendingLogs.PathOf(directory, log.FileName);
+
+        public bool Reported { get; set; }
+
+        public Task BeginAsync() => PendingLogs.SaveAsync(directory, Log);
+
+        public Task TakenAsync(BackupArtifact artifact)
+        {
+            Reported = true;
+            return SaveAsync(Log with { Artifact = artifact, TakenUtc = Log.TakenUtc ?? time.GetUtcNow() });
+        }
+
+        public Task CompressingAsync(long size) => SaveAsync(Log with { DecodedSize = size });
+
+        public void Drop() => PendingLogs.Delete(directory, Log.FileName);
+
+        private async Task SaveAsync(PendingLog next)
+        {
+            await PendingLogs.SaveAsync(directory, next).ConfigureAwait(false);
+            Log = next;
+        }
+    }
 
     private sealed class RunStorages(IStorageProviderRegistry registry, IReadOnlyList<StorageTarget> targets) : IAsyncDisposable
     {
@@ -1214,6 +1827,14 @@ public sealed partial class BackupOrchestrator : IBackupOrchestrator
         IProgress<BackupProgress>? progress)
     {
         private readonly Lock _gate = new();
+
+        public ConcurrentDictionary<string, byte> Held { get; } = new(StringComparer.Ordinal);
+
+        public ConcurrentDictionary<string, ArtifactUpload> Unstored { get; } = new(StringComparer.Ordinal);
+
+        public ConcurrentDictionary<string, PendingLog> Unfinished { get; } = new(StringComparer.Ordinal);
+
+        public ConcurrentDictionary<string, byte> Waiting { get; } = new(StringComparer.Ordinal);
 
         public ServerProfile Server { get; } = server;
 

@@ -25,7 +25,7 @@
       <Mark href={brandHref} large />
       {#if hostName !== ''}<span class="mono host">{hostName}</span>{/if}
     </header>
-    <main class="card" class:wide-card={wide} id="main" tabindex="-1">
+    <main class={['card', { 'wide-card': wide }]} id="main" tabindex="-1">
       {@render children()}
     </main>
   </div>

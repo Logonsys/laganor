@@ -2847,6 +2847,24 @@
   <data name="core.restore-check-failed" xml:space="preserve">
     <value>The consistency check of the restored database found errors.</value>
   </data>
+  <data name="core.restore-check-not-permitted" xml:space="preserve">
+    <value>The sign-in is not allowed to run the consistency check on the restored database.</value>
+  </data>
+  <data name="core.restore-check-not-permitted.fix" xml:space="preserve">
+    <value>Check the database as an administrator, give the sign-in the permission (on SQL Server: sysadmin, or db_owner in the backed-up database), or turn the check off.</value>
+  </data>
+  <data name="core.restore-check-not-run" xml:space="preserve">
+    <value>The database was restored, but its consistency check did not run to the end.</value>
+  </data>
+  <data name="core.restore-check-not-run.fix" xml:space="preserve">
+    <value>Run the consistency check on the restored database by hand.</value>
+  </data>
+  <data name="core.restore-removal-not-permitted" xml:space="preserve">
+    <value>The sign-in is not allowed to remove the restored copy.</value>
+  </data>
+  <data name="core.restore-removal-not-permitted.fix" xml:space="preserve">
+    <value>Give the sign-in the permission to remove it (on SQL Server: dbcreator, or sysadmin when the drill also checks the copy), or run the drill on another server. Remove a copy that is still there by hand.</value>
+  </data>
   <data name="core.restore-drill-drop-failed" xml:space="preserve">
     <value>The restored copy of the drill could not be removed.</value>
   </data>
@@ -3064,7 +3082,7 @@
     <value>A file is missing on the share.</value>
   </data>
   <data name="core.share-file-missing.fix" xml:space="preserve">
-    <value>Check that the share and {serverPath} are the same folder.</value>
+    <value>Check that the share is the folder SQL Server writes to and that the share account may read its files.</value>
   </data>
   <data name="core.share-password-missing" xml:space="preserve">
     <value>The share password is not in the vault.</value>
@@ -3091,7 +3109,7 @@
     <value>{serverPath} is not inside {shareRoot}.</value>
   </data>
   <data name="core.share-folder-outside.fix" xml:space="preserve">
-    <value>Choose a folder inside {shareRoot}.</value>
+    <value>Choose a folder inside the shared folder.</value>
   </data>
   <data name="core.share-script-windows-only" xml:space="preserve">
     <value>The script is for SQL Server on Windows.</value>

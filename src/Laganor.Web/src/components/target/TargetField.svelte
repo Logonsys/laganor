@@ -106,7 +106,7 @@
         <span class="hint">{t('addTarget.connection.hostKeyNotPinned')}</span>
       {/if}
     {:else}
-      <input {id} type="text" class:mono={field.monospace} class:port={field.kind === 'number'} inputmode={field.kind === 'number' ? 'numeric' : undefined} autocomplete="off" spellcheck="false" value={text()} aria-invalid={problem !== null} oninput={(event) => update(event.currentTarget.value)} />
+      <input {id} type="text" class={{ mono: field.monospace, port: field.kind === 'number' }} inputmode={field.kind === 'number' ? 'numeric' : undefined} autocomplete="off" spellcheck="false" value={text()} aria-invalid={problem !== null} oninput={(event) => update(event.currentTarget.value)} />
     {/if}
     {#if field.hint}<span class="hint">{field.hint}</span>{/if}
   </div>

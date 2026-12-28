@@ -78,9 +78,10 @@
               <td><span class="mono">{run.targetDatabase}</span><span class="sub block">{run.targetSourceName}</span></td>
               <td class="wrap">
                 <span class="tx-{outcomeTone(run.outcome)} strong block">{t(`restores.outcome.${run.outcome}`)}{#if run.error != null && run.outcome !== 'succeeded'}{t('restores.reasonSeparator')}{run.error.message}{/if}</span>
+                {#if run.error?.fix != null && run.outcome !== 'succeeded'}<span class="sub block">{run.error.fix}</span>{/if}
                 {#if run.failedPhase != null}<span class="sub block">{t('restores.failedAt', { phase: t(`restore.phaseName.${run.failedPhase}`), step: run.failedStep ?? 1 })}</span>{/if}
                 {#if run.condition != null}<span class="block"><RichText template={t(conditionKey(run.condition))} mono={{ database: run.targetDatabase, source: run.database, time: formatUtc(run.restoredPointUtc) }} plain={{ server: run.targetSourceName }} /></span>{/if}
-                {#if run.checkOutcome === 'passed'}<span class="sub block">{t('restore.result.checkPassed')}</span>{:else if run.checkOutcome === 'failed'}<span class="tx-bad block">{i18n.plural('restore.result.checkFailed', run.checkErrors ?? 0)}</span>{/if}
+                {#if run.checkOutcome === 'passed'}<span class="sub block">{t('restore.result.checkPassed')}</span>{:else if run.checkOutcome === 'failed'}<span class="tx-bad block">{i18n.plural('restore.result.checkFailed', run.checkErrors ?? 0)}</span>{:else if run.checkOutcome === 'not-run'}<span class="tx-warn block">{t('restore.result.checkNotRun')}</span>{/if}
               </td>
               <td class="mono">{run.startedBy}</td>
               <td class="num">{duration(run)}</td>

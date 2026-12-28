@@ -262,7 +262,7 @@
 {#if toolbarCheckOutcome !== null}<div class="page-result"><ActionResult outcome={toolbarCheckOutcome} /></div>{/if}
 
 {#if page.notice !== null && page.notice.job === undefined}
-  {@const notice = page.notice}
+  {const notice = $derived(page.notice)}
   {#if notice.kind === 'blocked'}
     <div class="confirm-bar" role="alert">
       <div class="stack">

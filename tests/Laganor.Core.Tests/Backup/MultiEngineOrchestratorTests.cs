@@ -63,7 +63,7 @@ public sealed class MultiEngineOrchestratorTests : IDisposable
         Assert.Equal(FakeEngine.LogicalDumpId, report.EngineId);
         Assert.Equal(["catalog", "orders"], report.Results.Select(r => r.Database));
         Assert.All(report.Results, r =>
-            Assert.EndsWith("_20260701_020000Z" + FakeEngine.LogicalDumpExtension + BackupFileName.EncryptedSuffix, r.StorageObjectName, StringComparison.Ordinal));
+            Assert.EndsWith("_20260701_020000Z" + r.ArtifactId![^9..] + FakeEngine.LogicalDumpExtension + BackupFileName.EncryptedSuffix, r.StorageObjectName, StringComparison.Ordinal));
         Assert.All(Uploads(), u => Assert.Equal("shop", u.Prefix));
         Assert.Empty(_logicalDump.Verified);
         Assert.Equal(0, _logicalDump.UnsupportedCalls);

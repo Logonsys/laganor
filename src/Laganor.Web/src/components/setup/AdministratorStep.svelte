@@ -170,7 +170,7 @@
       <label for="w-pw">{t('wizard.admin.password')}</label>
       <div class="stack">
         <input id="w-pw" type="password" autocomplete="new-password" disabled={done || busy} bind:value={password} oninput={schedulePasswordCheck} aria-invalid={issueFor(issues, 'password') !== null || leak === 'leaked'} aria-describedby={describedBy('password', 'w-pw-policy')} />
-        <span id="w-pw-policy" class="hint" class:bad={leak === 'leaked' && !done} aria-live="polite">{policy}</span>
+        <span id="w-pw-policy" class={['hint', { bad: leak === 'leaked' && !done }]} aria-live="polite">{policy}</span>
       </div>
       {#if issueFor(issues, 'password') !== null}<p class="error" id="w-pw-error">{issueFor(issues, 'password')}</p>{/if}
       <label for="w-pw2">{t('wizard.admin.passwordAgain')}</label>

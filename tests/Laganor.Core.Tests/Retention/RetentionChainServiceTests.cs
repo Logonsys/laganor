@@ -76,6 +76,24 @@ public sealed class RetentionChainServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task TheOnlyCopyOfAFullStaysWhileLogsOnAnotherTargetNeedIt()
+    {
+        var archive = _h.AddTarget("archive");
+        archive.Retention = new StorageRetentionPolicy { Days = 60, KeepLastPerUnit = 1 };
+        await SeedAsync(1);
+        var full = await SeedAsync(30);
+        var log = await RetentionSeed.ArtifactAsync(_h, "Sales", 29, targets: "archive");
+        await _h.Catalog.UpsertArtifactAsync(log with { ParentArtifactId = full.ArtifactId, BackupKind = ArtifactNames.LogBackup }, Token);
+
+        var report = await _h.CreateRetention().ApplyAsync(_h.Server, Token);
+
+        Assert.Equal((0, 1), (report.Deleted, report.Protected));
+        Assert.Equal(CopyState.Committed, _h.Catalog.Copy(full.ArtifactId, "primary").State);
+        archive.Retention = StorageRetentionPolicy.Tiered(7, 0, 0, 0);
+        Assert.Equal(2, (await _h.CreateRetention().ApplyAsync(_h.Server, Token)).Deleted);
+    }
+
+    [Fact]
     public async Task ACopyWhoseLockOutlastsTheRuleWaitsWithoutAnAttempt()
     {
         await SeedAsync(1);

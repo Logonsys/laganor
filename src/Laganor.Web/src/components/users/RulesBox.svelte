@@ -272,7 +272,7 @@
           {#if evaluating}
             <span class="hint">{t('users.rules.evaluating')}</span>
           {:else}
-            {#each sentences as sentence, index (index)}<span class:tx-warn={sentence.tone === 'warn'}>{sentence.text}</span>{/each}
+            {#each sentences as sentence, index (index)}<span class={{ 'tx-warn': sentence.tone === 'warn' }}>{sentence.text}</span>{/each}
             {#each ssoChanges as line, index (index)}<span>{line}</span>{/each}
           {/if}
           <span class="hint">{t('users.rules.notSaved')}</span>

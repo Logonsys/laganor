@@ -84,7 +84,7 @@
     <dt>{t('wizard.finish.key')}</dt>
     <dd>{#if progress?.keyId}<MonoText template={t(progress.keyOrigin === 'imported' ? 'wizard.finish.keyImported' : 'wizard.finish.keyNew')} values={{ id: progress.keyId }} />{:else}{t('wizard.finish.notCreated')}{/if}</dd>
     <dt>{t('wizard.finish.escrow')}</dt>
-    <dd class:warn={escrow.warn}>{escrow.text}</dd>
+    <dd class={{ warn: escrow.warn }}>{escrow.text}</dd>
     <dt>{t('wizard.finish.console')}</dt>
     <dd>{#if progress?.networkConfirmed}<span class="mono">{progress.consoleUrl}</span>{:else}{t('wizard.finish.consoleNone')}{/if}</dd>
     <dt>{t('wizard.finish.data')}</dt>
@@ -93,7 +93,7 @@
         <MonoText
           template={system.dataDirectory.freeBytes === null ? t('wizard.finish.dataFreeUnknown') : t('wizard.finish.dataFree')}
           values={{ root: system.dataDirectory.root, free: formatBytes(system.dataDirectory.freeBytes ?? 0, i18n.language) }} />
-        {#if privateText !== null}<span class:warn={privateText.warn}><MonoText template={privateText.template} values={{ private: 'private' }} /></span>{/if}
+        {#if privateText !== null}<span class={{ warn: privateText.warn }}><MonoText template={privateText.template} values={{ private: 'private' }} /></span>{/if}
       {:else}
         {t('wizard.time.afterAdmin')}
       {/if}

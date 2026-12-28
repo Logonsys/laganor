@@ -326,13 +326,13 @@
     <nav class="wizard-rail" aria-label={t('addTarget.wizard.steps')}>
       <ol>
         {#each steps as step (step.number)}
-          {@const current = shown === step.number}
-          <li class:done={step.state === 'done'} class:cur={current}>
+          {const current = $derived(shown === step.number)}
+          <li class={{ done: step.state === 'done', cur: current }}>
             {#if isReachable(steps, step.number)}
               <a href={stepHref(step.number)} aria-current={current ? 'step' : undefined} onclick={(event) => { event.preventDefault(); void go(step.number); }}>
                 <span class="dot mono">{step.number}</span>
                 <span class="lbl">{stepName(step.key)}</span>
-                <span class="meta" class:tx-warn={step.state === 'open' && !current}>{t(`wizard.state.${step.state}`)}</span>
+                <span class={['meta', { 'tx-warn': step.state === 'open' && !current }]}>{t(`wizard.state.${step.state}`)}</span>
               </a>
             {:else}
               <span class="off" aria-disabled="true">

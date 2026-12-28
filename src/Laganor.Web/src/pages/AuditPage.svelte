@@ -194,7 +194,7 @@
           </thead>
           <tbody>
             {#each list.items as record (record.sequence)}
-              {@const shown = open === record.sequence}
+              {const shown = $derived(open === record.sequence)}
               <tr>
                 <td class="mono">{formatUtc(record.occurredUtc)}</td>
                 <td class="mono">{record.actorName}</td>

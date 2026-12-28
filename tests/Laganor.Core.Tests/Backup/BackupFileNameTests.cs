@@ -24,6 +24,20 @@ public sealed class BackupFileNameTests
         Assert.Equal("a_b_c_d_e_f_g_h_i_j_k_19700101_000000Z.dump", name);
     }
 
+    [Fact]
+    public void TheNameCarriesTheIdOfTheBackupAndParsesWithAndWithoutIt()
+    {
+        var timestamp = new DateTimeOffset(2026, 12, 1, 23, 59, 58, TimeSpan.Zero);
+
+        var name = BackupFileName.Create("My-Db_2024", timestamp, ".bak", "20261201T235958000Z-0a1b2c3d");
+
+        Assert.Equal("My-Db_2024_20261201_235958Z-0a1b2c3d.bak", name);
+        Assert.True(BackupFileName.TryParse(name, _known, out var info));
+        Assert.Equal(("My-Db_2024", timestamp, ".bak"), (info.Database, info.TimestampUtc, info.Extension));
+        Assert.True(BackupFileName.IsBackupFile("My-Db_2024_20261201_235958Z.bak", _known));
+        Assert.False(BackupFileName.IsBackupFile("My-Db_2024_20261201_235958Z-0a1b.bak", _known));
+    }
+
     [Theory]
     [InlineData(".bak", false)]
     [InlineData(".bak", true)]

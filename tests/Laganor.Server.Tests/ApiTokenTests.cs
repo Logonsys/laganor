@@ -34,7 +34,7 @@ public sealed class ApiTokenTests
         SqliteConnection.ClearAllPools();
         foreach (var file in Directory.GetFiles(factory.Private, "laganor.db*"))
         {
-            var bytes = await ReadSharedAsync(file);
+            var bytes = await SharedFile.ReadAsync(file, Ct);
             Assert.False(Contains(bytes, Encoding.UTF8.GetBytes(secret)), $"{Path.GetFileName(file)} contains the token");
             Assert.False(Contains(bytes, Encoding.UTF8.GetBytes(secret[SecureTokens.DisplayPrefixLength..])), $"{Path.GetFileName(file)} contains the secret part");
         }
@@ -134,14 +134,6 @@ public sealed class ApiTokenTests
         Assert.Equal("vera-token", Assert.Single(veraTokens.EnumerateArray()).GetProperty("name").GetString());
         Assert.Equal(HttpStatusCode.NotFound, veraRevokesAdmin.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, adminRevokesVera.StatusCode);
-    }
-
-    private static async Task<byte[]> ReadSharedAsync(string path)
-    {
-        await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        using var memory = new MemoryStream();
-        await stream.CopyToAsync(memory, Ct);
-        return memory.ToArray();
     }
 
     private static bool Contains(byte[] haystack, byte[] needle) => haystack.AsSpan().IndexOf(needle) >= 0;

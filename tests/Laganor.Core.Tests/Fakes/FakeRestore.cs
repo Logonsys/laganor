@@ -37,6 +37,16 @@ internal sealed class FakeRestore : IEngineRestore
 
     public bool CheckPasses { get; set; } = true;
 
+    public string? CheckNotRunCode { get; set; }
+
+    public Exception? CheckFailure { get; set; }
+
+    public Exception? DropFailure { get; set; }
+
+    public bool? CanCheckCopy { get; set; }
+
+    public bool? CanRemoveCopy { get; set; }
+
     public string? ValidateName(string name)
         => string.IsNullOrWhiteSpace(name) ? RestoreCodes.NameRequired : name.Contains('/', StringComparison.Ordinal) ? RestoreCodes.NameInvalid : null;
 
@@ -48,6 +58,8 @@ internal sealed class FakeRestore : IEngineRestore
             DatabaseExists = Existing.Contains(query.Database),
             CanRestore = CanRestore,
             PermissionCode = CanRestore ? null : RestoreCodes.PermissionMissing,
+            CanCheckCopy = CanCheckCopy,
+            CanRemoveCopy = CanRemoveCopy,
             DiskFreeBytes = DiskFreeBytes,
             DiskPath = "/data/",
         });
@@ -76,10 +88,18 @@ internal sealed class FakeRestore : IEngineRestore
     }
 
     public Task<ConsistencyCheckResult> CheckAsync(ServerProfile server, string database, CancellationToken cancellationToken = default)
-        => Task.FromResult(new ConsistencyCheckResult(CheckPasses, CheckPasses ? 0 : 2, CheckPasses ? null : "two errors"));
+        => CheckFailure is not null ? Task.FromException<ConsistencyCheckResult>(CheckFailure)
+            : Task.FromResult(CheckNotRunCode is { } code
+                ? ConsistencyCheckResult.NotRun(code, "refused")
+                : new ConsistencyCheckResult(CheckPasses, CheckPasses ? 0 : 2, CheckPasses ? null : "two errors"));
 
     public Task DropAsync(ServerProfile server, string database, CancellationToken cancellationToken = default)
     {
+        if (DropFailure is not null)
+        {
+            return Task.FromException(DropFailure);
+        }
+
         Existing.Remove(database);
         Dropped.Enqueue(database);
         return Task.CompletedTask;

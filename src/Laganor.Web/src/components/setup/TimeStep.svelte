@@ -144,7 +144,7 @@
       {#if saved !== null}<span class="hint" role="status">{t('wizard.time.saved', { zone: saved })}</span>{/if}
     </div>
     <span>{t('wizard.time.clock')}</span>
-    <span class="value" class:warn={clockTone} role="status">
+    <span class={['value', { warn: clockTone }]} role="status">
       {#if clock !== null && clockTemplate !== null}<MonoText template={clockTemplate} values={clockValues} />{:else if enabled}{t('wizard.clock.loading')}{:else}{t('wizard.time.afterAdmin')}{/if}
     </span>
     <label for="w-ntp">{t('wizard.clock.server')}</label>

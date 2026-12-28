@@ -149,7 +149,7 @@
   </div>
   <div class="dpanel" id="dock-panel" role="tabpanel" aria-labelledby="dock-tab-{active}" tabindex="0">
     {#if active === 'tasks'}
-      {@const page = data.operations}
+      {const page = $derived(data.operations)}
       {#if page.data === null}
         <StateMessage status={page.status} error={page.error} />
       {:else if page.data.items.length === 0}
@@ -159,9 +159,9 @@
           <thead><tr><th scope="col">{t('dock.task')}</th><th scope="col">{t('dock.target')}</th><th scope="col">{t('dock.status')}</th><th scope="col">{t('dock.initiator')}</th><th scope="col">{t('dock.start')}</th><th scope="col">{t('dock.duration')}</th></tr></thead>
           <tbody>
             {#each page.data.items as operation (operation.id)}
-              {@const about = subject(operation)}
-              {@const progress = data.progress.progress.get(operation.id)}
-              {@const detail = runHref(operation)}
+              {const about = $derived(subject(operation))}
+              {const progress = $derived(data.progress.progress.get(operation.id))}
+              {const detail = $derived(runHref(operation))}
               <tr>
                 <th scope="row">{t(`operation.kind.${operation.kind}`)}</th>
                 <td>{#if about.href !== null}<a href={about.href}>{about.text}</a>{:else}<span class="mono">{about.text}</span>{/if}{#if operation.jobName}<span class="sub">{t('dock.job', { job: operation.jobName })}</span>{/if}</td>
@@ -190,7 +190,7 @@
         </table>
       {/if}
     {:else if active === 'warnings'}
-      {@const overview = data.overview}
+      {const overview = $derived(data.overview)}
       {#if overview.data === null}
         <StateMessage status={overview.status} error={overview.error} />
       {:else if warnings.length === 0}
@@ -200,7 +200,7 @@
           <thead><tr><th scope="col">{t('warnings.severity')}</th><th scope="col">{t('warnings.warning')}</th><th scope="col">{t('warnings.subject')}</th></tr></thead>
           <tbody>
             {#each warnings as warning, index (index)}
-              {@const link = subjectLink(warning, sourceNames, targetNames, role)}
+              {const link = $derived(subjectLink(warning, sourceNames, targetNames, role))}
               <tr>
                 <td class="tx-{severityTone(warning.severity)}">{t(`severity.${warning.severity}`)}</td>
                 <td class="wrap">{warning.message}</td>
@@ -211,7 +211,7 @@
         </table>
       {/if}
     {:else if active === 'events'}
-      {@const audit = data.audit}
+      {const audit = $derived(data.audit)}
       {#if audit.data === null}
         <StateMessage status={audit.status} error={audit.error} />
       {:else if audit.data.items.length === 0}

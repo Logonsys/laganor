@@ -202,7 +202,7 @@
       <div class="stack">
         <input bind:this={fileInput} class="sr-only" type="file" tabindex="-1" accept=".json,application/json" aria-hidden="true" onchange={(event) => void chooseFile(event)} />
         <div class="tb"><button bind:this={chooseButton} id="w-pp-file" type="button" disabled={!enabled || !hasExport || busy || confirmed} onclick={() => fileInput?.click()} aria-describedby="w-pp-file-state">{t('wizard.escrow.choose')}</button></div>
-        <span class="hint" class:mono={confirmName !== null} id="w-pp-file-state">{confirmed && key?.escrow.confirmedUtc ? '' : confirmName ?? (hasExport ? '' : t('wizard.escrow.afterExport'))}</span>
+        <span class={['hint', { mono: confirmName !== null }]} id="w-pp-file-state">{confirmed && key?.escrow.confirmedUtc ? '' : confirmName ?? (hasExport ? '' : t('wizard.escrow.afterExport'))}</span>
       </div>
       {#if confirmed && key?.escrow.confirmedUtc}<span class="hint" role="status"><MonoText template={t('wizard.escrow.confirmed')} values={{ time: formatUtc(key.escrow.confirmedUtc) }} /></span>{/if}
     </div>

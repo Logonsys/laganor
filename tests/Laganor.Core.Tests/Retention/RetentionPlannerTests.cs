@@ -60,8 +60,8 @@ public sealed class RetentionPlannerTests
         => Assert.Equal([100, 200], Expired([Entry("Sales", 100), Entry("Sales", 200)], days: 14, keepLast: -3));
 
     [Fact]
-    public void UnitsAreGroupedCaseInsensitively()
-        => Assert.Equal([30], Expired([Entry("Sales", 20), Entry("SALES", 30), Entry("Hr", 40)], days: 14, keepLast: 1));
+    public void DatabasesWhoseNamesDifferOnlyInLetterCaseAreKeptApart()
+        => Assert.Equal([40], Expired([Entry("Sales", 20), Entry("SALES", 30), Entry("SALES", 40), Entry("Hr", 50)], days: 14, keepLast: 1));
 
     [Fact]
     public void OnlyCommittedCopiesAreConsidered()
@@ -82,12 +82,12 @@ public sealed class RetentionPlannerTests
     {
         var committed = Entry("Sales", 5);
         var newerFailed = Entry("Sales", 1, CopyState.Failed);
-        var hr = Entry("hr", 3);
+        var other = Entry("sales", 3);
 
-        var newest = RetentionPlanner.NewestArtifactPerUnit([committed, newerFailed, hr, Entry("Sales", 9)]);
+        var newest = RetentionPlanner.NewestArtifactPerUnit([committed, newerFailed, other, Entry("Sales", 9)]);
 
-        Assert.Equal(committed.Artifact.ArtifactId, newest[ArtifactNames.UnitKey(ArtifactNames.DatabaseUnit, "SALES")]);
-        Assert.Equal(hr.Artifact.ArtifactId, newest[ArtifactNames.UnitKey(ArtifactNames.DatabaseUnit, "Hr")]);
+        Assert.Equal(committed.Artifact.ArtifactId, newest[ArtifactNames.UnitKey(ArtifactNames.DatabaseUnit, "Sales")]);
+        Assert.Equal(other.Artifact.ArtifactId, newest[ArtifactNames.UnitKey(ArtifactNames.DatabaseUnit, "sales")]);
     }
 
     [Fact]

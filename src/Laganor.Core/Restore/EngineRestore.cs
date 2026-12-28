@@ -77,6 +77,8 @@ public sealed record RestoreTargetQuery
     public string? LogFolder { get; init; }
 
     public string? OriginalDatabase { get; init; }
+
+    public bool OriginalOnTarget { get; init; }
 }
 
 public sealed record RestoreTargetFacts
@@ -100,6 +102,10 @@ public sealed record RestoreTargetFacts
     public bool CanRestore { get; init; }
 
     public string? PermissionCode { get; init; }
+
+    public bool? CanCheckCopy { get; init; }
+
+    public bool? CanRemoveCopy { get; init; }
 
     public long? DiskFreeBytes { get; init; }
 
@@ -143,7 +149,12 @@ public sealed record EngineRestoreRequest
 
 public sealed record EngineRestoreProgress(int Step, int Percent);
 
-public sealed record ConsistencyCheckResult(bool Passed, int Errors, string? Detail = null);
+public sealed record ConsistencyCheckResult(bool Passed, int Errors, string? Detail = null)
+{
+    public string? NotRunCode { get; init; }
+
+    public static ConsistencyCheckResult NotRun(string code, string? detail) => new(false, 0, detail) { NotRunCode = code };
+}
 
 public enum RestoreTargetCondition
 {
@@ -200,6 +211,9 @@ public static class RestoreCodes
     public const string TargetUnreachable = "core.restore-target-unreachable";
     public const string PermissionMissing = "core.restore-permission-missing";
     public const string CheckFailed = "core.restore-check-failed";
+    public const string CheckNotPermitted = "core.restore-check-not-permitted";
+    public const string CheckNotRun = "core.restore-check-not-run";
+    public const string RemovalNotPermitted = "core.restore-removal-not-permitted";
     public const string DrillDropFailed = "core.restore-drill-drop-failed";
     public const string Interrupted = "core.restore-interrupted";
     public const string EngineCannotRestore = "core.restore-engine-unsupported";
@@ -209,6 +223,6 @@ public static class RestoreCodes
     [
         OptionNotDeclared, NameRequired, NameInvalid, NameExists, DatabaseMissing, NoBackups, NoLogBackups, PointBeforeEarliest,
         PointAfterLatest, PointInGap, BackupNotRestorable, TargetIncomplete, BaseFailed, BaseMissing, BaseNotOnTarget, BaseChainGap,
-        TargetUnreachable, PermissionMissing, CheckFailed, DrillDropFailed, Interrupted, EngineCannotRestore, EngineMismatch,
+        TargetUnreachable, PermissionMissing, CheckFailed, CheckNotPermitted, CheckNotRun, RemovalNotPermitted, DrillDropFailed, Interrupted, EngineCannotRestore, EngineMismatch,
     ];
 }

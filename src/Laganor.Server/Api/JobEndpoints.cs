@@ -510,7 +510,7 @@ public static class JobEndpoints
         var units = services.Plans.Units.Peek(profile);
         int? databaseCount = units is null
             ? null
-            : JobPlanner.UnitsFor(job, [.. units.Units.Select(u => new PlanUnit(u.Name, u.SizeBytes, u.Ineligible))], profile).Count;
+            : JobPlanner.UnitsFor(job, [.. units.Units.Select(u => new PlanUnit(u.Name, u.SizeBytes, u.Ineligible))]).Count;
         return new JobDto(
             job.Id,
             profile.Id,

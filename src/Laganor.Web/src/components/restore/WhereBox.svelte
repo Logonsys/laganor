@@ -57,11 +57,11 @@
             {/if}
           </div>
         {/if}
-        <label class="opt" class:off={!canReplace}>
+        <label class={['opt', { off: !canReplace }]}>
           <input type="radio" name="r-mode" value="replace" checked={form.mode === 'replace'} disabled={!canReplace} aria-describedby="r-replace-hint" onchange={() => page.update({ mode: 'replace' })} />
           <span>{t('restore.where.replace')}{' '}<span class="mono">{form.database}</span></span>
         </label>
-        <span class="indent hint" class:tx-warn={form.mode === 'replace'} class:strong={form.mode === 'replace'} id="r-replace-hint">
+        <span class={['indent hint', { 'tx-warn': form.mode === 'replace', strong: form.mode === 'replace' }]} id="r-replace-hint">
           {#if !(capabilities?.replace ?? false)}{capabilities?.replaceReason?.message ?? ''}{:else if !(options?.canReplace ?? false)}{t('restore.where.replaceAdministrators')}{:else}{t('restore.where.replaceHint')}{/if}
         </span>
         {#if issue('mode') !== null}<span class="indent error-line" role="alert">{issue('mode')}</span>{/if}

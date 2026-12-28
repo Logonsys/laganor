@@ -80,7 +80,7 @@
 <label for="{prefix}-pw">{label}</label>
 <div class="stack">
   <input id="{prefix}-pw" type="password" class="narrow" autocomplete="new-password" bind:value={password} oninput={changed} {disabled} aria-invalid={issueFor(issues, passwordField) !== null} aria-describedby="{prefix}-pw-hint" />
-  <span class="hint" id="{prefix}-pw-hint" class:tx-warn={check?.compromised === true}>{hint}</span>
+  <span class={['hint', { 'tx-warn': check?.compromised === true }]} id="{prefix}-pw-hint">{hint}</span>
   {#if issueFor(issues, passwordField) !== null}<span class="error-line">{issueFor(issues, passwordField)}</span>{/if}
 </div>
 <label for="{prefix}-pw2">{t('users.password.again')}</label>

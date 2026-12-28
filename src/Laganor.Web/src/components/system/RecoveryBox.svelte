@@ -220,7 +220,7 @@
         <dt aria-current={step.state === 'open' ? 'step' : undefined}>
           <span class="stack">
             <span>{index + 1}. {t(`recovery.step.${step.id}`)}</span>
-            <span class="sub" class:tx-warn={step.state === 'open'}>{stateText(step.id, step.state)}</span>
+            <span class={['sub', { 'tx-warn': step.state === 'open' }]}>{stateText(step.id, step.state)}</span>
           </span>
         </dt>
         <dd>
@@ -259,8 +259,8 @@
                   <thead><tr><th scope="col">{t('recovery.secrets.owner')}</th><th scope="col">{t('recovery.secrets.kind')}</th><th scope="col">{t('recovery.secrets.field')}</th><th scope="col">{t('recovery.secrets.value')}</th></tr></thead>
                   <tbody>
                     {#each missing as secret (secretKey(secret))}
-                      {@const key = secretKey(secret)}
-                      {@const label = secretLabel(secret, storageKinds, t, i18n.has)}
+                      {const key = $derived(secretKey(secret))}
+                      {const label = $derived(secretLabel(secret, storageKinds, t, i18n.has))}
                       <tr>
                         <th scope="row" class="wrap"><a href={hrefFor(ownerRoute(secret))}>{secret.ownerName}</a></th>
                         <td>{t(ownerTypeKey(secret.ownerType))}</td>
@@ -302,7 +302,7 @@
                         <th scope="row" class="wrap"><a href={hrefFor({ name: 'target', id: target.id })}>{target.name}</a></th>
                         <td class="mono">{target.kind}</td>
                         <td class="n">{i18n.number(target.copies)}</td>
-                        {#if showResult}<td class="wrap" class:tx-warn={progress[target.id]?.state === 'failed'} class:sub={!target.enabled}>{progressText(target)}</td>{/if}
+                        {#if showResult}<td class={['wrap', { 'tx-warn': progress[target.id]?.state === 'failed', sub: !target.enabled }]}>{progressText(target)}</td>{/if}
                       </tr>
                     {/each}
                   </tbody>

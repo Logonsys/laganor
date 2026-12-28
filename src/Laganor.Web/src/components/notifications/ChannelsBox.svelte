@@ -278,12 +278,12 @@
         </thead>
         <tbody>
           {#each channels as channel (channel.id)}
-            {@const last = channel.lastDelivery}
-            <tr class:sel={form?.id === channel.id}>
+            {const last = $derived(channel.lastDelivery)}
+            <tr class={{ sel: form?.id === channel.id }}>
               <th scope="row" class="wrap">{channel.name}</th>
               <td>{kindName(channel.kind)}</td>
               <td>{eventsSummary(channel.events, options, kit)}</td>
-              <td class:wrap={channel.sourceIds != null}>{scopeSummary(channel, sourceNames, kit)}</td>
+              <td class={{ wrap: channel.sourceIds != null }}>{scopeSummary(channel, sourceNames, kit)}</td>
               <td>{i18n.has(`language.${channel.language}`) ? t(`language.${channel.language}`) : channel.language}</td>
               {#if last == null}
                 <td class="wrap">{t('notify.last.none')}</td>
@@ -348,10 +348,10 @@
           </div>
 
           {#each kind.fields.filter((item) => fieldVisible(item, form!.values)) as field (field.name)}
-            {@const key = fieldKey(field)}
-            {@const id = inputId(key)}
-            {@const issue = issueFor(issues, key)}
-            {@const hint = fieldHint(field)}
+            {const key = $derived(fieldKey(field))}
+            {const id = $derived(inputId(key))}
+            {const issue = $derived(issueFor(issues, key))}
+            {const hint = $derived(fieldHint(field))}
             {#if field.kind === 'secret'}
               <SecretChoice
                 {id}

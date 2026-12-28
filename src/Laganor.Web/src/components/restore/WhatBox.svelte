@@ -105,7 +105,7 @@
             <span>{t(`restore.kind.${kind}`)}</span>
             <i role="img" aria-label="{t(`restore.kind.${kind}`)}: {laneDescription(kind, timeline, kit)}">
               {#each kind === 'full' ? drawn.full : kind === 'differential' ? drawn.differential : drawn.log as mark, index (index)}
-                <b class="s-{mark.state}" class:span={mark.width > 0} style:left="{mark.left}%" style:width={mark.width > 0 ? `${mark.width}%` : null} title={formatUtc(mark.at)}></b>
+                <b class={[`s-${mark.state}`, { span: mark.width > 0 }]} style:left="{mark.left}%" style:width={mark.width > 0 ? `${mark.width}%` : null} title={formatUtc(mark.at)}></b>
               {/each}
             </i>
           </div>

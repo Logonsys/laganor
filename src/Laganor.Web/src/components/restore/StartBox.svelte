@@ -25,7 +25,7 @@
   const keyImportOutcome = $derived(page.keyImportOf === null ? null : page.keyImportOf());
 </script>
 
-<section class="box wide" class:recalc={stale} aria-label={t('restore.start.title')} aria-busy={stale}>
+<section class={['box wide', { recalc: stale }]} aria-label={t('restore.start.title')} aria-busy={stale}>
   <h2>{t('restore.start.title')}<span>{page.evaluating ? t('restore.recalculating') : t('restore.start.aside')}</span></h2>
   {#if evaluation === null}
     <p class="msg">{page.evaluationError?.title ?? t('restore.start.loading')}</p>
@@ -34,10 +34,10 @@
   {:else}
     <dl class="checks calc">
       {#each evaluation.checks as check (check.code)}
-        {@const line = checkLine(check, kit)}
-        {@const tone = checkTone(check)}
+        {const line = $derived(checkLine(check, kit))}
+        {const tone = $derived(checkTone(check))}
         <dt>{t(`restore.check.${check.code}`)}</dt>
-        <dd class:tx-bad={tone === 'bad'} class:tx-warn={tone === 'warn'} class:strong={tone !== null}>
+        <dd class={{ 'tx-bad': tone === 'bad', 'tx-warn': tone === 'warn', strong: tone !== null }}>
           <span class="stack">
             <span><RichText template={line.template} mono={line.mono} plain={line.plain} /></span>
             {#if check.detail != null && check.status === 'failure'}<span class="sub mono detail">{check.detail}</span>{/if}
@@ -71,7 +71,7 @@
     </div>
   {/if}
   <div class="tb actions sep">
-    <button type="button" class="pri" class:danger={replace} disabled={blocker !== null} onclick={() => void page.start()}>{page.starting ? t('restore.start.starting') : replace ? t('restore.start.buttonReplace') : t('restore.start.button')}</button>
+    <button type="button" class={['pri', { danger: replace }]} disabled={blocker !== null} onclick={() => void page.start()}>{page.starting ? t('restore.start.starting') : replace ? t('restore.start.buttonReplace') : t('restore.start.button')}</button>
     {#if !locked}
       <span class="sub" role="status">{blocker === null ? (replace ? t('restore.start.readyReplace') : t('restore.start.ready')) : blocker === 'busy' ? '' : t(`restore.start.blocker.${blocker}`)}</span>
     {/if}

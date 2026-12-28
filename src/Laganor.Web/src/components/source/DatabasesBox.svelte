@@ -62,7 +62,7 @@
         {#each users as database (database.name)}
           <tr>
             <th scope="row" class="mono">{database.name}</th>
-            <td class:tx-warn={!database.online}>{stateText(database)}</td>
+            <td class={{ 'tx-warn': !database.online }}>{stateText(database)}</td>
             <td class="n">{sizeText(database)}</td>
             {#if detailLabel != null}<td>{database.detailText ?? ''}</td>{/if}
             <td class="n"><input type="checkbox" role="switch" class="sw" aria-label={t('addSource.databases.backUpOne', { name: database.name })} checked={isSelected(form, database)} onchange={(event) => (source.form = toggleDatabase(source.form, database.name, event.currentTarget.checked))} /></td>

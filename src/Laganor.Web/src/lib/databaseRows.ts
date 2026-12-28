@@ -1,4 +1,5 @@
 import type { Source, Unit, UnitRestorePoint } from './api/types';
+import { resolveNames } from './databaseNames';
 
 export interface DatabaseRow {
   name: string;
@@ -12,12 +13,16 @@ export interface DatabaseRow {
   restorePoints: number;
 }
 
-const same = (a: string, b: string): boolean => a.localeCompare(b, undefined, { sensitivity: 'accent' }) === 0;
-
 export function databaseRows(units: readonly Unit[] | null, points: readonly UnitRestorePoint[], source: Pick<Source, 'databases'> | null): DatabaseRow[] {
   const databases = (units ?? []).filter((unit) => unit.kind === 'database');
+  const names = databases.map((unit) => unit.name);
+  const stored = points.filter((point) => point.unitKind === 'database');
+  const joined = new Set<UnitRestorePoint>();
   const rows: DatabaseRow[] = databases.map((unit) => {
-    const point = points.find((entry) => entry.unitKind === 'database' && same(entry.unit, unit.name));
+    const point = stored.find((entry) => entry.unit === unit.name) ?? stored.find((entry) => resolveNames([entry.unit], names).has(unit.name));
+    if (point !== undefined) {
+      joined.add(point);
+    }
     return {
       name: unit.name,
       system: unit.system,
@@ -30,9 +35,9 @@ export function databaseRows(units: readonly Unit[] | null, points: readonly Uni
       restorePoints: point?.restorePoints ?? 0
     };
   });
-  for (const point of points) {
-    if (point.unitKind === 'database' && !rows.some((row) => same(row.name, point.unit))) {
-      const listed = source?.databases.include.some((name) => same(name, point.unit)) ?? false;
+  for (const point of stored) {
+    if (!joined.has(point)) {
+      const listed = resolveNames(source?.databases.include ?? [], [point.unit]).has(point.unit);
       rows.push({
         name: point.unit,
         system: false,

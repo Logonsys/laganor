@@ -273,10 +273,10 @@
 </script>
 
 {#snippet fieldRow(field: SecretSourceField)}
-  {@const key = sourceFieldKey(field)}
-  {@const id = inputId(key)}
-  {@const issue = issueFor(issues, key)}
-  {@const hint = fieldHint(field)}
+  {const key = $derived(sourceFieldKey(field))}
+  {const id = $derived(inputId(key))}
+  {const issue = $derived(issueFor(issues, key))}
+  {const hint = $derived(fieldHint(field))}
   {#if form !== null}
     {#if field.kind === 'choice' || field.kind === 'switch'}
       <span>{fieldLabel(field)}</span>
@@ -329,7 +329,7 @@
         </thead>
         <tbody>
           {#each sources as source (source.id)}
-            <tr class:sel={form?.id === source.id}>
+            <tr class={{ sel: form?.id === source.id }}>
               <th scope="row" class="wrap">{source.name}</th>
               <td>{kindName(source.kind)}</td>
               <td class="mono wrap">{sourceLocation(source) || t('secretSources.location.default')}</td>

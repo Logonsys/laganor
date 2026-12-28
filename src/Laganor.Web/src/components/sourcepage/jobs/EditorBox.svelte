@@ -1,6 +1,7 @@
 <script lang="ts">
   import Segmented from '../../Segmented.svelte';
   import type { DayOfWeek, JobScopeMode, ScheduleRepeat } from '../../../lib/api/types';
+  import { resolveNames } from '../../../lib/databaseNames';
   import { formatBytes } from '../../../lib/format';
   import { i18n, t } from '../../../lib/i18n.svelte';
   import {
@@ -35,6 +36,8 @@
   const form = $derived(draft.form);
   const options = $derived(jobs.options.data);
   const units = $derived(options?.units ?? null);
+  const unitNames = $derived((units ?? []).map((unit) => unit.name));
+  const chosen = $derived(resolveNames(form.databases, unitNames));
   const kindOptions = $derived(options?.kinds ?? []);
   const covers = $derived(coversFor(kindOptions, form.kind));
   const coverChoices = $derived(covers.map((cover) => ({ value: cover, label: t(`jobs.cover.${cover}`) })));
@@ -95,7 +98,8 @@
   }
 
   function toggleDatabase(name: string, on: boolean): void {
-    const databases = on ? [...form.databases.filter((item) => item !== name), name] : form.databases.filter((item) => item !== name);
+    const others = form.databases.filter((item) => !resolveNames([item], unitNames).has(name));
+    const databases = on ? [...others, name] : others;
     jobs.update(draft.key, { databases });
   }
 
@@ -228,10 +232,10 @@
           {:else}
             <div class="swl picker" role="group" aria-label={t('jobs.editor.pick')}>
               {#each units as unit (unit.name)}
-                {@const blocked = unit.ineligible.find((entry) => entry.kind === form.kind)}
+                {const blocked = $derived(unit.ineligible.find((entry) => entry.kind === form.kind))}
                 <label>
                   <span class="stack"><span class="mono">{unit.name}</span><span class="hint">{formatBytes(unit.sizeBytes, i18n.language)}{#if blocked}, {blocked.reason.message}{/if}</span></span>
-                  <input type="checkbox" role="switch" class="sw" checked={form.databases.some((name) => name.toLowerCase() === unit.name.toLowerCase())} onchange={(event) => toggleDatabase(unit.name, event.currentTarget.checked)} />
+                  <input type="checkbox" role="switch" class="sw" checked={chosen.has(unit.name)} onchange={(event) => toggleDatabase(unit.name, event.currentTarget.checked)} />
                 </label>
               {/each}
             </div>

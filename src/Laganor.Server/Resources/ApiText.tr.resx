@@ -2847,6 +2847,24 @@
   <data name="core.restore-check-failed" xml:space="preserve">
     <value>Geri yüklenen veritabanının tutarlılık denetimi hatalar buldu.</value>
   </data>
+  <data name="core.restore-check-not-permitted" xml:space="preserve">
+    <value>Oturum açma hesabının geri yüklenen veritabanında tutarlılık denetimi yapma izni yok.</value>
+  </data>
+  <data name="core.restore-check-not-permitted.fix" xml:space="preserve">
+    <value>Veritabanını yönetici olarak denetleyin, hesaba izin verin (SQL Server'da: sysadmin ya da yedeklenen veritabanında db_owner) ya da denetimi kapatın.</value>
+  </data>
+  <data name="core.restore-check-not-run" xml:space="preserve">
+    <value>Veritabanı geri yüklendi, ancak tutarlılık denetimi sonuna kadar çalışmadı.</value>
+  </data>
+  <data name="core.restore-check-not-run.fix" xml:space="preserve">
+    <value>Geri yüklenen veritabanında tutarlılık denetimini elle çalıştırın.</value>
+  </data>
+  <data name="core.restore-removal-not-permitted" xml:space="preserve">
+    <value>Oturum açma hesabının geri yüklenen kopyayı kaldırma izni yok.</value>
+  </data>
+  <data name="core.restore-removal-not-permitted.fix" xml:space="preserve">
+    <value>Hesaba kaldırma izni verin (SQL Server'da: dbcreator; tatbikat kopyayı da denetliyorsa sysadmin) ya da tatbikatı başka bir sunucuda yapın. Duran bir kopya varsa onu elle kaldırın.</value>
+  </data>
   <data name="core.restore-drill-drop-failed" xml:space="preserve">
     <value>Tatbikatın geri yüklenen kopyası kaldırılamadı.</value>
   </data>
@@ -3064,7 +3082,7 @@
     <value>Paylaşımda bir dosya eksik.</value>
   </data>
   <data name="core.share-file-missing.fix" xml:space="preserve">
-    <value>Paylaşımla {serverPath} klasörünün aynı olduğunu denetleyin.</value>
+    <value>Paylaşımın SQL Server'ın yazdığı klasör olduğunu ve paylaşım hesabının oradaki dosyaları okuyabildiğini denetleyin.</value>
   </data>
   <data name="core.share-password-missing" xml:space="preserve">
     <value>Paylaşım parolası kasada yok.</value>
@@ -3091,7 +3109,7 @@
     <value>{serverPath}, {shareRoot} içinde değil.</value>
   </data>
   <data name="core.share-folder-outside.fix" xml:space="preserve">
-    <value>{shareRoot} içinde bir klasör seçin.</value>
+    <value>Paylaşılan klasörün içinden bir klasör seçin.</value>
   </data>
   <data name="core.share-script-windows-only" xml:space="preserve">
     <value>Betik Windows üzerindeki SQL Server içindir.</value>

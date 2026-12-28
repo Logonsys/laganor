@@ -86,6 +86,8 @@ internal sealed class FakeEngine : IDatabaseEngine, IEngineCatalog, IEngineBacku
 
     public HashSet<string> FailVerifyFor { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    public Func<string, bool>? FailVerifyWhen { get; set; }
+
     public Exception? BackupFailure { get; set; }
 
     public Exception? VerifyFailure { get; set; }
@@ -93,6 +95,18 @@ internal sealed class FakeEngine : IDatabaseEngine, IEngineCatalog, IEngineBacku
     public Exception? RestoreFailure { get; set; }
 
     public Func<string, CancellationToken, Task>? OnBackup { get; set; }
+
+    public Func<BackupArtifact, BackupArtifact>? ReportTakenAs { get; set; }
+
+    public Exception? FailureAfterTaken { get; set; }
+
+    public Func<BackupRequest, BackupArtifact?, BackupArtifact?>? Collect { get; set; }
+
+    public ConcurrentQueue<BackupRequest> Collected { get; } = new();
+
+    public ConcurrentQueue<string> Released { get; } = new();
+
+    public Action<string, byte[]>? WriteToTarget { get; set; }
 
     public int UnsupportedCalls { get; private set; }
 
@@ -121,7 +135,7 @@ internal sealed class FakeEngine : IDatabaseEngine, IEngineCatalog, IEngineBacku
         ],
     });
 
-    public static FakeEngine Chained()
+    public static FakeEngine Chained(bool verifies = false)
     {
         var chain = new FakeChain();
         return new FakeEngine(FakeChain.EngineId, new EngineCapabilities
@@ -133,6 +147,8 @@ internal sealed class FakeEngine : IDatabaseEngine, IEngineCatalog, IEngineBacku
                 new BackupMethod(BackupKind.Log, BackupUnit.Database, ".trn"),
             ],
             SupportsCopyOnly = true,
+            SupportsNativeVerify = verifies,
+            SupportsDirectWrite = true,
             Eligibility = [new KindEligibility(BackupKind.Log, FakeChain.EngineId + ".eligible-log")],
         })
         {
@@ -216,7 +232,11 @@ internal sealed class FakeEngine : IDatabaseEngine, IEngineCatalog, IEngineBacku
         percent?.Report(50);
         request.BytesWritten?.Report(ReportedBytes);
         percent?.Report(100);
-        if (Payload is not null)
+        if (request.Direct is { } direct)
+        {
+            WriteToTarget!(direct.Key, System.Text.Encoding.UTF8.GetBytes(LogicalDumpContent + request.Database));
+        }
+        else if (Payload is not null)
         {
             await File.WriteAllBytesAsync(request.AgentPath, Payload, cancellationToken);
         }
@@ -232,12 +252,38 @@ internal sealed class FakeEngine : IDatabaseEngine, IEngineCatalog, IEngineBacku
             metadata[key] = value;
         }
 
-        return new BackupArtifact(request.AgentPath)
+        var artifact = new BackupArtifact(request.AgentPath)
         {
             Metadata = metadata,
             CopyOnly = Capabilities.SupportsCopyOnly && request.Method.Kind == BackupKind.Full ? request.CopyOnly ?? false : null,
             Compressed = ReportsCompressed,
         };
+        if (request.Method.Kind == BackupKind.Log)
+        {
+            if (request.Taken is { } taken && Chain is not null)
+            {
+                await taken(ReportTakenAs?.Invoke(artifact) ?? artifact);
+            }
+
+            if (FailureAfterTaken is not null)
+            {
+                throw FailureAfterTaken;
+            }
+        }
+
+        return artifact;
+    }
+
+    public Task<BackupArtifact?> CollectAsync(BackupRequest request, BackupArtifact? known, CancellationToken cancellationToken = default)
+    {
+        Collected.Enqueue(request);
+        return Task.FromResult(Collect?.Invoke(request, known));
+    }
+
+    public Task ReleaseAsync(StagedArtifact artifact, CancellationToken cancellationToken = default)
+    {
+        Released.Enqueue(artifact.Path);
+        return Task.CompletedTask;
     }
 
     public Task VerifyAsync(StagedArtifact artifact, CancellationToken cancellationToken = default)
@@ -253,7 +299,7 @@ internal sealed class FakeEngine : IDatabaseEngine, IEngineCatalog, IEngineBacku
             throw VerifyFailure;
         }
 
-        if (FailVerifyFor.Any(db => Path.GetFileName(artifact.Path).StartsWith(db + "_", StringComparison.OrdinalIgnoreCase)))
+        if (FailVerifyWhen?.Invoke(artifact.Path) == true || FailVerifyFor.Any(db => Path.GetFileName(artifact.Path).StartsWith(db + "_", StringComparison.OrdinalIgnoreCase)))
         {
             throw new InvalidOperationException("verify failed");
         }

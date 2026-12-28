@@ -206,11 +206,8 @@ public sealed class SsoTests : IAsyncLifetime
         Assert.Equal("https:" + "/" + "/localhost/api/v1/auth/sso/callback", settings.GetProperty("redirectUri").GetString());
         Assert.Equal("https:" + "/" + "/localhost/sign-in", settings.GetProperty("signOutRedirectUri").GetString());
         Assert.Equal(FakeIdentityProvider.ClientSecret, _factory.Service<ISecretStore>().GetString(SsoOptions.ClientSecretName));
-        await using (var database = new FileStream(Path.Combine(_factory.Private, "laganor.db"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-        using (var reader = new StreamReader(database))
-        {
-            Assert.DoesNotContain(FakeIdentityProvider.ClientSecret, await reader.ReadToEndAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
-        }
+        var database = await SharedFile.ReadAsync(Path.Combine(_factory.Private, "laganor.db"), TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(FakeIdentityProvider.ClientSecret, System.Text.Encoding.Latin1.GetString(database), StringComparison.Ordinal);
 
         var etag = response.Headers.ETag!.ToString();
         using var insecure = await _admin.PutAsync("/api/v1/settings/sso", new { issuer = "http:" + "/" + "/idp.example.com", scopes = "profile" }, etag);

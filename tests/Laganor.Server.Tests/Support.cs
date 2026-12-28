@@ -23,6 +23,30 @@ using Xunit;
 
 namespace Laganor.Server.Tests;
 
+internal static class SharedFile
+{
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(15);
+
+    public static async Task<byte[]> ReadAsync(string path, CancellationToken cancellationToken)
+    {
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        while (true)
+        {
+            try
+            {
+                await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var copy = new MemoryStream();
+                await file.CopyToAsync(copy, cancellationToken);
+                return copy.ToArray();
+            }
+            catch (IOException ex) when (ex is not FileNotFoundException && System.Diagnostics.Stopwatch.GetElapsedTime(started) < Patience)
+            {
+                await Task.Delay(20, cancellationToken);
+            }
+        }
+    }
+}
+
 internal static class TestPasswords
 {
     public const string Admin = "admin-password-for-tests-1";

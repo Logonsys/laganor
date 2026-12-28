@@ -140,7 +140,18 @@ public sealed class StagingShares
         }
     }
 
-    public async Task<bool> TryDeleteAsync(StagingShareSettings share, string remotePath, bool folder, CancellationToken cancellationToken)
+    public Task<bool> TryDeleteAsync(StagingShareSettings share, string remotePath, CancellationToken cancellationToken)
+        => TryAsync(share, session => session.DeleteAsync(remotePath, cancellationToken), cancellationToken);
+
+    public Task<bool> TryDeleteEmptyFolderAsync(StagingShareSettings share, string remotePath, CancellationToken cancellationToken)
+        => TryAsync(
+            share,
+            async session => await session.GetAsync(remotePath, cancellationToken).ConfigureAwait(false) is { IsFolder: true }
+                && (await session.ListAsync(remotePath, cancellationToken).ConfigureAwait(false)).Count == 0
+                && await session.DeleteFolderAsync(remotePath, cancellationToken).ConfigureAwait(false),
+            cancellationToken);
+
+    private async Task<bool> TryAsync(StagingShareSettings share, Func<IStagingShareSession, Task<bool>> action, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(share);
         try
@@ -148,9 +159,7 @@ public sealed class StagingShares
             var session = await OpenAsync(share, cancellationToken).ConfigureAwait(false);
             await using (session.ConfigureAwait(false))
             {
-                return folder
-                    ? await session.DeleteFolderAsync(remotePath, cancellationToken).ConfigureAwait(false)
-                    : await session.DeleteAsync(remotePath, cancellationToken).ConfigureAwait(false);
+                return await action(session).ConfigureAwait(false);
             }
         }
         catch (Exception exception) when (exception is StagingShareException or IOException or TimeoutException)

@@ -66,9 +66,9 @@
   });
 </script>
 
-<div class="seg" class:compact class:fill class:stacked bind:this={element} role="radiogroup" aria-label={label} aria-describedby={describedby}>
+<div class={['seg', { compact, fill, stacked }]} bind:this={element} role="radiogroup" aria-label={label} aria-describedby={describedby}>
   {#each options as option (option.value)}
-    <label class:off={disabled || option.disabled === true}>
+    <label class={{ off: disabled || option.disabled === true }}>
       <input type="radio" {name} value={option.value} checked={option.value === value} disabled={disabled || option.disabled === true} onchange={() => onchange(option.value)} />
       <span lang={option.lang}>{option.label}</span>
     </label>

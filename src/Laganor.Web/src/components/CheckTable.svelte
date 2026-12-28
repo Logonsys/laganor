@@ -33,7 +33,7 @@
   </thead>
   <tbody>
     {#each checks as check, index (index)}
-      {@const tone = checkTone(check)}
+      {const tone = $derived(checkTone(check))}
       <tr>
         <th scope="row">{check.name}</th>
         <td class="tx-{tone} strong">{result(check)}</td>

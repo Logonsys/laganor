@@ -45,7 +45,7 @@ public sealed class GlobalsUnitOrchestratorTests : IDisposable
         var requests = _engine.Requests.ToList();
         Assert.Equal(BackupUnit.Globals, requests[0].Method.Unit);
         Assert.Equal(FakeEngine.GlobalsExtension, requests[0].Method.ArtifactExtension);
-        Assert.Equal(ArtifactNames.GlobalsUnitName + "_20260701_020000Z" + FakeEngine.GlobalsExtension, requests[0].FileName);
+        Assert.Matches("^" + ArtifactNames.GlobalsUnitName + "_20260701_020000Z-[0-9a-f]{8}" + FakeEngine.GlobalsExtension + "$", requests[0].FileName);
         Assert.All(requests.Skip(1), r => Assert.Equal(BackupUnit.Database, r.Method.Unit));
 
         var globals = Assert.Single(_h.Catalog.Artifacts, a => a.Unit == ArtifactNames.GlobalsUnitName);

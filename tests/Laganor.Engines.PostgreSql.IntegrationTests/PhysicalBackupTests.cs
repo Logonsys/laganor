@@ -162,6 +162,161 @@ public static class PhysicalScenario
         }
     }
 
+    public static async Task AWalBackupHoldsEverySegmentSinceThePreviousOneAsync(ClusterAccess access, Action<PostgreSqlSettings> configure)
+    {
+        ArgumentNullException.ThrowIfNull(access);
+        var server = WithWalJob(access, configure);
+        var service = Service(access, new ToolProcessRunner());
+        try
+        {
+            var full = await BackupAsync(service, server, access, BackupKind.Full, null);
+            await WriteSegmentsAsync(access, 4);
+
+            var log = await BackupAsync(service, server, access, BackupKind.Log, full);
+
+            await AssertHoldsEverySegmentAsync(log);
+        }
+        finally
+        {
+            await CleanAsync(access, server);
+        }
+    }
+
+    public static async Task AnInterruptedWalBackupGoesOnWhereItStoppedAsync(ClusterAccess access, Action<PostgreSqlSettings> configure)
+    {
+        ArgumentNullException.ThrowIfNull(access);
+        var server = WithWalJob(access, configure);
+        var runner = new ToolProcessRunner();
+        var service = Service(access, runner);
+        var chain = new PostgreSqlChain(service);
+        var database = "wal_" + Guid.NewGuid().ToString("N")[..8];
+        var restored = database + "_latest";
+        ChainCheckRequest Check(Taken parent, StagingPathMap? staging)
+            => new() { Server = server, Database = ArtifactNames.InstanceUnitName, Kind = BackupKind.Log, Staging = staging, Candidates = [new(parent.Chain, true)] };
+        try
+        {
+            await access.ExecuteAsync($"CREATE DATABASE {database}");
+            await access.ExecuteAsync("CREATE TABLE t (id int PRIMARY KEY, note text NOT NULL); INSERT INTO t VALUES (1, 'in the full');", database);
+            var full = await BackupAsync(service, server, access, BackupKind.Full, null);
+            await access.ExecuteAsync("INSERT INTO t VALUES (2, 'received before the interruption')", database);
+            await WriteSegmentsAsync(access, 5);
+            await access.ExecuteAsync("INSERT INTO t VALUES (3, 'after the interruption')", database);
+
+            var halfway = new StopsHalfway(runner);
+            await Assert.ThrowsAsync<EngineOperationException>(() => BackupAsync(Service(access, halfway), server, access, BackupKind.Log, full));
+            await access.ExecuteAsync($"SELECT pg_replication_slot_advance('{PhysicalNames.SlotFor(server.Id)}', '{halfway.Stopped}')");
+            await access.ExecuteAsync("CHECKPOINT");
+
+            var restart = (await service.ReadSlotAsync(server, PhysicalNames.SlotFor(server.Id), Token))!.RestartLsn!.Value;
+            Assert.True(restart > PostgreSqlBackupService.EndOf(full.Chain)!.Value);
+            Assert.Empty(Directory.EnumerateFiles(access.StagingDirectory, ArtifactNames.InstanceUnitName + "_*" + PhysicalNames.WalExtension));
+            var folder = Assert.Single(Directory.EnumerateDirectories(access.StagingDirectory, WalFolder.Prefix + "*"));
+            var staging = new StagingPathMap(access.StagingDirectory);
+            Assert.Equal(PostgreSqlErrorCodes.WalLost, (await chain.CheckAsync(Check(full, null), Token)).BreakCode);
+            var check = await chain.CheckAsync(Check(full, staging), Token);
+            Assert.True(check.Intact, check.BreakCode);
+
+            var log = await BackupAsync(service, server, access, BackupKind.Log, full);
+
+            Assert.Equal(full.Metadata[PhysicalNames.EndLsn], log.Metadata[PhysicalNames.StartLsn]);
+            Assert.Equal(LogFit.Continues, chain.FitLog(full.Chain, log.Chain));
+            await AssertHoldsEverySegmentAsync(log);
+            Assert.False(Directory.Exists(folder));
+            Assert.True((await chain.CheckAsync(Check(log, staging), Token)).Intact);
+
+            var restore = new PostgreSqlEngineRestore(
+                access.Connections,
+                service,
+                NullLogger<PostgreSqlEngineRestore>.Instance,
+                new PhysicalRecovery(new ClientToolLocator(runner, new ProcessEnvironmentVariables()), runner, access.Hardening, TimeProvider.System, NullLogger<PhysicalRecovery>.Instance));
+            await RestoreAsync(restore, server, access, [full.Step, log.Step], restored, database, null);
+            Assert.Equal([(1, "in the full"), (2, "received before the interruption"), (3, "after the interruption")], await access.RowsAsync(restored));
+        }
+        finally
+        {
+            await access.ExecuteAsync($"DROP DATABASE IF EXISTS {restored} WITH (FORCE)");
+            await access.ExecuteAsync($"DROP DATABASE IF EXISTS {database} WITH (FORCE)");
+            await CleanAsync(access, server);
+        }
+    }
+
+    private static ServerProfile WithWalJob(ClusterAccess access, Action<PostgreSqlSettings> configure)
+    {
+        var server = access.Profile(configure);
+        server.Jobs =
+        [
+            new BackupJob { Id = "cluster", Name = "Cluster", Kind = BackupKind.Full, Unit = BackupUnit.Instance },
+            new BackupJob { Id = "wal", Name = "WAL", Kind = BackupKind.Log, Unit = BackupUnit.Instance },
+        ];
+        return server;
+    }
+
+    private static PostgreSqlBackupService Service(ClusterAccess access, IToolProcessRunner runner)
+        => new(access.Connections, new ClientToolLocator(runner, new ProcessEnvironmentVariables()), runner, access.Hardening, TimeProvider.System, NullLogger<PostgreSqlBackupService>.Instance);
+
+    private static async Task WriteSegmentsAsync(ClusterAccess access, int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            await access.ExecuteAsync("SELECT pg_logical_emit_message(false, 'laganor-test', repeat('x', 1000)); SELECT pg_switch_wal();");
+        }
+    }
+
+    private static async Task CleanAsync(ClusterAccess access, ServerProfile server)
+    {
+        DeleteTaken(access);
+        foreach (var folder in Directory.EnumerateDirectories(access.StagingDirectory, "laganor-*"))
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+
+        await access.ExecuteAsync($"SELECT pg_drop_replication_slot(slot_name) FROM pg_replication_slots WHERE slot_name = '{PhysicalNames.SlotFor(server.Id)}'");
+    }
+
+    private static async Task AssertHoldsEverySegmentAsync(Taken log)
+    {
+        var size = ulong.Parse(log.Metadata[PhysicalNames.WalSegmentSize], CultureInfo.InvariantCulture);
+        var end = Lsn.Parse(log.Metadata[PhysicalNames.EndLsn]).Value;
+        var expected = new List<ulong>();
+        for (var segment = Lsn.Parse(log.Metadata[PhysicalNames.StartLsn]).Value / size; segment <= (end - 1) / size; segment++)
+        {
+            expected.Add(segment);
+        }
+
+        var held = new List<ulong>();
+        await using var stream = File.OpenRead(log.Path);
+        await using var reader = new System.Formats.Tar.TarReader(stream);
+        while (await reader.GetNextEntryAsync(cancellationToken: Token) is { } entry)
+        {
+            held.Add((ulong.Parse(entry.Name.AsSpan(8, 8), NumberStyles.HexNumber, CultureInfo.InvariantCulture) * (0x100000000 / size)) + ulong.Parse(entry.Name.AsSpan(16, 8), NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+        }
+
+        Assert.True(expected.Count >= 4);
+        Assert.Equal(expected, held.Order().Where(s => s <= (end - 1) / size));
+    }
+
+    private sealed class StopsHalfway(IToolProcessRunner inner) : IToolProcessRunner
+    {
+        private const string EndPosition = "--endpos=";
+        private const ulong Missing = 5 * 8 * 1024 * 1024;
+
+        public Lsn Stopped { get; private set; }
+
+        public async Task<ToolResult> RunAsync(ToolInvocation invocation, CancellationToken cancellationToken = default)
+        {
+            if (invocation.Arguments.FirstOrDefault(a => a.StartsWith(EndPosition, StringComparison.Ordinal)) is not { } end)
+            {
+                return await inner.RunAsync(invocation, cancellationToken);
+            }
+
+            Stopped = new Lsn(Lsn.Parse(end[EndPosition.Length..]).Value - Missing);
+            var earlier = EndPosition + Stopped;
+            var result = await inner.RunAsync(invocation with { Arguments = [.. invocation.Arguments.Select(a => a == end ? earlier : a)] }, cancellationToken);
+            Assert.True(result.Succeeded, result.ErrorText);
+            return new ToolResult(-1, ["stopped"], TimedOut: true);
+        }
+    }
+
     public static async Task AWalBackupWithoutTheSlotBreaksTheChainAsync(ClusterAccess access, Action<PostgreSqlSettings> configure)
     {
         ArgumentNullException.ThrowIfNull(access);
@@ -259,6 +414,20 @@ public sealed class Postgres13PhysicalTests(Postgres13Fixture fixture) : IAsyncL
     }
 
     [Fact]
+    public async Task AWalBackupHoldsEverySegmentSinceThePreviousOne()
+    {
+        fixture.RequireTools();
+        await PhysicalScenario.AWalBackupHoldsEverySegmentSinceThePreviousOneAsync(PhysicalFixtures.Access(fixture, "it-segments-13"), PhysicalFixtures.Container(fixture));
+    }
+
+    [Fact]
+    public async Task AnInterruptedWalBackupGoesOnWhereItStopped()
+    {
+        fixture.RequireTools();
+        await PhysicalScenario.AnInterruptedWalBackupGoesOnWhereItStoppedAsync(PhysicalFixtures.Access(fixture, "it-interrupted-13"), PhysicalFixtures.Container(fixture));
+    }
+
+    [Fact]
     public async Task AWalBackupWithoutTheSlotBreaksTheChain()
     {
         fixture.RequireTools();
@@ -279,6 +448,20 @@ public sealed class Postgres19PhysicalTests(Postgres19Fixture fixture) : IAsyncL
     {
         fixture.RequireTools();
         await PhysicalScenario.BackUpTheClusterAndRestoreOneDatabaseToTheChosenMomentAsync(PhysicalFixtures.Access(fixture, "it-physical-19"), PhysicalFixtures.Container(fixture));
+    }
+
+    [Fact]
+    public async Task AWalBackupHoldsEverySegmentSinceThePreviousOne()
+    {
+        fixture.RequireTools();
+        await PhysicalScenario.AWalBackupHoldsEverySegmentSinceThePreviousOneAsync(PhysicalFixtures.Access(fixture, "it-segments-19"), PhysicalFixtures.Container(fixture));
+    }
+
+    [Fact]
+    public async Task AnInterruptedWalBackupGoesOnWhereItStopped()
+    {
+        fixture.RequireTools();
+        await PhysicalScenario.AnInterruptedWalBackupGoesOnWhereItStoppedAsync(PhysicalFixtures.Access(fixture, "it-interrupted-19"), PhysicalFixtures.Container(fixture));
     }
 }
 

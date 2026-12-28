@@ -345,6 +345,7 @@ public sealed partial class RestoreCoordinator
             DataFolder = dataFolder,
             LogFolder = logFolder,
             OriginalDatabase = database,
+            OriginalOnTarget = string.Equals(target.Id, source.Id, StringComparison.Ordinal),
         }, cancellationToken).ConfigureAwait(false);
         if (facts.Reachable)
         {
@@ -374,6 +375,7 @@ public sealed partial class RestoreCoordinator
             TargetServer = target.DisplayName,
             Mode = mode,
             Check = check,
+            Drill = drill,
             LeaveRestoring = leaveRestoring,
             Facts = facts,
             StagingFreeBytes = StagingFree(target, engine),

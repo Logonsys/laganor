@@ -105,7 +105,7 @@ public static class BackupJobValidator
             errors.Add(new ValidationError("scope.databases", ValidationCodes.InvalidFormat));
         }
 
-        if (scope.Databases.Distinct(StringComparer.OrdinalIgnoreCase).Count() != scope.Databases.Count)
+        if (scope.Databases.Distinct(StringComparer.Ordinal).Count() != scope.Databases.Count)
         {
             errors.Add(new ValidationError("scope.databases", ValidationCodes.Duplicate));
         }

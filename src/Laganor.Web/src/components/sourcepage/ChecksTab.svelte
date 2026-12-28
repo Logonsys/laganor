@@ -49,8 +49,8 @@
       <CheckTable checks={result.checks} result={resultText}>
         {#snippet action(check)}
           {#if needsAcknowledgement(check)}
-            {@const done = acknowledgement(check)}
-            {@const key = `${check.kind}|${check.finding}`}
+            {const done = $derived(acknowledgement(check))}
+            {const key = $derived(`${check.kind}|${check.finding}`)}
             {#if done !== null}
               <span class="hint">{t('checks.acknowledgedBy', { name: done.acknowledgedBy })}</span>
             {:else if canAdminister}

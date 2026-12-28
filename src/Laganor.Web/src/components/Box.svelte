@@ -18,7 +18,7 @@
   let { title, aside, status = 'ready', error = null, empty = false, emptyText = '', wide = false, id, children }: Props = $props();
 </script>
 
-<section class="box" class:wide {id} aria-label={title}>
+<section class={['box', { wide }]} {id} aria-label={title}>
   <h2>{title}{#if aside}<span>{aside}</span>{/if}</h2>
   {#if status !== 'ready'}
     <StateMessage {status} {error} />

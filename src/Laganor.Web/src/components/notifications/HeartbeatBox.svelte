@@ -167,7 +167,7 @@
     <div class="f sep">
       <span>{t('heartbeat.row.state')}</span>
       <div class="stack">
-        <span class={shown.tone === 'none' ? undefined : `tx-${shown.tone}`} class:strong={shown.tone !== 'none'}>{shown.text}</span>
+        <span class={[shown.tone === 'none' ? undefined : `tx-${shown.tone}`, { strong: shown.tone !== 'none' }]}>{shown.text}</span>
         {#if status.state === 'failed' && status.fix != null}<span class="hint">{status.fix}</span>{/if}
       </div>
 
@@ -179,7 +179,7 @@
 
       <span>{t('heartbeat.row.lastSent')}</span>
       <div class="stack">
-        <span class:mono={status.lastSentUtc != null}>{status.lastSentUtc == null ? t('heartbeat.lastSent.none') : formatUtc(status.lastSentUtc)}</span>
+        <span class={{ mono: status.lastSentUtc != null }}>{status.lastSentUtc == null ? t('heartbeat.lastSent.none') : formatUtc(status.lastSentUtc)}</span>
       </div>
 
       {#if administrator}

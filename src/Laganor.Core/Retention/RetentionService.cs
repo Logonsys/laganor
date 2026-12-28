@@ -1,6 +1,7 @@
 using Laganor.Core.Auditing;
 using Laganor.Core.Backup;
 using Laganor.Core.Catalog;
+using Laganor.Core.Chains;
 using Laganor.Core.Configuration;
 using Laganor.Core.Engines;
 using Laganor.Core.Scheduling;
@@ -17,6 +18,8 @@ public sealed record RetentionReport(int Deleted, int ImmutableRefused, int Prot
 
 public sealed partial class RetentionService : IRetentionService
 {
+    public static IReadOnlyCollection<CopyState> LinkedStates { get; } = [CopyState.Committed, CopyState.Uploading, CopyState.Failed, CopyState.Missing];
+
     private readonly IOptionsMonitor<LaganorOptions> _options;
     private readonly IBackupCatalog _catalog;
     private readonly IStorageTargetStore _targets;
@@ -54,7 +57,7 @@ public sealed partial class RetentionService : IRetentionService
         ArgumentNullException.ThrowIfNull(server);
 
         var options = _options.CurrentValue;
-        CleanupLocal(options.StagingFor(server, _paths), options.Retention);
+        await CleanupLocalAsync(options.StagingFor(server, _paths), options.Retention, cancellationToken).ConfigureAwait(false);
         return await CleanupTargetsAsync(server, options.Retention, null, cancellationToken).ConfigureAwait(false);
     }
 
@@ -65,7 +68,7 @@ public sealed partial class RetentionService : IRetentionService
         return await CleanupTargetsAsync(server, _options.CurrentValue.Retention, targetId, cancellationToken).ConfigureAwait(false);
     }
 
-    private void CleanupLocal(string directory, RetentionOptions retention)
+    private async Task CleanupLocalAsync(string directory, RetentionOptions retention, CancellationToken cancellationToken)
     {
         try
         {
@@ -75,18 +78,24 @@ public sealed partial class RetentionService : IRetentionService
             }
 
             var now = _time.GetUtcNow();
-            foreach (var file in Directory.EnumerateFiles(directory))
+            var expired = Directory.EnumerateFiles(directory)
+                .Where(f => HeldLogs.IsStagedBackup(Path.GetFileName(f), _engines.ArtifactExtensions)
+                            && RetentionPlanner.IsLocalFileExpired(File.GetLastWriteTimeUtc(f), retention, now))
+                .ToList();
+            if (expired.Count == 0)
             {
-                if (!BackupFileName.IsBackupFile(Path.GetFileName(file), _engines.ArtifactExtensions))
-                {
-                    continue;
-                }
+                return;
+            }
 
-                if (RetentionPlanner.IsLocalFileExpired(File.GetLastWriteTimeUtc(file), retention, now))
-                {
-                    File.Delete(file);
-                    LogLocalFileDeleted(file);
-                }
+            var held = (await HeldLogs.FindAsync(_catalog, null, directory, _engines.ArtifactExtensions, cancellationToken).ConfigureAwait(false))
+                .Where(h => !h.Superseded)
+                .Select(h => Path.GetFileName(h.Path))
+                .Concat(PendingLogs.Read(directory).SelectMany(l => new[] { l.FileName, l.FileName + ContentCompression.ZstdSuffix }))
+                .ToHashSet(StringComparer.Ordinal);
+            foreach (var file in expired.Where(f => !held.Contains(Path.GetFileName(f))))
+            {
+                File.Delete(file);
+                LogLocalFileDeleted(file);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -101,40 +110,30 @@ public sealed partial class RetentionService : IRetentionService
         string? onlyTargetId,
         CancellationToken cancellationToken)
     {
-        var committed = await _catalog.ListAsync(
-                new CatalogQuery { SourceId = server.Id, States = [CopyState.Committed] },
+        var linked = await _catalog.ListAsync(
+                new CatalogQuery { SourceId = server.Id, States = LinkedStates },
                 cancellationToken)
             .ConfigureAwait(false);
+        var committed = linked.Where(e => e.Copy.State == CopyState.Committed).ToList();
         if (committed.Count == 0)
         {
             return RetentionReport.Empty;
         }
 
-        var newest = RetentionPlanner.NewestArtifactPerUnit(committed);
-        var remaining = committed
-            .GroupBy(e => e.Artifact.ArtifactId, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
         var targets = await _targets.ListAsync(cancellationToken).ConfigureAwait(false);
         var report = RetentionReport.Empty;
-        var now = _time.GetUtcNow();
-        var zone = ScheduleHelper.ResolveTimeZone(_options.CurrentValue.Schedule.TimeZone);
+        var enabled = targets.Where(t => t.Enabled).ToDictionary(t => t.Id, StringComparer.Ordinal);
+        var plan = new RetentionPlan(
+            committed,
+            enabled.Values.Select(t => new RetentionTarget(t.Id, RetentionPolicies.For(server, t.Id, t.Retention ?? StorageRetentionPolicy.From(defaults)))),
+            BackupChains.Of(linked, _engines),
+            _time.GetUtcNow(),
+            ScheduleHelper.ResolveTimeZone(_options.CurrentValue.Schedule.TimeZone));
+        var progress = plan.Begin();
 
-        foreach (var target in targets
-                     .Where(t => t.Enabled && (onlyTargetId is null || string.Equals(t.Id, onlyTargetId, StringComparison.Ordinal)))
-                     .OrderBy(t => t.Id, StringComparer.Ordinal))
+        foreach (var (targetId, expired) in plan.Targets.Where(p => p.Expired.Count > 0 && (onlyTargetId is null || string.Equals(p.TargetId, onlyTargetId, StringComparison.Ordinal))))
         {
-            var policy = target.Retention ?? StorageRetentionPolicy.From(defaults);
-            var policyOf = RetentionPolicies.For(server, target.Id, policy);
-            var expired = RetentionPlanner.SelectExpiredCopies(
-                committed.Where(e => string.Equals(e.Copy.TargetId, target.Id, StringComparison.Ordinal)),
-                policyOf,
-                now,
-                zone);
-            if (expired.Count == 0)
-            {
-                continue;
-            }
-
+            var target = enabled[targetId];
             IBackupStorage storage;
             try
             {
@@ -149,25 +148,21 @@ public sealed partial class RetentionService : IRetentionService
 
             await using (storage.ConfigureAwait(false))
             {
-                var blocked = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var entry in expired)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    var artifactId = entry.Artifact.ArtifactId;
-                    if (blocked.Contains(artifactId))
+                    var verdict = progress.Judge(entry);
+                    if (verdict != RetentionVerdict.Delete)
                     {
-                        LogDependentKept(artifactId, target.Id);
-                        Block(blocked, entry);
-                        report = report with { Protected = report.Protected + 1 };
-                        continue;
-                    }
+                        if (verdict == RetentionVerdict.KeptAsNewest)
+                        {
+                            LogLastCopyProtected(entry.Artifact.ArtifactId, target.Id);
+                        }
+                        else
+                        {
+                            LogDependentKept(entry.Artifact.ArtifactId, target.Id);
+                        }
 
-                    if (newest.TryGetValue(ArtifactNames.UnitKey(entry.Artifact), out var newestId)
-                        && string.Equals(newestId, artifactId, StringComparison.Ordinal)
-                        && remaining.GetValueOrDefault(artifactId) <= 1)
-                    {
-                        LogLastCopyProtected(artifactId, target.Id);
-                        Block(blocked, entry);
                         report = report with { Protected = report.Protected + 1 };
                         continue;
                     }
@@ -176,15 +171,15 @@ public sealed partial class RetentionService : IRetentionService
                     switch (outcome)
                     {
                         case DeleteOutcome.Deleted:
-                            remaining[artifactId] = remaining.GetValueOrDefault(artifactId) - 1;
+                            progress.Deleted(entry);
                             report = report with { Deleted = report.Deleted + 1 };
                             break;
                         case DeleteOutcome.ImmutableRefused:
-                            Block(blocked, entry);
+                            progress.Stays(entry);
                             report = report with { ImmutableRefused = report.ImmutableRefused + 1 };
                             break;
                         default:
-                            Block(blocked, entry);
+                            progress.Stays(entry);
                             report = report with { Failed = report.Failed + 1 };
                             break;
                     }
@@ -234,14 +229,6 @@ public sealed partial class RetentionService : IRetentionService
         {
             LogDeleteFailed(ex, copyId);
             return DeleteOutcome.Failed;
-        }
-    }
-
-    private static void Block(HashSet<string> blocked, CatalogEntry entry)
-    {
-        if (entry.Artifact.ParentArtifactId is { } parent)
-        {
-            blocked.Add(parent);
         }
     }
 

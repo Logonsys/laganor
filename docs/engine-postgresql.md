@@ -17,10 +17,12 @@ warning (`postgresql.server-version-untested`).
 
 | Unit | Unit kind | Artifact | Tool |
 |---|---|---|---|
-| each selected database | `database` | `<db>_<UTC time>Z.dump` (custom format) | `pg_dump --format=custom` |
-| the server's globals | `globals` | `@globals_<UTC time>Z.globals.sql` (SQL script) | `pg_dumpall --globals-only` |
-| the whole server, physical (full job covering the whole server) | `instance` | `@instance_<UTC time>Z.pgbase.tar` | `pg_basebackup --format=tar --wal-method=stream` |
-| the server's WAL since the previous link (log job) | `instance` | `@instance_<UTC time>Z.wal.tar` | `pg_receivewal` through a replication slot |
+| each selected database | `database` | `<db>_<UTC time>Z-<id>.dump` (custom format) | `pg_dump --format=custom` |
+| the server's globals | `globals` | `@globals_<UTC time>Z-<id>.globals.sql` (SQL script) | `pg_dumpall --globals-only` |
+| the whole server, physical (full job covering the whole server) | `instance` | `@instance_<UTC time>Z-<id>.pgbase.tar` | `pg_basebackup --format=tar --wal-method=stream` |
+| the server's WAL since the previous link (log job) | `instance` | `@instance_<UTC time>Z-<id>.wal.tar` | `pg_receivewal` through a replication slot |
+
+`<id>` is the last eight digits of the backup's artifact id.
 
 Differential backups are declared unsupported with
 `postgresql.differential-not-supported`. Log backups exist only for the whole
@@ -335,11 +337,24 @@ server's disk.
 A log job runs `pg_receivewal --slot --endpos --no-loop` from the slot's
 position to the server's current WAL position and packs the segments
 (gzip-compressed when backup compression is on; the last one is `.partial`).
-Every segment is checked for its size. The chain check (`PostgreSqlChain`)
+Every segment is checked for its size. The segments are received into the
+folder `laganor-wal-<slot>-<system identifier>-<timeline>` of the staging
+folder. When the tool fails, times out or is stopped, the slot may already
+have moved past the segments it delivered and the server may remove them, so
+the finished segments stay there: the next WAL backup starts where the previous
+link ended, uses them and receives only the rest. The folder is deleted once
+the WAL backup is packed. `pg_receivewal` is always told where to start, by an
+empty segment file in front of the first one it needs: with servers before
+version 15 it would otherwise start at the server's current position and skip
+the WAL since the previous backup. A WAL backup with fewer segments than its
+start and end need is refused, and one that is already stored counts as a gap
+(`core.chain-log-gap`), so restore plans stop before it and the next log job
+starts a new chain. The chain check (`PostgreSqlChain`)
 continues from the newest stored WAL backup, otherwise from the newest stored
 whole-server full; a logical dump never starts a WAL chain. It breaks the
 chain when the slot is gone (`postgresql.wal-slot-missing`), the server
-removed WAL the chain needs (`postgresql.wal-lost`), the system identifier
+removed WAL the chain needs and that no interrupted backup had received
+(`postgresql.wal-lost`), the system identifier
 changed (`postgresql.wal-server-changed`) or the timeline changed, for example
 after a failover (`postgresql.wal-timeline-changed`); with the job rule a full
 backup of the whole server is taken instead.

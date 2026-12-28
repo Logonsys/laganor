@@ -290,7 +290,7 @@ public sealed class SqlServerPreflight : IEnginePreflight
 
         var inScope = scope
             .Where(d => replicas.ContainsKey(d.Name))
-            .ToDictionary(d => d.Name, d => replicas[d.Name], StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(d => d.Name, d => replicas[d.Name], StringComparer.Ordinal);
         if (AvailabilityFinding(inScope, SqlServerSettings.From(server).FollowBackupPreference) is not { } finding)
         {
             return;

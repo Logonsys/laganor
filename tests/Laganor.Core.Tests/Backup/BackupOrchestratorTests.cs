@@ -90,7 +90,7 @@ public sealed class BackupOrchestratorTests : IDisposable
             Assert.Equal(BackupCopyStatus.Committed, copy.Status);
             Assert.Equal(1, copy.Attempts);
             Assert.StartsWith($"erp/{result.Database}/{result.ArtifactId}/", copy.DataObjectKey, StringComparison.Ordinal);
-            Assert.EndsWith("Z.bak.enc", copy.DataObjectKey, StringComparison.Ordinal);
+            Assert.EndsWith("Z" + result.ArtifactId![^9..] + ".bak.enc", copy.DataObjectKey, StringComparison.Ordinal);
             Assert.Equal($"erp/{result.Database}/{result.ArtifactId}/{ArtifactKeys.EncryptedManifestName}", copy.ManifestKey);
             var stored = bucket.Get(copy.DataObjectKey!);
             Assert.Equal("LGNR"u8.ToArray(), stored[..4]);
@@ -341,7 +341,7 @@ public sealed class BackupOrchestratorTests : IDisposable
         {
             Assert.Equal(BackupStatus.Success, r.Status);
             var copy = Assert.Single(r.Copies);
-            Assert.EndsWith("Z.bak", copy.DataObjectKey, StringComparison.Ordinal);
+            Assert.EndsWith("Z" + r.ArtifactId![^9..] + ".bak", copy.DataObjectKey, StringComparison.Ordinal);
             Assert.EndsWith(ArtifactKeys.PlainManifestName, copy.ManifestKey, StringComparison.Ordinal);
             Assert.Equal(FakeEngine.ServerWritesContent + r.Database, Encoding.UTF8.GetString(_h.Bucket("primary").Get(copy.DataObjectKey!)));
             Assert.Null(ManifestSerializer.Parse(_h.Bucket("primary").Get(copy.ManifestKey!)).Encryption);
@@ -546,7 +546,8 @@ public sealed class BackupOrchestratorTests : IDisposable
             Assert.Equal(BackupEncryptionErrors.NoActiveKey, r.ErrorCode);
         });
         Assert.Equal(0, _h.Bucket("primary").Count);
-        Assert.Empty(Directory.GetFiles(_h.StagingDirectory));
+        Assert.Empty(_h.Engine.Requests);
+        Assert.False(Directory.Exists(_h.StagingDirectory));
     }
 
     [Fact]

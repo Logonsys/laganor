@@ -66,7 +66,24 @@ internal static class ShareStaging
         }
 
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(1));
-        await shares.TryDeleteAsync(share, map.ToSharePath(agentPath), folder: false, timeout.Token).ConfigureAwait(false);
+        await shares.TryDeleteAsync(share, map.ToSharePath(agentPath), timeout.Token).ConfigureAwait(false);
+    }
+
+    public static async Task RemoveRunFolderAsync(StagingShares? shares, StagingPathMap map, string agentPath)
+    {
+        if (map.Share is not { } share || shares is not { IsAvailable: true })
+        {
+            return;
+        }
+
+        var folder = StagingShares.Folder(map.ToSharePath(agentPath));
+        if (folder.Length == 0 || string.Equals(folder, map.ShareFolder, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+        await shares.TryDeleteEmptyFolderAsync(share, folder, timeout.Token).ConfigureAwait(false);
     }
 
     private static async Task Run(Func<Task> action)

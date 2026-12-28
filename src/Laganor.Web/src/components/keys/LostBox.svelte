@@ -48,7 +48,7 @@
       <dt>{t('keys.lost.copiesLabel')}</dt>
       <dd>
         <div class="stack">
-          {#each copiesElsewhere(summary, kit) as sentence, index (index)}<span class:tx-warn={sentence.tone === 'warn'}>{sentence.text}</span>{/each}
+          {#each copiesElsewhere(summary, kit) as sentence, index (index)}<span class={{ 'tx-warn': sentence.tone === 'warn' }}>{sentence.text}</span>{/each}
         </div>
       </dd>
       <dt>{t('keys.lost.withoutLabel')}</dt>

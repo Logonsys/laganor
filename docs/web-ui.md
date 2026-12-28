@@ -414,7 +414,9 @@ they came from follow below it).
   with its state, size and lock. *Restore from this backup* opens the restore
   pane with it preselected; *Verify now* reads every stored copy back and
   compares its checksum; *Delete* (administrators) is confirmed in place and
-  is unavailable with the reason while a copy is locked. The server still
+  is unavailable with the reason while a copy is locked. When other backups
+  depend on it, the confirmation says how many of each kind cannot be restored
+  without it; while that is not known it says so. The server still
   refuses to delete the newest backup of a database and says so.
 
 *Legal hold* is a switch on the selected backup (administrators): while it is

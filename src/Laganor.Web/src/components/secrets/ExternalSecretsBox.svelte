@@ -92,8 +92,8 @@
         </thead>
         <tbody>
           {#each secrets as secret (secret.secretName)}
-            {@const state = externalState(secret)}
-            {@const href = ownerHref(secret)}
+            {const state = $derived(externalState(secret))}
+            {const href = $derived(ownerHref(secret))}
             <tr>
               <th scope="row" class="wrap">{#if href !== null}<a {href}>{owner(secret)}</a>{:else}{owner(secret)}{/if}</th>
               <td>{fieldText(secret)}</td>

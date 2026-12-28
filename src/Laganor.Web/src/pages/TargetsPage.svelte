@@ -61,8 +61,8 @@
         </thead>
         <tbody>
           {#each targets as item (item.id)}
-            {@const status = state(item.id, item.enabled)}
-            {@const counts = overview.get(item.id)}
+            {const status = $derived(state(item.id, item.enabled))}
+            {const counts = $derived(overview.get(item.id))}
             <tr>
               <th scope="row"><a href={hrefFor({ name: 'target', id: item.id })}>{item.name || item.id}</a></th>
               <td>{storageKindName(item.kind, data.storageKinds.data)}</td>

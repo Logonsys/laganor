@@ -7,6 +7,71 @@ text of its GitHub release.
 
 ## [Unreleased]
 
+## [1.4.2]
+
+### Fixed
+
+- Retention could delete log and differential backups that their own rule still
+  kept, because it looked only at the age of the full backup at the start of
+  the chain. A weekly full kept for 3 days took its logs of the last days with
+  it, although the console showed them as kept. A chain now stays as long as
+  the rule of any of its backups keeps it, and the console and the deletion use
+  the same computation. The last copy of a full backup also stays while logs on
+  another target need it, and the storage estimate of a job counts the full
+  backups that are kept for their logs.
+- A log backup that no target accepted was deleted from the staging folder.
+  The database server hands out each stretch of its log once, so the changes in
+  it were missing from every later restore. The file now waits in the staging
+  folder; the next run uploads it, checks it against its checksum first, and
+  goes on with the same chain. A retry uploads the same file instead of taking
+  another log backup, and stopping a run no longer throws away a log backup
+  that was already taken.
+- A log backup that the server had handed out was also lost when it could not
+  be finished: when the staging share refused the file, when its verification
+  failed, when SQL Server wrote it straight to S3 and the manifest failed, when
+  its log sequence numbers could not be read, or when the connection broke or
+  the service died just after SQL Server had finished it. Laganor now records
+  every log backup before it asks for it, keeps what the server finished, and
+  the next run completes it before the chain goes on.
+- PostgreSQL 13 and 14: a WAL backup could miss the WAL since the previous
+  backup and still be reported as successful, because `pg_receivewal` started
+  at the server's current position instead of the slot's. WAL backups with
+  missing segments are now refused, and those already stored are recognised:
+  the restore page offers no moment behind such a gap, and the next log job
+  takes a whole-server full backup and starts a new chain.
+- A WAL backup that failed, timed out or was stopped halfway could lose the
+  segments it had already received. They now stay in the staging folder and the
+  next WAL backup continues with them.
+- The console called a full backup expired although it was kept because logs on
+  another target still needed it. It now names the chain and the date.
+- Databases whose names differ only in letter case (`Orders` and `orders`) are
+  two databases. One of them was silently left out of the backups, and the two
+  shared their restore points and retention.
+- A restore on SQL Server with the login that Laganor creates was reported as
+  failed although the database was complete: that login may not run
+  `DBCC CHECKDB` on the copy, and Laganor took the refused check for a broken
+  restore and tried to remove the database. The restore page now says before
+  the start that the check will not run, and the finished database stays.
+- A restore drill with such a login left its copy on the server every time. It
+  is now refused before it starts, with the permission it needs.
+- Every restore over the staging share left an empty `run-<id>` folder on the
+  SQL Server machine.
+- The fix shown for a file missing on the staging share, and for a folder
+  outside it, held an unfilled `{serverPath}` or `{shareRoot}`.
+- Changing the language of the console left the note on the permissions a
+  database account needs in the previous language for a while.
+- Two jobs that started in the same second gave the backups of a database the
+  same file name. The name now ends with eight digits of the backup's id
+  (`Sales_20261201_013000Z-0a1b2c3d.bak`). Backups with the earlier names stay
+  readable.
+
+### Changed
+
+- Deleting a backup by hand says before the confirmation how many other
+  backups depend on it and cannot be restored without it.
+- A run without an active encryption key fails before it takes the backup, not
+  after it.
+
 ## [1.4.1]
 
 ### Fixed

@@ -18,5 +18,5 @@
 {:else if sorted.length === 0}
   {t('notify.row.none')} <a href={hrefFor({ name: 'notifications' })}>{t('notify.row.open')}</a>
 {:else}
-  {#each sorted as channel, index (channel.id)}{index > 0 ? ', ' : ''}{channel.name}{': '}<span class:tx-bad={channelState(channel) === 'failed'}>{t(`notify.rowState.${channelState(channel)}`)}</span>{/each}
+  {#each sorted as channel, index (channel.id)}{index > 0 ? ', ' : ''}{channel.name}{': '}<span class={{ 'tx-bad': channelState(channel) === 'failed' }}>{t(`notify.rowState.${channelState(channel)}`)}</span>{/each}
 {/if}

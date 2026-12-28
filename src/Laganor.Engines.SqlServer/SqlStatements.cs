@@ -10,6 +10,7 @@ internal static class SqlStatements
     public const int ProgressStatsInterval = 5;
 
     public const string DatabaseParameter = "@database";
+    public const string OriginalParameter = "@original";
     public const string PathParameter = "@path";
     public const string LoginParameter = "@login";
     public const string PasswordParameter = "@password";
@@ -256,6 +257,14 @@ internal static class SqlStatements
 
     public const string HeaderOnly = "RESTORE HEADERONLY FROM DISK = @path;";
 
+    public const string HeaderOnlyUrl = "RESTORE HEADERONLY FROM URL = @path;";
+
+    public const string RunningLogBackups = """
+        SELECT COUNT(*)
+        FROM sys.dm_tran_locks
+        WHERE resource_type = 'DATABASE' AND resource_subtype = 'BULKOP_BACKUP_LOG' AND resource_database_id = DB_ID(@database);
+        """;
+
     public const string ChainState = """
         SELECT d.recovery_model_desc,
                CONVERT(nvarchar(40), rs.last_log_backup_lsn),
@@ -336,7 +345,10 @@ internal static class SqlStatements
                CAST(ISNULL(HAS_PERMS_BY_NAME(NULL, NULL, 'CREATE ANY DATABASE'), 0) AS int),
                CAST(CASE WHEN IS_SRVROLEMEMBER('sysadmin') = 1 OR IS_SRVROLEMEMBER('dbcreator') = 1 THEN 1 ELSE 0 END AS int),
                (SELECT state_desc FROM sys.databases WHERE name = @database),
-               CAST(CASE WHEN EXISTS (SELECT 1 FROM sys.databases WHERE name = @database AND owner_sid = SUSER_SID()) THEN 1 ELSE 0 END AS int);
+               CAST(CASE WHEN EXISTS (SELECT 1 FROM sys.databases WHERE name = @database AND owner_sid = SUSER_SID()) THEN 1 ELSE 0 END AS int),
+               CAST(ISNULL(IS_SRVROLEMEMBER('sysadmin'), 0) AS int),
+               CAST(ISNULL(HAS_PERMS_BY_NAME(NULL, NULL, 'ALTER ANY DATABASE'), 0) AS int),
+               (SELECT CAST(HAS_PERMS_BY_NAME(QUOTENAME(name), 'DATABASE', 'CONTROL') AS int) FROM sys.databases WHERE name = @original AND state = 0);
         """;
 
     public const string DatabaseState = "SELECT state_desc FROM sys.databases WHERE name = @database;";

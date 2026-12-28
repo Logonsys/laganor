@@ -1803,7 +1803,8 @@ async function directWrite(page: Page): Promise<void> {
   expect(created).toBe(201);
 
   await page.goto('/sources/erp-production');
-  const box = page.getByRole('region', { name: 'Direct write to storage' });
+  await expect(page.getByRole('region', { name: 'Direct write to storage' })).toBeVisible();
+  const box = page.locator('#direct-write');
   await expect(box).toContainText('Off. Laganor takes every backup itself');
   await box.getByRole('button', { name: 'Set up direct writing' }).click();
   await expect(box).toContainText('Step 1 of 3: what you give up');
@@ -1905,10 +1906,7 @@ async function catalog(page: Page): Promise<void> {
   await box.locator('#c-taken').selectOption('all');
   await box.locator('#c-unit').selectOption('warehouse');
   await box.getByRole('button', { name: 'Find' }).click();
-  await expect(box.locator('tbody tr').first()).toContainText('warehouse');
-  for (const unit of await box.locator('tbody th[scope=row]').allInnerTexts()) {
-    expect(unit).toBe('warehouse');
-  }
+  await expect.poll(async () => [...new Set(await box.locator('tbody th[scope=row]').allInnerTexts())]).toEqual(['warehouse']);
   await box.locator('#c-kind').selectOption('full');
   await box.getByRole('button', { name: 'Find' }).click();
   await expect(box.locator('tbody tr').first()).toContainText('Full');

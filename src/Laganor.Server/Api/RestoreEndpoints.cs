@@ -465,31 +465,34 @@ public static class RestoreEndpoints
             return new RestoreExecution(record, RestoreRunOutcomes.Failed, code, false, Result(record, evaluation, RestoreRunOutcomes.Failed, RestoreTargetCondition.Unchanged, null, null, null, code, true));
         }
 
-        var checkFailed = result.CheckResult is { Passed: false };
+        var checkNotRun = result.CheckResult?.NotRunCode;
+        var checkFailed = result.CheckResult is { Passed: false, NotRunCode: null };
         var dropFailed = result.Condition == RestoreTargetCondition.DrillLeft;
         var finalOutcome = checkFailed && evaluation.Drill ? RestoreRunOutcomes.Failed
-            : checkFailed || dropFailed ? RestoreRunOutcomes.CompletedWithErrors
+            : checkFailed || dropFailed || checkNotRun is not null ? RestoreRunOutcomes.CompletedWithErrors
             : RestoreRunOutcomes.Succeeded;
-        var error = checkFailed ? RestoreCodes.CheckFailed : dropFailed ? RestoreCodes.DrillDropFailed : null;
-        var checkOutcome = result.CheckResult is null ? null : result.CheckResult.Passed ? "passed" : "failed";
+        var error = checkFailed ? RestoreCodes.CheckFailed : dropFailed ? RestoreCodes.DrillDropFailed : checkNotRun;
         await FinishAsync(runs, auditLog, notifier, actor, address, record, new RestoreRunFinish
         {
             Outcome = finalOutcome,
             ErrorCode = error,
             ErrorDetail = result.CheckResult?.Detail,
             Condition = Name(result.Condition),
-            CheckOutcome = checkOutcome,
-            CheckErrors = result.CheckResult?.Errors,
+            CheckOutcome = CheckOutcome(result.CheckResult),
+            CheckErrors = checkNotRun is null ? result.CheckResult?.Errors : null,
             StagingRemoved = result.StagingRemoved,
             DownloadBytes = result.DownloadBytes,
             FinishedUtc = time.GetUtcNow(),
             DownloadMs = Ms(result.Timings.Download),
             RestoreMs = Ms(result.Timings.Restore),
-            CheckMs = result.CheckResult is null ? null : Ms(result.Timings.Check),
+            CheckMs = result.CheckResult is null || checkNotRun is not null ? null : Ms(result.Timings.Check),
         }).ConfigureAwait(false);
         var dto = Result(record, evaluation, finalOutcome, result.Condition, result.CheckResult, null, null, error, result.StagingRemoved);
         return new RestoreExecution(record, finalOutcome, error, false, dto);
     }
+
+    private static string? CheckOutcome(ConsistencyCheckResult? check)
+        => check is null ? null : check.NotRunCode is not null ? "not-run" : check.Passed ? "passed" : "failed";
 
     private static async Task FinishAsync(
         IRestoreRunStore runs,
@@ -586,8 +589,8 @@ public static class RestoreEndpoints
             evaluation.TargetDatabase,
             evaluation.Planning.Plan?.PointUtc,
             evaluation.Drill,
-            check is null ? null : check.Passed ? "passed" : "failed",
-            check?.Errors,
+            CheckOutcome(check),
+            check is { NotRunCode: null } ? check.Errors : null,
             phase,
             step,
             error,

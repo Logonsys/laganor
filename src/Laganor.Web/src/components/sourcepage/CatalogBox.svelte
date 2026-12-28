@@ -70,6 +70,8 @@
   const problems = $derived(catalogProblems(draft));
   const page = $derived(list.data);
   const artifact = $derived(detail.data);
+  const links = $derived(artifact !== null && context.data?.artifactId === artifact.id ? context.data : null);
+  const dependents = $derived(links === null || links.dependents.length === 0 ? null : links.dependents.map((entry) => `${i18n.number(entry.count)} ${t(`backups.kindName.${entry.backupKind}`)}`).join(', '));
   const destinations = $derived(artifact === null ? [] : copyDestinations(artifact.copies, data.targets.data ?? []));
   const targetNames = $derived(new Map((data.targets.data ?? []).map((target) => [target.id, target.name])));
   const days = (count: number): string => t('duration.days', { count });
@@ -393,11 +395,11 @@
       </thead>
       <tbody>
         {#each page.items as row (row.id)}
-          {@const condition = artifactCondition(row.copies)}
-          {@const size = storedBytes(row.copies)}
-          {@const seconds = durationSeconds(row)}
-          {@const lock = lockedUntil(row.copies, new Date())}
-          <tr class:selected={selected === row.id}>
+          {const condition = $derived(artifactCondition(row.copies))}
+          {const size = $derived(storedBytes(row.copies))}
+          {const seconds = $derived(durationSeconds(row))}
+          {const lock = $derived(lockedUntil(row.copies, new Date()))}
+          <tr class={{ selected: selected === row.id }}>
             <td class="mono"><button type="button" class="linkish mono" aria-pressed={selected === row.id} onclick={() => choose(row.id)}>{formatUtc(row.startedUtc)}</button></td>
             <th scope="row" class="mono">{row.unit}</th>
             {#if has('kind')}<td>{t(`backups.kindName.${row.backupKind}`)}</td>{/if}
@@ -439,9 +441,9 @@
     {#if artifact === null}
       {#if outcome !== null && outcome.state !== 'running'}<ActionResult {outcome} />{:else}<StateMessage status={detail.status} error={detail.error} />{/if}
     {:else}
-      {@const condition = artifactCondition(artifact.copies)}
-      {@const stored = artifact.copies.filter((copy) => copy.state === 'committed')}
-      {@const lock = lockedUntil(artifact.copies, new Date())}
+      {const condition = $derived(artifactCondition(artifact.copies))}
+      {const stored = $derived(artifact.copies.filter((copy) => copy.state === 'committed'))}
+      {const lock = $derived(lockedUntil(artifact.copies, new Date()))}
       <dl>
         <dt>{t('catalog.selected.id')}</dt>
         <dd class="mono">{artifact.id}</dd>
@@ -477,7 +479,7 @@
             {t('ov.notKnown')}
           {:else}
             <span class="block">{context.data.parentArtifactId == null ? t('catalog.chain.root') : context.data.parentStartedUtc == null ? t('catalog.chain.parentGone') : t('catalog.chain.parent', { kind: t(`backups.kindName.${context.data.parentBackupKind ?? 'full'}`), time: formatUtc(context.data.parentStartedUtc) })}</span>
-            <span class="block">{context.data.dependents.length === 0 ? t('catalog.chain.noDependents') : t('catalog.chain.dependents', { list: context.data.dependents.map((entry) => `${i18n.number(entry.count)} ${t(`backups.kindName.${entry.backupKind}`)}`).join(', ') })}</span>
+            <span class="block">{dependents === null ? t('catalog.chain.noDependents') : t('catalog.chain.dependents', { list: dependents ?? '' })}</span>
           {/if}
         </dd>
         <dt>{t('catalog.selected.kept')}</dt>
@@ -520,11 +522,11 @@
           {#each artifact.copies as copy (copy.targetId)}
             <tr>
               <th scope="row"><a href={hrefFor({ name: 'target', id: copy.targetId })}>{targetNames.get(copy.targetId) ?? copy.targetId}</a>{#if fresh === copy.targetId}<span class="tag">{t('catalog.copies.new')}</span>{/if}</th>
-              <td class:tx-bad={copy.state === 'failed' || copy.state === 'missing'}>{t(`catalog.copies.state.${copy.state}`)}{#if copy.errorCode}<span class="code mono"> {copy.errorCode}</span>{/if}</td>
+              <td class={{ 'tx-bad': copy.state === 'failed' || copy.state === 'missing' }}>{t(`catalog.copies.state.${copy.state}`)}{#if copy.errorCode}<span class="code mono"> {copy.errorCode}</span>{/if}</td>
               <td class="n">{formatBytes(copy.ciphertextSize, i18n.language)}</td>
-              <td class:mono={copy.retainUntilUtc != null}>{copy.retainUntilUtc == null ? t('catalog.copies.noLock') : formatUtc(copy.retainUntilUtc)}</td>
+              <td class={{ mono: copy.retainUntilUtc != null }}>{copy.retainUntilUtc == null ? t('catalog.copies.noLock') : formatUtc(copy.retainUntilUtc)}</td>
               <td class="mono">{formatUtc(copy.stateChangedUtc)}</td>
-              <td class:mono={copy.verifiedUtc != null}>{copy.verifiedUtc == null ? t('catalog.copies.notVerified') : formatUtc(copy.verifiedUtc)}</td>
+              <td class={{ mono: copy.verifiedUtc != null }}>{copy.verifiedUtc == null ? t('catalog.copies.notVerified') : formatUtc(copy.verifiedUtc)}</td>
             </tr>
           {/each}
         </tbody>
@@ -551,6 +553,7 @@
         <div class="confirm-bar inbox" role="alertdialog" aria-labelledby="c-delete-title">
           <div>
             <strong id="c-delete-title">{t('catalog.delete.question', { unit: artifact.unit, time: formatUtc(artifact.startedUtc) })}</strong>
+            {#if links === null}<span class="block">{t('catalog.delete.dependentsUnknown')}</span>{:else if dependents !== null}<span class="block"><strong>{t('catalog.delete.dependents', { list: dependents })}</strong></span>{/if}
             <span>{t('catalog.delete.warning')}</span>
           </div>
           <div class="tb">

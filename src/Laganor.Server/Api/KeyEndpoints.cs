@@ -4,6 +4,7 @@ using Laganor.Core;
 using Laganor.Core.Catalog;
 using Laganor.Core.Configuration;
 using Laganor.Core.Crypto;
+using Laganor.Core.Engines;
 using Laganor.Core.Secrets;
 using Laganor.Persistence;
 using Laganor.Persistence.Audit;
@@ -379,6 +380,7 @@ public sealed class KeyReports
     private readonly IRestoreRunStore _restores;
     private readonly IServerProfileRepository _profiles;
     private readonly IStorageTargetRepository _targets;
+    private readonly IDatabaseEngineRegistry _engines;
     private readonly IOptionsMonitor<LaganorOptions> _options;
     private readonly IOptions<SecretVaultOptions> _vaultOptions;
     private readonly ISecretVault _vault;
@@ -395,6 +397,7 @@ public sealed class KeyReports
         IRestoreRunStore restores,
         IServerProfileRepository profiles,
         IStorageTargetRepository targets,
+        IDatabaseEngineRegistry engines,
         IOptionsMonitor<LaganorOptions> options,
         IOptions<SecretVaultOptions> vaultOptions,
         ISecretVault vault,
@@ -411,6 +414,7 @@ public sealed class KeyReports
         _restores = restores;
         _profiles = profiles;
         _targets = targets;
+        _engines = engines;
         _options = options;
         _vaultOptions = vaultOptions;
         _vault = vault;
@@ -610,7 +614,7 @@ public sealed class KeyReports
         var committedCopies = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var sourceId in retired.SelectMany(id => usage[id].Sources).Distinct(StringComparer.Ordinal))
         {
-            var standings = await RetentionStandings.CreateAsync(sourceId, _backupCatalog, _targets, options, now, cancellationToken).ConfigureAwait(false);
+            var standings = await RetentionStandings.CreateAsync(sourceId, _backupCatalog, _targets, _engines, options, now, cancellationToken).ConfigureAwait(false);
             foreach (var entry in standings.Committed.Where(e => e.Artifact.KeyId is { } k && retired.Contains(k)))
             {
                 var keyId = entry.Artifact.KeyId!;

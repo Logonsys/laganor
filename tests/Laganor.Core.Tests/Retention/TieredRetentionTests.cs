@@ -150,12 +150,15 @@ public sealed class TieredRetentionTests
     }
 
     [Fact]
-    public void TheLegacyPolicyStillWorksAndAlsoFollowsChains()
+    public void TheDayRuleKeepsAChainWhileOneOfItsBackupsIsInsideItAndThenDeletesItWhole()
     {
         var full = Entry(_now.AddDays(-30));
         var diff = Entry(_now.AddDays(-2), full.Artifact.ArtifactId);
-        var expired = RetentionPlanner.SelectExpiredCopies([Entry(_now.AddDays(-1)), full, diff], new StorageRetentionPolicy { Days = 14, KeepLastPerUnit = 1 }, _now);
-        Assert.Equal([diff.Artifact.ArtifactId, full.Artifact.ArtifactId], expired.Select(e => e.Artifact.ArtifactId));
+        CatalogEntry[] all = [Entry(_now.AddDays(-1)), full, diff];
+        var policy = new StorageRetentionPolicy { Days = 14, KeepLastPerUnit = 1 };
+        Assert.Empty(RetentionPlanner.SelectExpiredCopies(all, policy, _now));
+        var later = RetentionPlanner.SelectExpiredCopies(all, policy, _now.AddDays(12).AddMinutes(1));
+        Assert.Equal([diff.Artifact.ArtifactId, full.Artifact.ArtifactId], later.Select(e => e.Artifact.ArtifactId));
     }
 
     [Theory]

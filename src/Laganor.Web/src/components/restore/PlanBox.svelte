@@ -77,7 +77,7 @@
   const sentence = $derived(fallbackText());
 </script>
 
-<section class="box wide" class:recalc={stale} aria-label={t('restore.plan.title')} aria-busy={stale}>
+<section class={['box wide', { recalc: stale }]} aria-label={t('restore.plan.title')} aria-busy={stale}>
   <h2>{t('restore.plan.title')}<span>{page.evaluating ? t('restore.recalculating') : t('restore.plan.aside')}</span></h2>
   {#if evaluation === null}
     <p class="msg">{page.evaluationError?.title ?? t('restore.plan.loading')}</p>

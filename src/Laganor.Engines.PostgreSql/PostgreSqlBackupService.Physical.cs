@@ -290,6 +290,11 @@ public sealed partial class PostgreSqlBackupService
             await DropSlotAsync(server, slot, cancellationToken).ConfigureAwait(false);
         }
 
+        if (!wantsSlot)
+        {
+            DeleteWalFolders(request.Staging.AgentDirectory, slot, null);
+        }
+
         Directory.CreateDirectory(request.Staging.AgentDirectory);
         var directory = Path.Combine(request.Staging.AgentDirectory, PartialPrefix + Guid.NewGuid().ToString("N"));
         var agentPath = request.AgentPath;
@@ -371,7 +376,7 @@ public sealed partial class PostgreSqlBackupService
 
         var slot = PhysicalNames.SlotFor(server.Id);
         var state = await ReadSlotAsync(server, slot, cancellationToken).ConfigureAwait(false);
-        if (state?.RestartLsn is not { } start)
+        if (state?.RestartLsn is not { } restart)
         {
             throw new EngineOperationException(PostgreSqlErrorCodes.WalSlotMissing, $"The replication slot '{slot}' that keeps the WAL for Laganor does not exist or holds no WAL.");
         }
@@ -382,38 +387,54 @@ public sealed partial class PostgreSqlBackupService
         }
 
         var (_, segmentSize) = await ReadClusterAsync(server, cancellationToken).ConfigureAwait(false);
-        var end = Lsn.Max(identity.Position, start);
-        Directory.CreateDirectory(request.Staging.AgentDirectory);
-        var directory = Path.Combine(request.Staging.AgentDirectory, PartialPrefix + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(directory);
+        var directory = WalFolder.For(request.Staging.AgentDirectory, slot, identity.SystemId, identity.Timeline);
+        var start = request.Parent is { } link && EndOf(link) is { } previousEnd && restart > previousEnd && WalFolder.Covers(directory, previousEnd, restart, segmentSize)
+            ? previousEnd
+            : restart;
+        DeleteWalFolders(request.Staging.AgentDirectory, slot, directory);
+        var next = WalFolder.Prepare(directory, identity.Timeline, start, restart, segmentSize);
+        var end = Lsn.Max(identity.Position, Lsn.Max(start, next));
         var agentPath = request.AgentPath;
         var startText = start.ToString();
         var endText = end.ToString();
         LogWalBackupStarting(server.DisplayName, startText, endText);
         try
         {
-            if (end > start)
+            if (end > Lsn.Max(start, next))
             {
                 var arguments = ReceiveWalArguments(directory, slot, end, request.Compression);
                 await RunPhysicalToolAsync(server, settings, tools, ClientTool.PgReceiveWal, arguments, request.Staging.AgentDirectory, null, request.BytesWritten, directory, cancellationToken).ConfigureAwait(false);
             }
 
-            var after = await ReadSlotAsync(server, slot, cancellationToken).ConfigureAwait(false);
+            var after = await ReadSlotAsync(server, slot, CancellationToken.None).ConfigureAwait(false);
             if (after?.RestartLsn is { } advanced)
             {
                 end = Lsn.Max(end, advanced);
             }
 
-            var files = Directory.GetFiles(directory)
-                .Where(f => WalSegmentFile.IsSegmentName(Path.GetFileName(f)))
-                .Order(StringComparer.Ordinal)
-                .ToList();
-            foreach (var file in files)
+            var files = WalFolder.Received(directory);
+            try
             {
-                await CheckSegmentAsync(file, segmentSize, cancellationToken).ConfigureAwait(false);
+                foreach (var file in files)
+                {
+                    await CheckSegmentAsync(file, segmentSize, CancellationToken.None).ConfigureAwait(false);
+                }
+
+                var expected = WalFolder.SegmentsBetween(start, end, segmentSize);
+                if (files.Count < expected)
+                {
+                    throw new EngineOperationException(
+                        PostgreSqlErrorCodes.PhysicalBackupDamaged,
+                        string.Create(CultureInfo.InvariantCulture, $"pg_receivewal delivered {files.Count} of the {expected} WAL segments between {start} and {end}."));
+                }
+            }
+            catch (Exception ex) when (ex is EngineOperationException or InvalidDataException)
+            {
+                TryDeleteDirectory(directory);
+                throw;
             }
 
-            await PhysicalArchive.WriteAsync(agentPath, [.. files.Select(f => (f, Path.GetFileName(f)))], cancellationToken).ConfigureAwait(false);
+            await PhysicalArchive.WriteAsync(agentPath, [.. files.Select(f => (f, Path.GetFileName(f)))], CancellationToken.None).ConfigureAwait(false);
             var metadata = new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 [PhysicalNames.Format] = PhysicalNames.WalFormat,
@@ -428,18 +449,30 @@ public sealed partial class PostgreSqlBackupService
                 [PhysicalNames.WalFiles] = files.Count.ToString(CultureInfo.InvariantCulture),
                 [PhysicalNames.WalSegmentSize] = segmentSize.ToString(CultureInfo.InvariantCulture),
             };
+            var artifact = new BackupArtifact(agentPath) { Metadata = metadata, Compressed = request.Compression };
+            if (request.Taken is { } taken)
+            {
+                await taken(artifact).ConfigureAwait(false);
+            }
+
+            TryDeleteDirectory(directory);
             request.BytesWritten?.Report(new FileInfo(agentPath).Length);
             percent?.Report(100);
-            return new BackupArtifact(agentPath) { Metadata = metadata, Compressed = request.Compression };
+            return artifact;
         }
-        catch
+        catch (Exception ex)
         {
             TryDelete(agentPath);
+            LogWalKept(ex, server.DisplayName, directory);
             throw;
         }
-        finally
+    }
+
+    private static void DeleteWalFolders(string stagingDirectory, string slot, string? current)
+    {
+        foreach (var folder in WalFolder.Others(stagingDirectory, slot, current))
         {
-            TryDeleteDirectory(directory);
+            TryDeleteDirectory(folder);
         }
     }
 
@@ -698,6 +731,9 @@ public sealed partial class PostgreSqlBackupService
 
     [GeneratedRegex(@"^(base|pg_wal|\d+)\.tar(\.gz)?$", RegexOptions.CultureInvariant)]
     private static partial Regex InstanceTarPattern();
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The WAL backup of {Server} did not finish; the segments received so far stay in {Folder} and the next WAL backup continues with them.")]
+    private partial void LogWalKept(Exception exception, string server, string folder);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Cluster backup of {Server} starting with pg_basebackup {ToolVersion}.")]
     private partial void LogInstanceBackupStarting(string server, string toolVersion);

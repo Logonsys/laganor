@@ -42,6 +42,16 @@ public sealed class DatabaseSelectorTests
             Names(new DatabaseSelectionOptions { IncludeSystemDatabases = true }));
 
     [Fact]
+    public void AnExactNameWinsOverOneThatDiffersOnlyInLetterCase()
+    {
+        DatabaseInfo[] both = [new("Orders", 1, IsOnline: true, IsSystem: false), new("orders", 1, IsOnline: true, IsSystem: false)];
+
+        Assert.Equal(["orders", "Orders"], DatabaseSelector.Apply(new DatabaseSelectionOptions(), both).Select(d => d.Name).OrderDescending(StringComparer.Ordinal));
+        Assert.Equal(["orders"], DatabaseSelector.Apply(new DatabaseSelectionOptions { Exclude = ["Orders"] }, both).Select(d => d.Name));
+        Assert.Equal(["Orders"], DatabaseSelector.Apply(new DatabaseSelectionOptions { Mode = DatabaseSelectionMode.ExplicitList, Include = ["Orders"] }, both).Select(d => d.Name));
+    }
+
+    [Fact]
     public void ExcludeAppliesCaseInsensitively()
         => Assert.Equal(["Hr"], Names(new DatabaseSelectionOptions { Exclude = ["SALES", "Archive"] }));
 

@@ -63,7 +63,13 @@ export class ShellData {
   }
 
   async refreshLocalized(): Promise<void> {
-    await Promise.all([this.refreshOverview(), this.storageKinds.load(() => get<StorageKind[]>('/storage-kinds')), this.loadOperations(), this.refreshNotifications()]);
+    await Promise.all([
+      this.refreshOverview(),
+      this.engines.load(() => get<Engine[]>('/engines')),
+      this.storageKinds.load(() => get<StorageKind[]>('/storage-kinds')),
+      this.loadOperations(),
+      this.refreshNotifications()
+    ]);
   }
 
   watchAudit(active: boolean): void {

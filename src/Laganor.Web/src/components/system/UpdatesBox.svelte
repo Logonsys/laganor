@@ -109,12 +109,12 @@
   {#if status.data === null || shown === null}
     <StateMessage status={status.status} error={status.error} />
   {:else}
-    {@const info = status.data}
+    {const info = $derived(status.data)}
     <p class="msg">{t('updates.intro')}</p>
     <div class="f sep">
       <span>{t('updates.row.state')}</span>
       <div class="stack">
-        <span class={shown.tone === 'none' ? undefined : `tx-${shown.tone}`} class:strong={shown.tone !== 'none'}>{shown.text}</span>
+        <span class={[shown.tone === 'none' ? undefined : `tx-${shown.tone}`, { strong: shown.tone !== 'none' }]}>{shown.text}</span>
         {#if info.state === 'available'}
           <span class="hint">{updateHowTo(runMode, t)}</span>
           {#if info.notes}<a href={info.notes} rel="noopener noreferrer" target="_blank">{t('updates.notes', { version: info.latestVersion ?? '' })}</a>{/if}
@@ -130,7 +130,7 @@
       {/if}
 
       <span>{t('updates.row.checked')}</span>
-      <span class:mono={info.checkedUtc != null}>{info.checkedUtc == null ? t('updates.checked.never') : formatUtc(info.checkedUtc)}</span>
+      <span class={{ mono: info.checkedUtc != null }}>{info.checkedUtc == null ? t('updates.checked.never') : formatUtc(info.checkedUtc)}</span>
 
       {#if administrator && stored !== null}
         <span>{t('updates.form.enabled')}</span>

@@ -255,7 +255,7 @@ public sealed partial class ChainRestoreRunner : IChainRestoreRunner
                 step = stepCount;
                 progress?.Report(new RestoreRunProgress(RestoreRunPhase.Checking, stepCount, stepCount, 0, 0, DownloadShare + RestoreShare));
                 started = _time.GetTimestamp();
-                check = await restore.CheckAsync(request.Target, request.Database, cancellationToken).ConfigureAwait(false);
+                check = await CheckAsync(restore, request, cancellationToken).ConfigureAwait(false);
                 checkTime = _time.GetElapsedTime(started);
             }
 
@@ -302,6 +302,25 @@ public sealed partial class ChainRestoreRunner : IChainRestoreRunner
             {
                 RemoveDirectory(workDirectory);
             }
+        }
+    }
+
+    private async Task<ConsistencyCheckResult> CheckAsync(IEngineRestore restore, RestoreRunRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await restore.CheckAsync(request.Target, request.Database, cancellationToken).ConfigureAwait(false);
+            if (result.NotRunCode is { } code)
+            {
+                LogCheckNotRun(null, request.Database, request.Target.Id, code);
+            }
+
+            return result;
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested && ex is not OutOfMemoryException)
+        {
+            LogCheckNotRun(ex, request.Database, request.Target.Id, RestoreCodes.CheckNotRun);
+            return ConsistencyCheckResult.NotRun(RestoreCodes.CheckNotRun, ex.Message);
         }
     }
 
@@ -394,6 +413,9 @@ public sealed partial class ChainRestoreRunner : IChainRestoreRunner
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The restore into {Database} on {Target} failed while {Phase} at step {Step} with {Failure}; the target is now {Condition}.")]
     private partial void LogRunFailed(Exception exception, string database, string target, RestoreRunPhase phase, int step, string failure, RestoreTargetCondition condition);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The consistency check of the restored database {Database} on {Target} did not run ({Code}).")]
+    private partial void LogCheckNotRun(Exception? exception, string database, string target, string code);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Whether database {Database} exists after the failed restore could not be read.")]
     private partial void LogExistsUnknown(Exception exception, string database);

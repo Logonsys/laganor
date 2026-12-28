@@ -115,8 +115,7 @@
         <li role="none">
           <a
             role="treeitem"
-            class="lv{Math.min(row.level, 3)}"
-            class:grp={row.node.group}
+            class={[`lv${Math.min(row.level, 3)}`, { grp: row.node.group }]}
             href={row.node.href ?? undefined}
             data-node={row.node.id}
             tabindex={row.node.id === tabbableId ? 0 : -1}
@@ -129,7 +128,7 @@
             onkeydown={(event) => onKeydown(event, row, index)}
             onclick={(event) => onClick(event, row)}
             onfocus={() => (focusId = row.node.id)}>
-            <svg class="caret" class:leaf={!row.expandable} class:closed={row.expandable && !row.expanded} aria-hidden="true" width="8" height="8" viewBox="0 0 8 8" fill="none" stroke-width="1.5"><path d="M1.5 2.5L4 5.5l2.5-3"></path></svg>
+            <svg class={['caret', { leaf: !row.expandable, closed: row.expandable && !row.expanded }]} aria-hidden="true" width="8" height="8" viewBox="0 0 8 8" fill="none" stroke-width="1.5"><path d="M1.5 2.5L4 5.5l2.5-3"></path></svg>
             <svg class="icon ic-{row.node.tone}" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke-width="1.3" stroke-linejoin="round"><path d={icons[row.node.icon]}></path></svg>
             <span class="lbl">{row.node.label}</span>
             {#if row.node.meta !== ''}<span class="meta mono tx-{row.node.metaTone}">{row.node.meta}</span>{/if}

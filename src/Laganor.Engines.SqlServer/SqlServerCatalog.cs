@@ -271,7 +271,7 @@ public sealed class SqlServerCatalog : ISqlServerCatalog
     public static async Task<IReadOnlyDictionary<string, AvailabilityReplica>> ReadAvailabilityAsync(SqlConnection connection, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(connection);
-        var result = new Dictionary<string, AvailabilityReplica>(StringComparer.OrdinalIgnoreCase);
+        var result = new Dictionary<string, AvailabilityReplica>(StringComparer.Ordinal);
         try
         {
             var command = new SqlCommand(SqlStatements.AvailabilityDatabases, connection);

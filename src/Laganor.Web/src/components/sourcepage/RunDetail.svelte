@@ -54,7 +54,7 @@
 <div class="content boxes">
   <Box title={t('run.title', { id: runId })} status={run.status} error={run.error}>
     {#if value !== null}
-      {@const seconds = secondsBetween(value.startedUtc, value.finishedUtc)}
+      {const seconds = $derived(secondsBetween(value.startedUtc, value.finishedUtc))}
       <dl>
         <dt>{t('run.outcome')}</dt>
         <dd>{#if value.outcome != null}<span class="tx-{outcomeTone(value.outcome)} strong">{t(`run.outcome.${value.outcome}`)}</span>{/if}</dd>
@@ -78,19 +78,19 @@
 
   <Box title={t('run.summary')} status={run.status} error={run.error}>
     {#if value !== null}
-      {@const stored = value.items.filter((item) => item.status === 'success').length}
-      {@const partial = value.items.filter((item) => item.status === 'partial').length}
-      {@const failed = value.items.filter((item) => item.status === 'failed').length}
-      {@const skipped = value.items.filter((item) => item.status === 'skipped').length}
+      {const stored = $derived(value.items.filter((item) => item.status === 'success').length)}
+      {const partial = $derived(value.items.filter((item) => item.status === 'partial').length)}
+      {const failed = $derived(value.items.filter((item) => item.status === 'failed').length)}
+      {const skipped = $derived(value.items.filter((item) => item.status === 'skipped').length)}
       <dl>
         <dt>{t('run.databases')}</dt>
         <dd>{i18n.plural('run.databasesCount', value.items.length)}</dd>
         <dt>{t('run.stored')}</dt>
         <dd>{i18n.number(stored)}</dd>
         <dt>{t('run.partial')}</dt>
-        <dd class:tx-warn={partial > 0}>{i18n.number(partial)}</dd>
+        <dd class={{ 'tx-warn': partial > 0 }}>{i18n.number(partial)}</dd>
         <dt>{t('run.failed')}</dt>
-        <dd class:tx-bad={failed > 0}>{i18n.number(failed)}</dd>
+        <dd class={{ 'tx-bad': failed > 0 }}>{i18n.number(failed)}</dd>
         {#if skipped > 0}
           <dt>{t('run.skipped')}</dt>
           <dd>{i18n.number(skipped)}</dd>
@@ -106,7 +106,7 @@
       {#if value.items.length === 0}
         <p class="msg">{t('backups.nothingInRun')}</p>
       {:else}
-        {@const failing = value.items.some((item) => item.reason != null || item.failedPhase != null)}
+        {const failing = $derived(value.items.some((item) => item.reason != null || item.failedPhase != null))}
         <table>
           <thead>
             <tr>
@@ -133,7 +133,7 @@
     </section>
 
     {#if value.items.some((item) => item.copies.length > 0)}
-      {@const copyFailing = value.items.some((item) => item.copies.some((copy) => copy.reason != null))}
+      {const copyFailing = $derived(value.items.some((item) => item.copies.some((copy) => copy.reason != null)))}
       <section class="box wide" aria-label={t('run.copiesTitle')}>
         <h2>{t('run.copiesTitle')}</h2>
         <table>

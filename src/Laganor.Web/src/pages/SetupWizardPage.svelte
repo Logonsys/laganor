@@ -149,14 +149,14 @@
       <p class="steps-line mono">{t('wizard.stepLine', { number: shown, count, step: stepName(shownKey) })}</p>
       <ol>
         {#each wizard.steps as step (step.number)}
-          {@const reachable = isReachable(wizard.steps, step.number)}
-          {@const current = ready && shown === step.number}
+          {const reachable = $derived(isReachable(wizard.steps, step.number))}
+          {const current = $derived(ready && shown === step.number)}
           <li>
             {#if reachable}
               <a href={stepHref(step.number)} class="lv0" aria-current={current ? 'step' : undefined} onclick={(event) => go(event, step.number)}>
                 <span class="mono num">{step.number}</span>
-                <span class="lbl" class:cur={current}>{stepName(step.key)}</span>
-                {#if step.number < 7}<span class="meta" class:tx-warn={step.state === 'open'}>{t(`wizard.state.${step.state}`)}</span>{/if}
+                <span class={['lbl', { cur: current }]}>{stepName(step.key)}</span>
+                {#if step.number < 7}<span class={['meta', { 'tx-warn': step.state === 'open' }]}>{t(`wizard.state.${step.state}`)}</span>{/if}
               </a>
             {:else}
               <span class="lv0 off" aria-disabled="true">
@@ -173,7 +173,7 @@
       <div class="guide">
         {#if failure !== null}<p class="msg err guide-error" role="alert">{failure}</p>{/if}
         <div class="guide-head" hidden={!ready}>
-          <span class="mono guide-count"><span>{t('wizard.stepOf', { number: shown, count })}</span>{#if shownStep !== undefined && shown < count}<span class="guide-state" class:tx-warn={shownStep.state === 'open'}>{t(`wizard.state.${shownStep.state}`)}</span>{/if}</span>
+          <span class="mono guide-count"><span>{t('wizard.stepOf', { number: shown, count })}</span>{#if shownStep !== undefined && shown < count}<span class={['guide-state', { 'tx-warn': shownStep.state === 'open' }]}>{t(`wizard.state.${shownStep.state}`)}</span>{/if}</span>
           <h1 bind:this={heading} tabindex="-1">{t(`wizard.heading.${shownKey}`)}</h1>
           <p class="guide-intro">{t(`wizard.intro.${shownKey}`)}</p>
         </div>

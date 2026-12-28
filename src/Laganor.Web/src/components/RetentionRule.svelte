@@ -57,7 +57,7 @@
   }
 </script>
 
-<div class="f" class:short role={label === undefined ? undefined : 'group'} aria-label={label}>
+<div class={['f', { short }]} role={label === undefined ? undefined : 'group'} aria-label={label}>
   <span id="{id}-rmode">{t('addTarget.retention.mode')}</span>
   <Segmented fill={!short} name="{id}-rmode" label={t('addTarget.retention.mode')} options={modes} value={fields.retentionMode} onchange={(value: RetentionMode) => onchange({ retentionMode: value })} />
   {#if fields.retentionMode === 'days'}
@@ -71,7 +71,7 @@
     <span></span>
     <span class="hint">{t('addTarget.retention.tiersIntro')}</span>
     {#each tiers as tier (tier.key)}
-      {@const issue = issueOf(tier.key)}
+      {const issue = $derived(issueOf(tier.key))}
       <label for="{id}-{tier.suffix}">{t(`addTarget.retention.${tier.text}Label`)}</label>
       <div class="stack">
         {#if tier.key === 'keepDaily'}

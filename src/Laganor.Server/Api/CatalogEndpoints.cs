@@ -136,29 +136,17 @@ public static class CatalogEndpoints
         IBackupCatalog catalog,
         IStorageTargetRepository targets,
         Laganor.Persistence.History.IRunHistoryStore history,
+        IDatabaseEngineRegistry engines,
         IOptionsMonitor<LaganorOptions> options,
         TimeProvider time)
     {
         var artifact = await catalog.GetArtifactAsync(id, context.RequestAborted).ConfigureAwait(false) ?? throw EndpointSupport.NotFound();
         var copies = await catalog.GetCopiesAsync(id, context.RequestAborted).ConfigureAwait(false);
-        var standings = await RetentionStandings.CreateAsync(artifact.SourceId, catalog, targets, options.CurrentValue, time.GetUtcNow(), context.RequestAborted).ConfigureAwait(false);
+        var standings = await RetentionStandings.CreateAsync(artifact.SourceId, catalog, targets, engines, options.CurrentValue, time.GetUtcNow(), context.RequestAborted).ConfigureAwait(false);
         var run = await history.FindByArtifactAsync(id, context.RequestAborted).ConfigureAwait(false);
-        var unit = standings.Committed
-            .Select(e => e.Artifact)
-            .Where(a => string.Equals(ArtifactNames.UnitKey(a), ArtifactNames.UnitKey(artifact), StringComparison.OrdinalIgnoreCase))
-            .GroupBy(a => a.ArtifactId, StringComparer.Ordinal)
-            .Select(g => g.First())
-            .ToList();
-        var dependents = new List<CatalogArtifact>();
-        var frontier = new HashSet<string>(StringComparer.Ordinal) { id };
-        while (frontier.Count > 0)
-        {
-            var next = unit.Where(a => a.ParentArtifactId is { } parent && frontier.Contains(parent) && dependents.TrueForAll(d => d.ArtifactId != a.ArtifactId)).ToList();
-            dependents.AddRange(next);
-            frontier = [.. next.Select(a => a.ArtifactId)];
-        }
-
-        var parent = artifact.ParentArtifactId is { } parentId ? unit.Find(a => a.ArtifactId == parentId) : null;
+        var stored = standings.Committed.Select(e => e.Artifact.ArtifactId).ToHashSet(StringComparer.Ordinal);
+        var dependents = standings.Chains.DependentsOf(id).Where(a => stored.Contains(a.ArtifactId)).ToList();
+        var parent = artifact.ParentArtifactId is { } parentId ? standings.Committed.FirstOrDefault(e => e.Artifact.ArtifactId == parentId)?.Artifact : null;
         return TypedResults.Ok(new ArtifactContextDto(
             id,
             run?.RunId,

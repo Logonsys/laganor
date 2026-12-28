@@ -20,6 +20,7 @@ import type {
   WeekLane,
   WeekPlan
 } from './api/types';
+import { resolveNames } from './databaseNames';
 import { retentionFieldsOf, retentionProblem, retentionRequestOf, type RetentionFields, type RetentionRequest } from './retention';
 import { validTime, weekdays, wholeNumber } from './targetForm';
 import type { Tone } from './tone';
@@ -769,7 +770,7 @@ export function unitsInScope(form: Pick<JobForm, 'kind' | 'scope' | 'databases'>
     case 'eligible':
       return units.filter(eligible);
     case 'chosen':
-      return units.filter((unit) => form.databases.some((name) => name.toLowerCase() === unit.name.toLowerCase()) && eligible(unit));
+      return units.filter((unit) => resolveNames(form.databases, units.map((other) => other.name)).has(unit.name) && eligible(unit));
     default:
       return [...units];
   }

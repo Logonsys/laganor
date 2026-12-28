@@ -337,6 +337,10 @@ public sealed class InMemoryStorageProvider : IStorageProvider
 
     public List<InMemoryBackupStorage> Instances { get; } = [];
 
+    public ObjectStoreLocation? ServerWriteLocation { get; set; }
+
+    public ObjectStoreLocation? DescribeForServerWrite(StorageTarget target, IStorageSecretSource secrets) => ServerWriteLocation;
+
     public static StorageTarget Target(string id, string? bucket = null, bool enabled = true) => new()
     {
         Id = id,

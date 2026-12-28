@@ -136,6 +136,39 @@ public sealed class RestoreChecklistTests
     }
 
     [Theory]
+    [InlineData(false, true, false, RestoreCheckStatus.Info)]
+    [InlineData(false, true, true, RestoreCheckStatus.Failure)]
+    [InlineData(true, true, true, null)]
+    [InlineData(null, true, true, null)]
+    [InlineData(false, false, true, null)]
+    public void ACheckTheSignInMayNotRunIsNamedForARestoreAndBlocksADrill(bool? canCheck, bool check, bool drill, RestoreCheckStatus? status)
+    {
+        var input = Input();
+        var rows = RestoreChecklist.Evaluate(input with { Check = check, Drill = drill, Facts = input.Facts with { CanCheckCopy = canCheck, CanRemoveCopy = true } });
+
+        var row = rows.SingleOrDefault(r => r.Code == RestoreCheckCodes.ConsistencyCheck);
+        Assert.Equal(status, row?.Status);
+        Assert.Equal(status is null ? null : RestoreCodes.CheckNotPermitted, row?.ReasonCode);
+        Assert.Equal(status is null ? null : drill ? RestoreCheckVariants.Blocked : RestoreCheckVariants.Denied, row?.Variant);
+        Assert.DoesNotContain(rows, r => r.NeedsAcknowledgement);
+        Assert.Equal(RestoreCheckStatus.Ok, Row(rows, RestoreCheckCodes.Permissions).Status);
+    }
+
+    [Theory]
+    [InlineData(false, true, true)]
+    [InlineData(false, false, false)]
+    [InlineData(null, true, false)]
+    [InlineData(true, true, false)]
+    public void ADrillIsBlockedOnlyWhenItsCopyWouldStay(bool? canRemove, bool drill, bool blocks)
+    {
+        var input = Input();
+        var row = Row(RestoreChecklist.Evaluate(input with { Drill = drill, Facts = input.Facts with { CanRemoveCopy = canRemove } }), RestoreCheckCodes.Permissions);
+
+        Assert.Equal(blocks, row.Blocks);
+        Assert.Equal(blocks ? RestoreCodes.RemovalNotPermitted : null, row.ReasonCode);
+    }
+
+    [Theory]
     [InlineData(3000L, RestoreCheckStatus.Failure)]
     [InlineData(4500L, RestoreCheckStatus.Warning)]
     [InlineData(10_000L, RestoreCheckStatus.Ok)]

@@ -292,7 +292,7 @@ public static class SourceEndpoints
         var engine = engines.Resolve(stored.Profile);
         var environment = await engine.Catalog.GetEnvironmentAsync(stored.Profile, null, context.RequestAborted).ConfigureAwait(false);
         var all = await engine.Catalog.ListDatabasesAsync(stored.Profile, null, context.RequestAborted).ConfigureAwait(false);
-        var selected = DatabaseSelector.Apply(stored.Profile.Databases, all).Select(d => d.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var selected = DatabaseSelector.Apply(stored.Profile.Databases, all).Select(d => d.Name).ToHashSet(StringComparer.Ordinal);
         var detail = engine.Description.DatabaseDetail;
         var units = all
             .Select(d => new UnitDto(

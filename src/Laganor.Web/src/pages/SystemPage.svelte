@@ -85,7 +85,7 @@
 
   <Box title={t('system.dataDirectory')} status={system.status} error={system.error}>
     {#if info !== null}
-      {@const directories = info.dataDirectory}
+      {const directories = $derived(info.dataDirectory)}
       <dl>
         <dt>{t('system.root')}</dt>
         <dd class="mono">{directories.root}</dd>
@@ -106,7 +106,7 @@
         <dt>{t('system.databaseExists')}</dt>
         <dd>{yesNo(info.database.exists)}</dd>
         <dt>{t('system.databaseCurrent')}</dt>
-        <dd class:tx-warn={!info.database.current}>{yesNo(info.database.current)}</dd>
+        <dd class={{ 'tx-warn': !info.database.current }}>{yesNo(info.database.current)}</dd>
         <dt>{t('system.migrationsApplied')}</dt>
         <dd class="mono">{i18n.number(info.database.appliedMigrations)}</dd>
         <dt>{t('system.migrationsPending')}</dt>
@@ -142,7 +142,7 @@
 
   <Box title={t('system.network')} status={system.status} error={system.error}>
     {#if info !== null}
-      {@const network = info.network}
+      {const network = $derived(info.network)}
       <dl>
         <dt>{t('system.listen')}</dt>
         <dd class="mono">{network.listen.join(', ')}</dd>
@@ -153,7 +153,7 @@
         <dt>{t('system.trustedProxies')}</dt>
         <dd class="mono">{i18n.number(network.trustedProxies)}</dd>
         {#if network.certificate}
-          {@const certificate = network.certificate}
+          {const certificate = $derived(network.certificate)}
           <dt>{t('system.certificate')}</dt>
           <dd><span class="mono">{certificate.subject}</span> <span class="sub">({certificate.source})</span></dd>
           <dt>{t('system.fingerprint')}</dt>
@@ -171,12 +171,12 @@
 
   <Box title={t('system.scheduler')} status={system.status} error={system.error}>
     {#if info !== null}
-      {@const scheduler = info.scheduler}
+      {const scheduler = $derived(info.scheduler)}
       <dl>
         <dt>{t('system.schedulerState')}</dt>
         <dd class="mono">{scheduler.state}</dd>
         <dt>{t('system.scheduleEnabled')}</dt>
-        <dd class:tx-warn={!scheduler.scheduleEnabled}>{yesNo(scheduler.scheduleEnabled)}</dd>
+        <dd class={{ 'tx-warn': !scheduler.scheduleEnabled }}>{yesNo(scheduler.scheduleEnabled)}</dd>
         <dt>{t('system.timeZone')}</dt>
         <dd class="mono">{scheduler.timeZone}</dd>
         <dt>{t('system.runningNow')}</dt>

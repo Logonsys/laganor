@@ -15,6 +15,7 @@ public static class RestoreCheckCodes
     public const string Staging = "staging";
     public const string Key = "key";
     public const string Permissions = "permissions";
+    public const string ConsistencyCheck = "consistency-check";
     public const string TargetDisk = "target-disk";
     public const string Sessions = "sessions";
     public const string LogChain = "log-chain";
@@ -33,6 +34,7 @@ public static class RestoreCheckVariants
     public const string Unreachable = "unreachable";
     public const string Create = "create";
     public const string Denied = "denied";
+    public const string Blocked = "blocked";
     public const string Unreadable = "unreadable";
     public const string Enough = "enough";
     public const string Tight = "tight";
@@ -111,6 +113,8 @@ public sealed record RestoreChecklistInput
 
     public bool Check { get; init; }
 
+    public bool Drill { get; init; }
+
     public bool LeaveRestoring { get; init; }
 
     public required RestoreTargetFacts Facts { get; init; }
@@ -166,6 +170,17 @@ public static class RestoreChecklist
             Keys(plan, input.AvailableKeys),
             Permissions(input),
         };
+        if (input.Check && !input.LeaveRestoring && input.Facts is { CanRestore: true, CanCheckCopy: false })
+        {
+            rows.Add(new RestoreCheck(RestoreCheckCodes.ConsistencyCheck, input.Drill ? RestoreCheckStatus.Failure : RestoreCheckStatus.Info, input.Drill ? RestoreCheckVariants.Blocked : RestoreCheckVariants.Denied)
+            {
+                Login = input.Facts.LoginName,
+                Server = input.TargetServer,
+                Database = input.TargetDatabase,
+                ReasonCode = RestoreCodes.CheckNotPermitted,
+            });
+        }
+
         if (input.Facts.Reachable && input.Facts.MissingFolder is null)
         {
             rows.Add(Disk(input));
@@ -247,14 +262,15 @@ public static class RestoreChecklist
         }
 
         var variant = input.Mode == RestoreMode.Replace ? RestoreCheckVariants.Replace : RestoreCheckVariants.Create;
-        return facts.CanRestore
+        var leavesCopy = input is { Drill: true, Mode: RestoreMode.NewDatabase } && facts.CanRemoveCopy == false;
+        return facts.CanRestore && !leavesCopy
             ? new RestoreCheck(RestoreCheckCodes.Permissions, RestoreCheckStatus.Ok, variant) { Login = facts.LoginName, Server = input.TargetServer, Database = input.TargetDatabase }
             : new RestoreCheck(RestoreCheckCodes.Permissions, RestoreCheckStatus.Failure, RestoreCheckVariants.Denied)
             {
                 Login = facts.LoginName,
                 Server = input.TargetServer,
                 Database = input.TargetDatabase,
-                ReasonCode = facts.PermissionCode ?? RestoreCodes.PermissionMissing,
+                ReasonCode = facts.PermissionCode ?? (facts.CanRestore ? RestoreCodes.RemovalNotPermitted : RestoreCodes.PermissionMissing),
                 Path = variant,
             };
     }

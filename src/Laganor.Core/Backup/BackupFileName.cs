@@ -11,12 +11,13 @@ public static partial class BackupFileName
     public const string EncryptedSuffix = ".enc";
     public const string TimestampFormat = "yyyyMMdd_HHmmss";
     public const char UtcDesignator = 'Z';
+    public const char IdSeparator = '-';
     public const int MaxExtensionLength = 16;
 
     private const char Replacement = '_';
     private static readonly char[] _forbiddenCharacters = ['\\', '/', ':', '*', '?', '"', '<', '>', '|'];
 
-    public static string Create(string database, DateTimeOffset timestamp, string extension)
+    public static string Create(string database, DateTimeOffset timestamp, string extension, string? artifactId = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(database);
         if (!IsValidExtension(extension))
@@ -25,7 +26,8 @@ public static partial class BackupFileName
         }
 
         var stamp = timestamp.UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);
-        return $"{SanitizeDatabaseName(database)}_{stamp}{UtcDesignator}{extension}";
+        var id = artifactId is null ? "" : artifactId[artifactId.LastIndexOf(IdSeparator)..];
+        return $"{SanitizeDatabaseName(database)}_{stamp}{UtcDesignator}{id}{extension}";
     }
 
     public static bool IsValidExtension([NotNullWhen(true)] string? extension)
@@ -95,7 +97,7 @@ public static partial class BackupFileName
         });
     }
 
-    [GeneratedRegex(@"^(?<db>.+)_(?<ts>\d{8}_\d{6})Z(?<rest>\..+)$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?<db>.+)_(?<ts>\d{8}_\d{6})Z(-[0-9a-f]{8})?(?<rest>\..+)$", RegexOptions.CultureInvariant)]
     private static partial Regex FileNamePattern();
 
     [GeneratedRegex(@"^(\.[a-z0-9]+)+$", RegexOptions.CultureInvariant)]

@@ -177,6 +177,29 @@ public sealed class PhysicalBackupTests
     }
 
     [Fact]
+    public void AWalBackupThatMissesSegmentsIsAGapAndANewFullIsTaken()
+    {
+        ChainArtifact Log(string id, string start, string end, int minutes, string files)
+            => Artifact(id, BackupKind.Log, start, end, minutes) is var log
+                ? log with { Metadata = new Dictionary<string, string>(log.Metadata) { [PhysicalNames.WalSegmentSize] = "16777216", [PhysicalNames.WalFiles] = files } }
+                : throw new InvalidOperationException();
+        var full = Artifact("full", BackupKind.Full, "0/2000028", "0/3000000", 0);
+        var newer = Artifact("newer", BackupKind.Full, "0/9000028", "0/A000000", 30);
+        var hollow = Log("l1", "0/2F00000", "0/6000000", 10, "0");
+        var after = Log("l2", "0/6000000", "0/7000100", 20, "2");
+
+        Assert.Equal(LogFit.Gap, PostgreSqlChain.Fit(full, hollow));
+        Assert.Equal(LogFit.Gap, PostgreSqlChain.Fit(full, Log("l1", "0/2F00000", "0/6000000", 10, "3")));
+        Assert.Equal(LogFit.Continues, PostgreSqlChain.Fit(full, Log("l1", "0/2F00000", "0/6000000", 10, "4")));
+        Assert.Equal(LogFit.Continues, PostgreSqlChain.Fit(full, Log("l1", "0/2F00000", "0/6000001", 10, "5")));
+        Assert.Equal(LogFit.Before, PostgreSqlChain.Fit(full, Log("l1", "0/3000000", "0/3000000", 10, "0")));
+        Assert.Equal(ChainCodes.LogGap, PostgreSqlChain.Choose([new(hollow, true), new(full, true)]).BreakCode);
+        Assert.Equal(ChainCodes.LogGap, PostgreSqlChain.Choose([new(after, true), new(hollow, true), new(full, true)]).BreakCode);
+        Assert.Equal("newer", PostgreSqlChain.Choose([new(newer, true), new(hollow, true), new(full, true)]).ParentArtifactId);
+        Assert.Equal("l3", PostgreSqlChain.Choose([new(Log("l3", "0/A000000", "0/A000100", 40, "1"), true), new(newer, true), new(hollow, true), new(full, true)]).ParentArtifactId);
+    }
+
+    [Fact]
     public void TheServerMustStillHoldTheWalWhereTheChainContinues()
     {
         var parent = Artifact("l1", BackupKind.Log, "0/3000000", "0/5000000", 10);
@@ -190,6 +213,66 @@ public sealed class PhysicalBackupTests
         Assert.Equal(PostgreSqlErrorCodes.WalSlotMissing, PostgreSqlChain.CheckServer(parent, identity, null));
         Assert.Equal(PostgreSqlErrorCodes.WalServerChanged, PostgreSqlChain.CheckServer(parent, identity with { SystemId = "1" }, held));
         Assert.Equal(PostgreSqlErrorCodes.WalTimelineChanged, PostgreSqlChain.CheckServer(parent, identity with { Timeline = 2 }, held));
+    }
+
+    [Fact]
+    public void WalThatAnInterruptedBackupReceivedKeepsTheChainTogether()
+    {
+        const long Segment = 1024 * 1024;
+        var root = Directory.CreateTempSubdirectory("laganor-wal-test-").FullName;
+        try
+        {
+            var folder = WalFolder.For(root, "laganor_erp", System, 1);
+            var metadata = new Dictionary<string, string> { [PhysicalNames.EndLsn] = "1/00480000", [PhysicalNames.WalSegmentSize] = "1048576", [PhysicalNames.SystemId] = System, [PhysicalNames.Timeline] = "1" };
+            var parent = new ChainArtifact("l1", BackupKind.Log, false, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch, metadata);
+            string? Code(string restart) => PostgreSqlChain.CheckServer(parent, new ServerIdentity(System, 1, Lsn.Parse("1/00900000")), new ReplicationSlotState(Lsn.Parse(restart), false, "reserved", 1), folder);
+            void Write(ulong number, string suffix = "", int length = (int)Segment)
+            {
+                var content = new byte[length];
+                content[0] = 0x16;
+                File.WriteAllBytes(Path.Combine(folder, WalFolder.NameOf(number, 1, Segment) + suffix), content);
+            }
+
+            var end = Lsn.Parse("1/00480000");
+            Assert.Equal("000000010000000100000004", WalFolder.NameOf(WalFolder.SegmentOf(end, Segment), 1, Segment));
+            Assert.Equal(WalFolder.SegmentOf(end, Segment), WalFolder.NumberOf("000000010000000100000004", Segment));
+            var first = WalFolder.SegmentOf(end, Segment);
+
+            Assert.Null(Code("1/004F0000"));
+            Assert.Equal(PostgreSqlErrorCodes.WalLost, Code("1/00500000"));
+
+            Assert.Equal(WalFolder.StartOf(first, Segment), WalFolder.Prepare(folder, 1, end, end, Segment));
+            var placeholder = Assert.Single(Directory.GetFiles(folder));
+            Assert.Equal((WalFolder.NameOf(first - 1, 1, Segment), Segment), (Path.GetFileName(placeholder), new FileInfo(placeholder).Length));
+            Assert.Empty(WalFolder.Received(folder));
+            Assert.Empty(WalFolder.Complete(folder, Segment));
+
+            Write(first);
+            Write(first + 1, ".gz", 10);
+            Write(first + 2, ".partial");
+            Assert.Null(Code("1/00680000"));
+            Assert.Equal(PostgreSqlErrorCodes.WalLost, Code("1/00700000"));
+            Assert.Equal(WalFolder.StartOf(first + 2, Segment), WalFolder.Prepare(folder, 1, end, Lsn.Parse("1/00680000"), Segment));
+            Assert.Equal([WalFolder.NameOf(first, 1, Segment), WalFolder.NameOf(first + 1, 1, Segment) + ".gz"], WalFolder.Received(folder).Select(Path.GetFileName));
+
+            Write(first + 3);
+            Assert.Equal(PostgreSqlErrorCodes.WalLost, Code("1/00680000"));
+            File.Delete(Path.Combine(folder, WalFolder.NameOf(first + 3, 1, Segment)));
+            Assert.Equal(WalFolder.StartOf(first + 2, Segment), WalFolder.Prepare(folder, 1, Lsn.Parse("1/00580000"), Lsn.Parse("1/00580000"), Segment));
+            Assert.Equal(WalFolder.NameOf(first + 1, 1, Segment) + ".gz", Path.GetFileName(Assert.Single(WalFolder.Received(folder))));
+            Assert.Equal(WalFolder.StartOf(first + 4, Segment), WalFolder.Prepare(folder, 1, Lsn.Parse("1/00880000"), Lsn.Parse("1/00880000"), Segment));
+            Assert.Empty(WalFolder.Received(folder));
+
+            var other = WalFolder.For(root, "laganor_erp", System, 2);
+            Directory.CreateDirectory(other);
+            Directory.CreateDirectory(WalFolder.For(root, "laganor_erp2", System, 1));
+            Assert.Equal([other], WalFolder.Others(root, "laganor_erp", folder));
+            Assert.Equal(2, WalFolder.Others(root, "laganor_erp", null).Count);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     [Fact]

@@ -161,6 +161,30 @@ public sealed class RestoreApiTests
         Assert.Empty(world.Engine.RestoreFake.Existing);
     }
 
+    [Theory]
+    [InlineData(true, RestoreCodes.CheckNotPermitted)]
+    [InlineData(false, RestoreCodes.CheckNotRun)]
+    public async Task ACheckThatDoesNotRunLeavesTheRestoredDatabaseAndSaysSo(bool refused, string code)
+    {
+        await using var world = await CatalogAndRestoreApiTests.BackedUpWorldAsync();
+        world.Engine.RestoreFake.CheckNotRunCode = refused ? RestoreCodes.CheckNotPermitted : null;
+        world.Engine.RestoreFake.CheckFailure = refused ? null : new InvalidOperationException("the connection broke");
+
+        var operation = await FinishAsync(world, await world.Admin.PostAsync("/api/v1/sources/erp/restores", NewDatabase(check: true)));
+
+        Assert.Equal("completed-with-errors", operation.GetProperty("state").GetString());
+        Assert.Equal(code, operation.GetProperty("errorCode").GetString());
+        Assert.Equal("created", operation.GetProperty("result").GetProperty("condition").GetString());
+        Assert.Equal("not-run", operation.GetProperty("result").GetProperty("checkOutcome").GetString());
+        Assert.Empty(world.Engine.RestoreFake.Dropped);
+        Assert.Contains("sales_copy", world.Engine.RestoreFake.Existing);
+        var run = (await world.Admin.JsonAsync("/api/v1/sources/erp/restores")).GetProperty("items")[0];
+        Assert.Equal("completed-with-errors", run.GetProperty("outcome").GetString());
+        Assert.Equal("not-run", run.GetProperty("checkOutcome").GetString());
+        Assert.False(run.TryGetProperty("checkErrors", out _));
+        Assert.Equal(code, run.GetProperty("error").GetProperty("code").GetString());
+    }
+
     [Fact]
     public async Task ACancelledRestoreRemovesTheNewDatabaseAndSaysSo()
     {

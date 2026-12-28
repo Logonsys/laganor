@@ -56,7 +56,7 @@
   {#if startFailureOutcome !== null}
     <ActionResult outcome={startFailureOutcome} tasks={false} />
   {:else if started !== null}
-    {@const runId = started.runId}
+    {const runId = $derived(started.runId)}
     <OperationResult operation={started} describe={(operation) => backupOutcome(operation, t)}>
       {#snippet finished()}
         <div class="tb pad">
@@ -70,7 +70,7 @@
 
 <div class="content boxes">
   {#if latest !== null}
-    {@const href = latest.runId != null ? hrefFor({ name: 'source', id: page.id, tab: 'backups', runId: latest.runId }) : null}
+    {const href = $derived(latest.runId != null ? hrefFor({ name: 'source', id: page.id, tab: 'backups', runId: latest.runId }) : null)}
     <Box title={t('summary.latest')} aside={formatUtc(latest.startedUtc)} wide>
       <p class="msg">
         <span class="tx-{outcomeTone(latest.outcome)} strong">{latest.outcome != null ? t(`run.outcome.${latest.outcome}`) : t('backups.noRun')}</span>
@@ -83,7 +83,7 @@
           <thead><tr><th scope="col">{t('backups.database')}</th><th scope="col">{t('backups.result')}</th><th scope="col">{t('summary.writtenTo')}</th><th scope="col" class="num">{t('backups.size')}</th></tr></thead>
           <tbody>
             {#each latest.items as item, index (index)}
-              {@const where = storedOn(item)}
+              {const where = $derived(storedOn(item))}
               <tr>
                 <th scope="row" class="mono">{item.unit}</th>
                 <td class="tx-{itemTone(item)} strong">{itemResult(item.status)}</td>
@@ -142,7 +142,7 @@
           {#if checks === null}
             {t('summary.checksNotRun')}
           {:else}
-            <span class:tx-bad={checks.errors > 0} class:strong={checks.errors > 0}>{i18n.plural('summary.checksPassed', checks.passed)}{#if checks.errors > 0}, {i18n.plural('summary.checksFailed', checks.errors)}{/if}{#if checks.unacknowledged > 0}, {i18n.plural('summary.checksWarnings', checks.unacknowledged)}{/if}</span>, {t('summary.lastRun')} <span class="mono">{formatUtc(checks.runUtc)}</span>
+            <span class={{ 'tx-bad': checks.errors > 0, strong: checks.errors > 0 }}>{i18n.plural('summary.checksPassed', checks.passed)}{#if checks.errors > 0}, {i18n.plural('summary.checksFailed', checks.errors)}{/if}{#if checks.unacknowledged > 0}, {i18n.plural('summary.checksWarnings', checks.unacknowledged)}{/if}</span>, {t('summary.lastRun')} <span class="mono">{formatUtc(checks.runUtc)}</span>
           {/if}
           {' '}<a href={hrefFor({ name: 'source', id: page.id, tab: 'checks' })}>{t('summary.openChecks')}</a>
         </dd>
@@ -154,7 +154,7 @@
 
   <Box title={t('source.protection')} status={page.protection.status} error={page.protection.error}>
     {#if protection !== null}
-      {@const last = protection.lastRun ?? null}
+      {const last = $derived(protection.lastRun ?? null)}
       <dl class="terms">
         <dt>{t('protection.latest')}</dt>
         <dd>{#if protection.latestRestorePointUtc}<span class="mono">{formatUtc(protection.latestRestorePointUtc)}</span>{:else}{t('protection.noneYet')}{/if}</dd>

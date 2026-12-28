@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Data;
+using System.Runtime.ExceptionServices;
 using Laganor.Core.Configuration;
 using Laganor.Core.Engines;
 using Laganor.Core.Restore;
@@ -15,6 +16,8 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
     public const int ProbeTimeoutSeconds = 300;
     public const int UnlimitedTimeout = 0;
     private const int PathParameterLength = 4000;
+
+    private static readonly TimeSpan _interruptedCheckLimit = TimeSpan.FromSeconds(30);
 
     private readonly SqlConnectionFactory _connections;
     private readonly ILogger<SqlServerBackupService> _logger;
@@ -64,7 +67,10 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
             _ => compress => SqlStatements.BackupDatabase(copyOnly, settings.Checksum, compress),
         };
 
-        IReadOnlyDictionary<string, string> metadata;
+        IReadOnlyDictionary<string, string> metadata = new Dictionary<string, string>(StringComparer.Ordinal);
+        Exception? interrupted = null;
+        var connectionLost = false;
+        var afterwards = kind == BackupKind.Log ? CancellationToken.None : cancellationToken;
         var compressed = request.Compression;
         var connection = await _connections.OpenAsync(server, cancellationToken: cancellationToken).ConfigureAwait(false);
         await using (connection.ConfigureAwait(false))
@@ -92,6 +98,10 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
                         .ConfigureAwait(false);
                 }
             }
+            catch (Exception ex) when (kind == BackupKind.Log && MayHaveFinished(connection, ex, cancellationToken))
+            {
+                (interrupted, connectionLost) = (ex, IsLost(connection, ex));
+            }
             catch (Exception ex) when (cancellationToken.IsCancellationRequested && ex is not OperationCanceledException)
             {
                 TryDeleteFile(agentPath);
@@ -109,15 +119,42 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
                 connection.InfoMessage -= onInfo;
             }
 
-            metadata = await ReadBackupSetAsync(connection, database, sqlServerPath, settings.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
-            metadata = await WithFilesAsync(connection, database, metadata, cancellationToken).ConfigureAwait(false);
+            if (interrupted is null)
+            {
+                metadata = await ReadBackupSetAsync(connection, database, sqlServerPath, settings.CommandTimeoutSeconds, afterwards).ConfigureAwait(false);
+                metadata = await WithFilesAsync(connection, database, metadata, afterwards).ConfigureAwait(false);
+            }
+        }
+
+        BackupArtifact Taken(bool onServer) => new(agentPath)
+        {
+            Metadata = metadata,
+            CopyOnly = metadata.TryGetValue(SqlServerChainMetadata.CopyOnly, out var flag) ? flag == "true" : copyOnly,
+            Compressed = compressed,
+            OnServer = onServer,
+        };
+
+        if (interrupted is not null)
+        {
+            metadata = await ResolveInterruptedAsync(request, Taken(onServer: true), sqlServerPath, location: null, interrupted, connectionLost, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (kind == BackupKind.Log)
+        {
+            await ReportTakenAsync(request, Taken(onServer: true)).ConfigureAwait(false);
         }
 
         if (share is not null)
         {
             try
             {
-                await ShareStaging.FetchAsync(_shares, request.Staging, request.FileName, agentPath, request.BytesWritten, cancellationToken).ConfigureAwait(false);
+                await ShareStaging.FetchAsync(_shares, request.Staging, request.FileName, agentPath, request.BytesWritten, afterwards).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (kind == BackupKind.Log)
+            {
+                TryDeleteFile(agentPath);
+                LogLogLeftOnShare(ex, server.DisplayName, database, sqlServerPath);
+                throw;
             }
             catch
             {
@@ -137,22 +174,268 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
 
         if (kind != BackupKind.Full && !metadata.ContainsKey(SqlServerChainMetadata.LastLsn))
         {
-            TryDeleteFile(agentPath);
-            await ShareStaging.RemoveAsync(_shares, request.Staging, agentPath).ConfigureAwait(false);
+            if (kind != BackupKind.Log)
+            {
+                TryDeleteFile(agentPath);
+                await ShareStaging.RemoveAsync(_shares, request.Staging, agentPath).ConfigureAwait(false);
+            }
+
             throw new EngineOperationException(
                 SqlServerChainCodes.MetadataUnavailable,
                 $"SQL Server took the {kind} backup of '{database}', but its log sequence numbers could not be read from msdb or the backup header.");
         }
 
-        return new BackupArtifact(agentPath)
+        return Taken(onServer: false);
+    }
+
+    public async Task<BackupArtifact?> CollectAsync(BackupRequest request, BackupArtifact? known, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var server = request.Server;
+        var database = request.Database;
+        SqlStatements.ValidateIdentifier(database, nameof(request));
+        var settings = SqlServerSettings.From(server);
+        var agentPath = request.AgentPath;
+        var direct = request.Direct;
+        var path = direct is null ? request.Staging.ServerPath(request.FileName) : S3Url(direct.Location, direct.Key);
+        var metadata = known?.Metadata ?? new Dictionary<string, string>(StringComparer.Ordinal);
+        var connection = await _connections.OpenAsync(server, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await using (connection.ConfigureAwait(false))
+        {
+            var credential = direct is null ? null : CredentialNameFor(direct.Location, path);
+            if (credential is not null)
+            {
+                await CreateCredentialAsync(connection, direct!.Location, credential, cancellationToken).ConfigureAwait(false);
+            }
+
+            try
+            {
+                if (!metadata.ContainsKey(SqlServerChainMetadata.LastLsn))
+                {
+                    var (outcome, found) = await InspectLogAsync(connection, database, path, settings.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
+                    if (outcome == LogOutcome.Absent && known is null or { Unconfirmed: true })
+                    {
+                        LogInterruptedAbsent(server.DisplayName, database, path);
+                        if (direct is null)
+                        {
+                            TryDeleteFile(agentPath);
+                            await ShareStaging.RemoveAsync(_shares, request.Staging, agentPath).ConfigureAwait(false);
+                        }
+
+                        return null;
+                    }
+
+                    metadata = outcome == LogOutcome.Taken
+                        ? found
+                        : throw new EngineOperationException(
+                            SqlServerChainCodes.MetadataUnavailable,
+                            $"The log sequence numbers of the log backup of '{database}' at '{path}' cannot be read from msdb or the backup header yet.");
+                }
+
+                if (direct is { Verify: true })
+                {
+                    await VerifyUrlAsync(connection, path, settings.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
+                }
+            }
+            finally
+            {
+                if (credential is not null)
+                {
+                    await DropCredentialAsync(connection, credential, CancellationToken.None).ConfigureAwait(false);
+                }
+            }
+        }
+
+        if (direct is null)
+        {
+            if (request.Staging.Share is not null)
+            {
+                await ShareStaging.FetchAsync(_shares, request.Staging, request.FileName, agentPath, request.BytesWritten, cancellationToken).ConfigureAwait(false);
+            }
+
+            if (!File.Exists(agentPath))
+            {
+                throw new EngineOperationException(
+                    EngineErrorCodes.StagingFileNotVisible,
+                    $"SQL Server wrote the backup to '{path}', but the agent cannot see it at '{agentPath}'. "
+                    + "The staging directory and its server-side path must point to the same folder.");
+            }
+        }
+
+        LogInterruptedCollected(server.DisplayName, database, path);
+        return new BackupArtifact(direct is null ? agentPath : "")
         {
             Metadata = metadata,
-            CopyOnly = metadata.TryGetValue(SqlServerChainMetadata.CopyOnly, out var flag) ? flag == "true" : copyOnly,
-            Compressed = compressed,
+            CopyOnly = metadata.TryGetValue(SqlServerChainMetadata.CopyOnly, out var flag) ? flag == "true" : known?.CopyOnly,
+            Compressed = known?.Compressed ?? request.Compression,
+            StoredKey = direct?.Key,
         };
     }
 
+    private static bool IsLost(SqlConnection connection, Exception exception)
+        => connection.State != ConnectionState.Open || SqlErrors.EndsConnection(exception);
+
+    private static bool MayHaveFinished(SqlConnection connection, Exception exception, CancellationToken cancellationToken)
+        => cancellationToken.IsCancellationRequested
+           || IsLost(connection, exception)
+           || exception is not SqlException sql
+           || SqlErrors.Contains(sql, SqlErrors.Timeout);
+
+    private async Task<IReadOnlyDictionary<string, string>> ResolveInterruptedAsync(
+        BackupRequest request,
+        BackupArtifact artifact,
+        string path,
+        ObjectStoreLocation? location,
+        Exception interrupted,
+        bool connectionLost,
+        CancellationToken cancellationToken)
+    {
+        var server = request.Server;
+        var database = request.Database;
+        var outcome = LogOutcome.Unknown;
+        IReadOnlyDictionary<string, string> metadata = artifact.Metadata;
+        try
+        {
+            using var limit = new CancellationTokenSource(_interruptedCheckLimit);
+            var connection = await _connections.OpenAsync(server, cancellationToken: limit.Token).ConfigureAwait(false);
+            await using (connection.ConfigureAwait(false))
+            {
+                var credential = location is null ? null : CredentialNameFor(location, path);
+                if (credential is not null)
+                {
+                    await CreateCredentialAsync(connection, location!, credential, limit.Token).ConfigureAwait(false);
+                }
+
+                try
+                {
+                    (outcome, metadata) = await InspectLogAsync(connection, database, path, (int)_interruptedCheckLimit.TotalSeconds, limit.Token).ConfigureAwait(false);
+                }
+                finally
+                {
+                    if (credential is not null)
+                    {
+                        await DropCredentialAsync(connection, credential, CancellationToken.None).ConfigureAwait(false);
+                    }
+                }
+            }
+        }
+        catch (Exception ex) when (ex is SqlException or OperationCanceledException or InvalidOperationException)
+        {
+            outcome = LogOutcome.Unknown;
+            LogInterruptedUnknown(ex, server.DisplayName, database, path);
+        }
+
+        if (outcome == LogOutcome.Taken)
+        {
+            LogInterruptedTaken(interrupted, server.DisplayName, database, path);
+            if (!cancellationToken.IsCancellationRequested)
+            {
+                return metadata;
+            }
+
+            await ReportTakenAsync(request, artifact with { Metadata = metadata }).ConfigureAwait(false);
+        }
+        else if (outcome == LogOutcome.Absent && !connectionLost)
+        {
+            if (location is null)
+            {
+                TryDeleteFile(request.AgentPath);
+                await ShareStaging.RemoveAsync(_shares, request.Staging, request.AgentPath).ConfigureAwait(false);
+            }
+        }
+        else
+        {
+            await ReportTakenAsync(request, artifact with { Metadata = new Dictionary<string, string>(StringComparer.Ordinal), Unconfirmed = true }).ConfigureAwait(false);
+        }
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            throw new OperationCanceledException("The backup was cancelled.", interrupted, cancellationToken);
+        }
+
+        ExceptionDispatchInfo.Throw(interrupted);
+        return metadata;
+    }
+
+    private async Task ReportTakenAsync(BackupRequest request, BackupArtifact artifact)
+    {
+        if (request.Taken is not { } taken)
+        {
+            return;
+        }
+
+        try
+        {
+            await taken(artifact).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LogTakenNotRecorded(ex, request.Server.DisplayName, request.Database);
+        }
+    }
+
+    private async Task<(LogOutcome Outcome, IReadOnlyDictionary<string, string> Metadata)> InspectLogAsync(
+        SqlConnection connection,
+        string database,
+        string path,
+        int timeoutSeconds,
+        CancellationToken cancellationToken)
+    {
+        if (await IsLogBackupRunningAsync(connection, database, cancellationToken).ConfigureAwait(false))
+        {
+            return (LogOutcome.Unknown, new Dictionary<string, string>(StringComparer.Ordinal));
+        }
+
+        var (readable, metadata) = await ReadHistoryAsync(connection, database, path, timeoutSeconds, cancellationToken).ConfigureAwait(false);
+        metadata ??= await ReadHeaderAsync(connection, database, path, timeoutSeconds, cancellationToken).ConfigureAwait(false);
+        if (metadata is not null && metadata.ContainsKey(SqlServerChainMetadata.LastLsn))
+        {
+            return (LogOutcome.Taken, await WithFilesAsync(connection, database, metadata, cancellationToken).ConfigureAwait(false));
+        }
+
+        return (readable && metadata is null ? LogOutcome.Absent : LogOutcome.Unknown, new Dictionary<string, string>(StringComparer.Ordinal));
+    }
+
+    private static async Task<bool> IsLogBackupRunningAsync(SqlConnection connection, string database, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var command = new SqlCommand(SqlStatements.RunningLogBackups, connection);
+            await using (command.ConfigureAwait(false))
+            {
+                command.Parameters.Add(DatabaseParameter(database));
+                return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is int count && count > 0;
+            }
+        }
+        catch (SqlException) when (!cancellationToken.IsCancellationRequested && connection.State == ConnectionState.Open)
+        {
+            return false;
+        }
+    }
+
+    private static async Task VerifyUrlAsync(SqlConnection connection, string url, int timeoutSeconds, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await ExecuteAsync(connection, SqlStatements.VerifyUrlWithChecksum, null, url, timeoutSeconds, cancellationToken).ConfigureAwait(false);
+        }
+        catch (SqlException ex) when (SqlErrors.Contains(ex, SqlErrors.BackupHasNoChecksum))
+        {
+            await ExecuteAsync(connection, SqlStatements.VerifyUrlWithoutChecksum, null, url, timeoutSeconds, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     private async Task<IReadOnlyDictionary<string, string>> ReadBackupSetAsync(
+        SqlConnection connection,
+        string database,
+        string sqlServerPath,
+        int timeoutSeconds,
+        CancellationToken cancellationToken)
+        => (await ReadHistoryAsync(connection, database, sqlServerPath, timeoutSeconds, cancellationToken).ConfigureAwait(false)).Metadata
+           ?? await ReadHeaderAsync(connection, database, sqlServerPath, timeoutSeconds, cancellationToken).ConfigureAwait(false)
+           ?? new Dictionary<string, string>(StringComparer.Ordinal);
+
+    private async Task<(bool Readable, IReadOnlyDictionary<string, string>? Metadata)> ReadHistoryAsync(
         SqlConnection connection,
         string database,
         string sqlServerPath,
@@ -171,7 +454,7 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
                 {
                     if (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
                     {
-                        return SqlServerChain.Metadata(
+                        return (true, SqlServerChain.Metadata(
                             Text(reader, 0),
                             Text(reader, 1),
                             Text(reader, 2),
@@ -181,19 +464,31 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
                             Text(reader, 6),
                             Text(reader, 7),
                             !reader.IsDBNull(8) && reader.GetInt32(8) == 1,
-                            Text(reader, 9));
+                            Text(reader, 9)));
                     }
+
+                    return (true, null);
                 }
             }
         }
         catch (SqlException ex)
         {
             LogBackupSetUnreadable(database, ex.Number);
+            return (false, null);
         }
+    }
 
+    private async Task<IReadOnlyDictionary<string, string>?> ReadHeaderAsync(
+        SqlConnection connection,
+        string database,
+        string sqlServerPath,
+        int timeoutSeconds,
+        CancellationToken cancellationToken)
+    {
         try
         {
-            var command = new SqlCommand(SqlStatements.HeaderOnly, connection) { CommandTimeout = timeoutSeconds };
+            var statement = sqlServerPath.StartsWith("s3:", StringComparison.OrdinalIgnoreCase) ? SqlStatements.HeaderOnlyUrl : SqlStatements.HeaderOnly;
+            var command = new SqlCommand(statement, connection) { CommandTimeout = timeoutSeconds };
             await using (command.ConfigureAwait(false))
             {
                 command.Parameters.Add(PathParameter(sqlServerPath));
@@ -222,7 +517,7 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
             LogBackupSetUnreadable(database, ex.Number);
         }
 
-        return new Dictionary<string, string>(StringComparer.Ordinal);
+        return null;
     }
 
     private async Task<IReadOnlyDictionary<string, string>> WithFilesAsync(
@@ -376,7 +671,20 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
             var compressed = request.Compression;
             await CreateCredentialAsync(connection, direct.Location, credential, cancellationToken).ConfigureAwait(false);
 
-            IReadOnlyDictionary<string, string> metadata;
+            IReadOnlyDictionary<string, string> metadata = new Dictionary<string, string>(StringComparer.Ordinal);
+            var afterwards = kind == BackupKind.Log ? CancellationToken.None : cancellationToken;
+
+            BackupArtifact Taken(bool onServer) => new("")
+            {
+                Metadata = metadata,
+                CopyOnly = metadata.TryGetValue(SqlServerChainMetadata.CopyOnly, out var flag) ? flag == "true" : copyOnly,
+                Compressed = compressed,
+                StoredKey = direct.Key,
+                OnServer = onServer,
+            };
+
+            Exception? interrupted = null;
+            var connectionLost = false;
             try
             {
                 LogBackupStarting(server.DisplayName, database, credential);
@@ -392,21 +700,42 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
                     await ExecuteAsync(connection, SqlStatements.BackupToUrl(kind, copyOnly, settings.Checksum, false, direct.NativeEncryptionCertificate), database, url, settings.CommandTimeoutSeconds, cancellationToken)
                         .ConfigureAwait(false);
                 }
+            }
+            catch (Exception ex) when (kind == BackupKind.Log && MayHaveFinished(connection, ex, cancellationToken))
+            {
+                (interrupted, connectionLost) = (ex, IsLost(connection, ex));
+            }
+            catch
+            {
+                await DropCredentialAsync(connection, credential, CancellationToken.None).ConfigureAwait(false);
+                throw;
+            }
+
+            if (interrupted is not null)
+            {
+                if (!connectionLost)
+                {
+                    await DropCredentialAsync(connection, credential, CancellationToken.None).ConfigureAwait(false);
+                }
+
+                metadata = await ResolveInterruptedAsync(request, Taken(onServer: true), url, direct.Location, interrupted, connectionLost, cancellationToken).ConfigureAwait(false);
+                await ReportTakenAsync(request, Taken(onServer: true)).ConfigureAwait(false);
+                return await CollectAsync(request, Taken(onServer: true), afterwards).ConfigureAwait(false) ?? Taken(onServer: false);
+            }
+
+            try
+            {
+                metadata = await ReadBackupSetAsync(connection, database, url, settings.CommandTimeoutSeconds, afterwards).ConfigureAwait(false);
+                metadata = await WithFilesAsync(connection, database, metadata, afterwards).ConfigureAwait(false);
+                if (kind == BackupKind.Log)
+                {
+                    await ReportTakenAsync(request, Taken(onServer: true)).ConfigureAwait(false);
+                }
 
                 if (direct.Verify)
                 {
-                    try
-                    {
-                        await ExecuteAsync(connection, SqlStatements.VerifyUrlWithChecksum, null, url, settings.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
-                    }
-                    catch (SqlException ex) when (SqlErrors.Contains(ex, SqlErrors.BackupHasNoChecksum))
-                    {
-                        await ExecuteAsync(connection, SqlStatements.VerifyUrlWithoutChecksum, null, url, settings.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
-                    }
+                    await VerifyUrlAsync(connection, url, settings.CommandTimeoutSeconds, afterwards).ConfigureAwait(false);
                 }
-
-                metadata = await ReadBackupSetAsync(connection, database, url, settings.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
-                metadata = await WithFilesAsync(connection, database, metadata, cancellationToken).ConfigureAwait(false);
             }
             finally
             {
@@ -420,13 +749,7 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
                     $"SQL Server took the {kind} backup of '{database}', but its log sequence numbers could not be read from msdb or the backup header.");
             }
 
-            return new BackupArtifact("")
-            {
-                Metadata = metadata,
-                CopyOnly = metadata.TryGetValue(SqlServerChainMetadata.CopyOnly, out var flag) ? flag == "true" : copyOnly,
-                Compressed = compressed,
-                StoredKey = direct.Key,
-            };
+            return Taken(onServer: false);
         }
     }
 
@@ -765,6 +1088,31 @@ public sealed partial class SqlServerBackupService : ISqlServerBackup
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The backup set of {Database} could not be read (SQL error {Number}); trying the next source of its log sequence numbers.")]
     private partial void LogBackupSetUnreadable(string database, int number);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The log backup of {Database} on {Server} could not be fetched from the staging share; its file stays at {SqlServerPath}.")]
+    private partial void LogLogLeftOnShare(Exception exception, string server, string database, string sqlServerPath);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The answer to the log backup of {Database} on {Server} was interrupted, but SQL Server finished it at {SqlServerPath}; the backup continues.")]
+    private partial void LogInterruptedTaken(Exception exception, string server, string database, string sqlServerPath);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "It is not known yet whether SQL Server finished the log backup of {Database} on {Server} at {SqlServerPath}; the next run checks it.")]
+    private partial void LogInterruptedUnknown(Exception exception, string server, string database, string sqlServerPath);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "SQL Server did not finish the interrupted log backup of {Database} on {Server} at {SqlServerPath}; a new one is taken.")]
+    private partial void LogInterruptedAbsent(string server, string database, string sqlServerPath);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "The unfinished log backup of {Database} on {Server} at {SqlServerPath} was collected.")]
+    private partial void LogInterruptedCollected(string server, string database, string sqlServerPath);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The state of the log backup of {Database} on {Server} could not be saved in the staging folder.")]
+    private partial void LogTakenNotRecorded(Exception exception, string server, string database);
+
+    private enum LogOutcome
+    {
+        Unknown,
+        Absent,
+        Taken,
+    }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Restoring {SqlServerPath} on {Server} as new database {Database}.")]
     private partial void LogRestoreStarting(string server, string database, string sqlServerPath);

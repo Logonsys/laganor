@@ -184,7 +184,7 @@
       <label for="k-file">{t('keys.escrowBox.file')}</label>
       <div class="stack">
         <input bind:this={fileInput} class="sr-only" type="file" tabindex="-1" accept=".json,application/json" aria-hidden="true" onchange={(event) => void chooseFile(event)} />
-        <div class="row"><div class="tb"><button bind:this={chooseButton} id="k-file" type="button" disabled={busy !== null} aria-describedby="k-file-state" onclick={() => fileInput?.click()}>{t('keys.escrowBox.choose')}</button></div><span class="hint inline" class:mono={fileName !== null} id="k-file-state">{fileName ?? t('keys.escrowBox.noneChosen')}</span></div>
+        <div class="row"><div class="tb"><button bind:this={chooseButton} id="k-file" type="button" disabled={busy !== null} aria-describedby="k-file-state" onclick={() => fileInput?.click()}>{t('keys.escrowBox.choose')}</button></div><span class={['hint inline', { mono: fileName !== null }]} id="k-file-state">{fileName ?? t('keys.escrowBox.noneChosen')}</span></div>
         {#if issueFor(issues, 'document') !== null}<span class="error-line">{issueFor(issues, 'document')}</span>{/if}
       </div>
       <label for="k-pass">{t('keys.escrowBox.passphrase')}</label>

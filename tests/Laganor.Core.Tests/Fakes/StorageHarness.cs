@@ -250,6 +250,7 @@ internal sealed class StorageHarness : IDisposable
             encryptor ?? Encryptor,
             Audit,
             new StaticOptionsMonitor<LaganorOptions>(Options),
+            Paths,
             Time,
             NullLogger<CatalogMaintenance>.Instance);
 

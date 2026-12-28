@@ -9,11 +9,12 @@ public static class DatabaseSelector
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(all);
 
-        var candidates = all;
+        var listed = all.ToList();
+        IEnumerable<DatabaseInfo> candidates = listed;
 
         if (selection.Mode == DatabaseSelectionMode.ExplicitList)
         {
-            var include = new HashSet<string>(selection.Include, StringComparer.OrdinalIgnoreCase);
+            var include = DatabaseNames.Resolve(selection.Include, listed.Select(d => d.Name));
             candidates = candidates.Where(d => d.Unit != BackupUnit.Database || include.Contains(d.Name));
         }
         else if (!selection.IncludeSystemDatabases)
@@ -23,10 +24,10 @@ public static class DatabaseSelector
 
         if (selection.Exclude.Count > 0)
         {
-            var exclude = new HashSet<string>(selection.Exclude, StringComparer.OrdinalIgnoreCase);
+            var exclude = DatabaseNames.Resolve(selection.Exclude, listed.Select(d => d.Name));
             candidates = candidates.Where(d => !exclude.Contains(d.Name));
         }
 
-        return [.. candidates.OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase)];
+        return [.. candidates.OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase).ThenBy(d => d.Name, StringComparer.Ordinal)];
     }
 }

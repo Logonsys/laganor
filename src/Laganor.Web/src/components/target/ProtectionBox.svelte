@@ -88,7 +88,7 @@
         </select>
         {#if daysIssue !== null}<p class="error">{daysIssue}</p>{/if}
       </div>
-      {@const mode = protection.modes.find((item) => item.value === form.lockMode)}
+      {const mode = $derived(protection.modes.find((item) => item.value === form.lockMode))}
       {#if mode?.hint}<p class="msg sep">{mode.hint}</p>{/if}
     {/if}
     <dl class="sep">

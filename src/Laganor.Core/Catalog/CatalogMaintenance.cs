@@ -1,5 +1,6 @@
 using System.Globalization;
 using Laganor.Core.Auditing;
+using Laganor.Core.Backup;
 using Laganor.Core.Configuration;
 using Laganor.Core.Crypto;
 using Laganor.Core.Storage;
@@ -51,6 +52,7 @@ public sealed partial class CatalogMaintenance : ICatalogMaintenance
     private readonly IBackupEncryptor _encryptor;
     private readonly IAuditRecorder _audit;
     private readonly IOptionsMonitor<LaganorOptions> _options;
+    private readonly AppPaths _paths;
     private readonly TimeProvider _time;
     private readonly ILogger<CatalogMaintenance> _logger;
 
@@ -61,6 +63,7 @@ public sealed partial class CatalogMaintenance : ICatalogMaintenance
         IBackupEncryptor encryptor,
         IAuditRecorder audit,
         IOptionsMonitor<LaganorOptions> options,
+        AppPaths paths,
         TimeProvider time,
         ILogger<CatalogMaintenance> logger)
     {
@@ -70,6 +73,7 @@ public sealed partial class CatalogMaintenance : ICatalogMaintenance
         _encryptor = encryptor;
         _audit = audit;
         _options = options;
+        _paths = paths;
         _time = time;
         _logger = logger;
     }
@@ -189,7 +193,9 @@ public sealed partial class CatalogMaintenance : ICatalogMaintenance
                 .Where(o => ArtifactKeys.IsManifestKey(o.Key, out _))
                 .Select(o => StorageKey.ParentOf(o.Key))
                 .ToHashSet(StringComparer.Ordinal);
+            var awaited = AwaitedKeys(target.Id);
             var orphans = listed
+                .Where(o => !awaited.Contains(o.Key))
                 .Where(o => !ArtifactKeys.IsManifestKey(o.Key, out _))
                 .Where(o => !foldersWithManifest.Contains(StorageKey.ParentOf(o.Key)))
                 .Where(o => o.LastModifiedUtc is { } modified && modified < cutoff)
@@ -229,6 +235,18 @@ public sealed partial class CatalogMaintenance : ICatalogMaintenance
                 .ConfigureAwait(false);
             return new CatalogSweepReport(target.Id, missing, orphans, deleted);
         }
+    }
+
+    private HashSet<string> AwaitedKeys(string targetId)
+    {
+        var options = _options.CurrentValue;
+        return options.Servers
+            .Select(server => options.StagingFor(server, _paths))
+            .Distinct(StringComparer.Ordinal)
+            .SelectMany(PendingLogs.Read)
+            .Where(log => log.StoredKey is not null && string.Equals(log.TargetId, targetId, StringComparison.Ordinal))
+            .Select(log => log.StoredKey!)
+            .ToHashSet(StringComparer.Ordinal);
     }
 
     private async Task<StorageTarget> RequireTargetAsync(string targetId, CancellationToken cancellationToken)

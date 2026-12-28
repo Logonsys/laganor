@@ -21,7 +21,7 @@ The keywords MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 - `AES-256-GCM` is GCM as defined in NIST SP 800-38D with a 32-byte key, a
   12-byte (96-bit) nonce and a 16-byte (128-bit) tag.
 - Encrypted backup files carry the extension `.enc` appended to the name of the
-  plaintext artifact (for example `Sales_20261201_010000Z.bak.enc`).
+  plaintext artifact (for example `Sales_20261201_010000Z-0a1b2c3d.bak.enc`).
 
 ## 2. Master keys and key ids
 

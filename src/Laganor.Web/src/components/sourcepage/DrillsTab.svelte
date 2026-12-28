@@ -182,6 +182,7 @@
           <strong class={outcomeTone(latest.outcome)}>{runTitle(latest)}</strong>
           {#if latest.outcome === 'running'}{t('drill.latest.runningText')}{:else}{i18n.plural('drill.latest.text', latest.databases, { passed: latest.passed })}{/if}
           {#if latest.error}<span class="tx-bad">{latest.error.message}</span>{/if}
+          {#if latest.error?.fix != null}<span class="sub block">{latest.error.fix}</span>{/if}
         </p>
         {#if latestReport !== null && latestReport.items.length > 0}
           <table class="fit">
@@ -202,7 +203,7 @@
                   <td class={outcomeTone(item.outcome)}>{t(`drill.item.${item.outcome}`)}</td>
                   <td class="num">{age(item.pointAgeSeconds)}</td>
                   <td class="n mono">{duration(item.totalMs)}</td>
-                  <td>{item.checkOutcome == null ? t('drill.check.notRun') : t(`drill.check.${item.checkOutcome}`)}</td>
+                  <td>{item.checkOutcome == null || item.checkOutcome === 'not-run' ? t('drill.check.notRun') : t(`drill.check.${item.checkOutcome}`)}</td>
                 </tr>
               {/each}
             </tbody>
@@ -310,7 +311,7 @@
 
           <span>{t('drill.field.next')}</span>
           <div class="stack">
-            <span class="value" class:mono={plan.nextRunUtc != null}>{plan.nextRunUtc == null ? t('drill.field.nextNone') : formatUtc(plan.nextRunUtc)}</span>
+            <span class={['value', { mono: plan.nextRunUtc != null }]}>{plan.nextRunUtc == null ? t('drill.field.nextNone') : formatUtc(plan.nextRunUtc)}</span>
             {#if drill.dirty}<span class="hint">{t('drill.field.nextUnsaved')}</span>{/if}
           </div>
         </div>

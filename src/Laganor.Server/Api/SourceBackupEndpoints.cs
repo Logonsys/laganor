@@ -155,7 +155,7 @@ public static class SourceBackupEndpoints
         var artifacts = committed.GroupBy(e => e.Artifact.ArtifactId, StringComparer.Ordinal).Select(g => g.First().Artifact).ToList();
         var since = now.AddDays(-RecentDays);
         var units = artifacts
-            .GroupBy(a => ArtifactNames.UnitKey(a), StringComparer.OrdinalIgnoreCase)
+            .GroupBy(a => ArtifactNames.UnitKey(a), StringComparer.Ordinal)
             .Select(g =>
             {
                 var latest = g.OrderByDescending(a => a.StartedUtc).ThenByDescending(a => a.ArtifactId, StringComparer.Ordinal).First();
@@ -450,7 +450,7 @@ public static class SourceBackupEndpoints
     }
 
     private static Task<RetentionStandings> RetentionContextAsync(string sourceId, SourceBackupServices services, CancellationToken cancellationToken)
-        => RetentionStandings.CreateAsync(sourceId, services.Catalog, services.Targets, services.Options.CurrentValue, services.Time.GetUtcNow(), cancellationToken);
+        => RetentionStandings.CreateAsync(sourceId, services.Catalog, services.Targets, services.Engines, services.Options.CurrentValue, services.Time.GetUtcNow(), cancellationToken);
 }
 
 public sealed class SourceBackupServices

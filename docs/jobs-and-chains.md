@@ -28,7 +28,7 @@ source; the pair `(source id, job id)` identifies it.
 | `rules.runMissedStart` | a start missed while the service was stopped or busy runs once when the scheduler sees it (see 1.3) |
 | `rules.copyOnly` | full jobs only: `true` takes a copy-only full that does not reset the engine's differential base, `false` a normal full, `null` uses the engine's default (for SQL Server the source setting `CopyOnly`); refused for other kinds (`job.copy-only-full-only`) and for engines without copy-only backups (`job.copy-only-unsupported`) |
 | `retry.attempts`, `retry.delayMinutes` | a failed database is tried again up to `attempts` times (0 to 10), waiting `delayMinutes` (at most 6 hours) between attempts; each result records its attempts |
-| `stopAfterMinutes` | the run is cancelled when it has run this long; the run ends `cancelled` with `stopReason` `core.stop-after-reached`; the database in progress is cleaned up like any cancelled backup (its staging file and partial upload are removed, the catalog keeps the copy as `failed` with `core.cancelled`) and is not listed as stored, databases finished before the limit keep their results |
+| `stopAfterMinutes` | the run is cancelled when it has run this long; the run ends `cancelled` with `stopReason` `core.stop-after-reached`; the database in progress is cleaned up like any cancelled backup (its staging file and partial upload are removed, the catalog keeps the copy as `failed` with `core.cancelled`; a log backup that was already taken stays in the staging folder and is uploaded by the next run, see [storage.md](storage.md#23-log-backups-that-no-target-stored)) and is not listed as stored, databases finished before the limit keep their results |
 | `alertAfterMinutes` | when the job has not had a successful run (or, if it never had one, since it was created) for this long, the job and the overview carry the warning `job.no-recent-success` |
 | `targets` | storage targets of this job: each with `targetId`, `enabled` and an optional `retention` that replaces the target's retention for backups of this job (see 3). Empty: the source's targets |
 
@@ -217,7 +217,8 @@ in the engine's resources; the API returns that reason
   `sqlserver.backupStartUtc` and `sqlserver.backupFinishUtc`, read from `msdb.dbo.backupset` for the file just written or,
   when that is not readable, from `RESTORE HEADERONLY`. A differential or log
   backup without that metadata fails with `sqlserver.chain-metadata-unavailable`
-  rather than being stored unusable.
+  rather than being stored unusable; the file of a log backup is kept and its
+  metadata is read again by the next run.
 - `CheckAsync` is asked before every differential and log backup with the
   candidates from the catalog (the newest full, differential and log artifacts
   of the database, each with whether it is committed on at least one target).
@@ -251,7 +252,7 @@ and what depends on it), whether it is intact, and why not:
 | Code | Meaning |
 |---|---|
 | `core.chain-no-base` | there is no full backup of the database to build on |
-| `core.chain-base-failed` | the backup the chain depends on was not stored on any target |
+| `core.chain-base-failed` | a backup the chain depends on was not stored on any target and its file no longer waits in the staging folder |
 | `core.chain-base-missing` | the base was stored but is no longer on any target (deleted, missing) |
 | `core.chain-base-missing-on-target` | the chain is complete elsewhere but not on this target |
 | `core.chain-log-gap` | two logs do not connect (a log is missing in between) |
@@ -266,6 +267,12 @@ backup instead (never copy-only, so it becomes the new base), records the
 reason in `chain.code` and the kind `full`. Otherwise the database fails with
 `core.chain-broken` and the reason in `chain.code`. Breaks the orchestrator
 saw are also reported by `GET /sources/{id}/chains` for 35 days.
+
+A log backup that no target accepted does not break the chain while its file
+waits in the staging folder: the next run uploads it before it takes the next
+log backup ([storage.md](storage.md#23-log-backups-that-no-target-stored)).
+The same goes for a log that the server handed out and that Laganor could not
+fetch, verify or finish: the next run finishes it first.
 
 ### 2.4 Restore plans
 
@@ -323,7 +330,8 @@ The restore pane (`/sources/{id}/restore`, endpoints in
 | `download` | per storage target the stored (encrypted) bytes and files |
 | `staging` | plaintext bytes of all steps, plus the work space the engine reports for unpacking them (`IEngineRestore.WorkBytes`, for example the data directory of a whole-server PostgreSQL backup), against the free space of the staging volume of the target source: more than the free space is a failure, more than 75 % a warning, unreadable free space a warning |
 | `key` | every key id of the steps against the keyring; a missing key is a failure (import it from its escrow file) |
-| `permissions` | the engine's facts about the sign-in on the target server; an unreachable server or a missing permission is a failure |
+| `permissions` | the engine's facts about the sign-in on the target server; an unreachable server or a missing permission is a failure; for a drill also a sign-in that could not remove the copy (`core.restore-removal-not-permitted`) |
+| `consistency-check` | only when the check is chosen and the sign-in is known not to be allowed to run it on the copy: a note for a restore, which finishes without the check, and a failure for a drill (`core.restore-check-not-permitted`) |
 | `target-disk` | only where the engine reports free disk space: the database size against the free space of the folder its data files go to (more is a failure, more than 80 % a warning); otherwise the engine's reason; when replacing, the free space only |
 | `sessions` | when replacing: other connections to the database are closed (warning) |
 | `log-chain` | when replacing the backed-up database itself on its own source and the engine has chains: its chain starts over (warning) |
@@ -336,9 +344,11 @@ The restore pane (`/sources/{id}/restore`, endpoints in
   tried), then the engine restores the steps in order, runs its consistency
   check when chosen, and for a drill removes the copy. The staging folder of the
   run is removed on success, failure and cancellation. The outcome is
-  `succeeded`, `completed-with-errors` (check found errors, or the drill copy
-  could not be removed), `failed` (with the phase and step) or `cancelled`; a
-  drill whose check finds errors is `failed`.
+  `succeeded`, `completed-with-errors` (check found errors or did not run, or the drill
+  copy could not be removed), `failed` (with the phase and step) or `cancelled`; a
+  drill whose check finds errors is `failed`. A check that cannot run never
+  undoes a finished restore: the database stays, and the run says
+  `core.restore-check-not-permitted` or `core.restore-check-not-run`.
 - **The state left behind** is named by a condition: `created`,
   `created-restoring`, `replaced`, `replaced-restoring`, `drill-removed`,
   `drill-left`, `unchanged` (nothing changed before the failure),
@@ -359,7 +369,7 @@ The restore pane (`/sources/{id}/restore`, endpoints in
 | Consistency check | `DBCC CHECKDB` | `postgresql.consistency-check-not-built-in` | `CHECK TABLE` on every table |
 | File placement | server default folders, original folders (from `sqlserver.files`, recorded at backup; when replacing, the existing files by logical name), chosen folders (checked with `sys.dm_os_file_exists`) | `postgresql.no-file-placement` | `mysql.no-file-placement` |
 | Target disk space | free space of the volume of the data folder (`sys.dm_os_volume_stats`) | `postgresql.disk-space-not-reported` | `mysql.disk-space-not-reported` |
-| Permissions | new: `CREATE ANY DATABASE`; replace: `sysadmin`, `dbcreator` or the owner | `CREATEDB` or superuser; replace: superuser or owner with `CREATEDB` | global `CREATE`; replace: and `DROP` on the schema |
+| Permissions | new: `CREATE ANY DATABASE`; replace: `sysadmin`, `dbcreator` or the owner; consistency check: `sysadmin` or `db_owner` in the backed-up database; removing a drill copy: `dbcreator` too | `CREATEDB` or superuser; replace: superuser or owner with `CREATEDB` | global `CREATE`; replace: and `DROP` on the schema |
 
 - **History.** Every restore is stored in `restore_runs` (source, database,
   target, point, options, steps, outcome, condition, check result, phase
@@ -449,7 +459,9 @@ Retention ([storage.md](storage.md#4-retention)) runs per target. With jobs:
   and a nightly job with 7 daily points do not thin each other out.
 - A chain is one unit: a differential or log is kept as long as the full it
   depends on is kept, and a full is kept as long as anything kept depends on
-  it. Logs and differentials are deleted before the full they depend on.
+  it, also when the rule of its own job would have deleted it: logs kept for
+  14 days keep a weekly full whose own rule is 3 days. Logs and differentials
+  are deleted before the full they depend on.
 - A copy with a lock (`retainUntilUtc` in the future) is never deleted, and
   everything it depends on is kept with it.
 - The newest successful backup of every database is never deleted, together
@@ -493,7 +505,9 @@ Monday 00:00 local time.
   which gives the number of kept points. For a differential or log job the
   count is the number of kept fulls of the full job that writes to the same
   target times the number of the job's starts per full start, because the
-  chain rule keeps them as long as their full. The size of one run is the
+  chain rule keeps them as long as their full. A full that is kept only because
+  a differential or log job on the same target still needs it is counted as
+  well. The size of one run is the
   average stored size of the job's last 30 artifacts per database, or for
   databases without history the estimate in 4.4. `projectionIsEstimate` is
   true whenever any part comes from the estimate, and `projectionBasis` says

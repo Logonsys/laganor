@@ -119,11 +119,11 @@
   <div class="tb pad sep">
     <button type="button" disabled={source.busy !== null || source.form.engine === ''} onclick={() => void runChecks()}>{source.busy === 'checks' ? t('source.checksRunning') : run === null ? t('addSource.checks.run') : t('addSource.checks.runAgain')}</button>
     {#if editing}
-      <button type="button" class:pri={canSaveChanges} disabled={source.busy !== null || !canSaveChanges} aria-describedby="s-enable-hint" onclick={() => void save(false)}>{saving !== null ? t('busy.saving') : t('editSource.save')}</button>
+      <button type="button" class={{ pri: canSaveChanges }} disabled={source.busy !== null || !canSaveChanges} aria-describedby="s-enable-hint" onclick={() => void save(false)}>{saving !== null ? t('busy.saving') : t('editSource.save')}</button>
       <span class="hint inline" id="s-enable-hint">{sourceEnabled ? t('editSource.saveHintEnabled') : t('editSource.saveHintDisabled')}</span>
     {:else}
       <button type="button" disabled={source.busy !== null || source.form.engine === ''} onclick={() => void save(false)}>{saving === false ? t('busy.saving') : t('addSource.checks.saveDisabled')}</button>
-      <button type="button" class:pri={source.draft?.canEnable === true} disabled={source.busy !== null || source.draft?.canEnable !== true} aria-describedby="s-enable-hint" onclick={() => void save(true)}>{saving === true ? t('busy.saving') : t('addSource.checks.saveEnabled')}</button>
+      <button type="button" class={{ pri: source.draft?.canEnable === true }} disabled={source.busy !== null || source.draft?.canEnable !== true} aria-describedby="s-enable-hint" onclick={() => void save(true)}>{saving === true ? t('busy.saving') : t('addSource.checks.saveEnabled')}</button>
       <span class="hint inline" id="s-enable-hint">{t('addSource.checks.enableHint')}</span>
     {/if}
   </div>

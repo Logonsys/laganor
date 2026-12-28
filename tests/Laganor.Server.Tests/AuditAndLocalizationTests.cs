@@ -119,6 +119,21 @@ public sealed class AuditAndLocalizationTests
         }
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("tr")]
+    public void AFixIsShownWithoutArgumentsAndHoldsNoPlaceholder(string culture)
+    {
+        var manager = new System.Resources.ResourceManager("Laganor.Server.Resources.ApiText", typeof(ApiText).Assembly);
+        var fixes = manager.GetResourceSet(CultureInfo.GetCultureInfo(culture), createIfNotExists: true, tryParents: false)!
+            .Cast<System.Collections.DictionaryEntry>()
+            .Where(e => ((string)e.Key).EndsWith(DiagnosticText.FixSuffix, StringComparison.Ordinal))
+            .ToList();
+
+        Assert.NotEmpty(fixes);
+        Assert.DoesNotContain(fixes, e => ((string)e.Value!).Contains('{', StringComparison.Ordinal));
+    }
+
     [Fact]
     public void TheEnglishAndTurkishApiTextsHaveTheSameKeys()
     {

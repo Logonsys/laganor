@@ -240,7 +240,7 @@
 <div class="content boxes">
   <Box title={t('target.general')} status={target.status} error={target.error}>
     {#if target.data !== null}
-      {@const item = target.data}
+      {const item = $derived(target.data)}
       <dl>
         <dt>{t('field.identifier')}</dt>
         <dd class="mono">{item.id}</dd>
@@ -249,8 +249,8 @@
         <dt>{t('field.state')}</dt>
         <dd>{item.enabled ? t('state.enabled') : t('tone.disabled')}</dd>
         {#each Object.entries(item.settings ?? {}) as [name, setting] (name)}
-          <dt class:mono={kindFields.every((field) => field.name !== name)}>{settingLabel(name)}</dt>
-          <dd class:mono={settingIsCode(name, setting)}>{settingText(name, setting)}</dd>
+          <dt class={{ mono: kindFields.every((field) => field.name !== name) }}>{settingLabel(name)}</dt>
+          <dd class={{ mono: settingIsCode(name, setting) }}>{settingText(name, setting)}</dd>
         {/each}
         <dt>{t('target.retention')}</dt>
         <dd>
@@ -314,9 +314,9 @@
         <dt>{t('copies.committed')}</dt>
         <dd class="mono">{i18n.number(copies.committedCopies)}</dd>
         <dt>{t('copies.failed')}</dt>
-        <dd class="mono" class:tx-warn={copies.failedCopies > 0}>{i18n.number(copies.failedCopies)}</dd>
+        <dd class={['mono', { 'tx-warn': copies.failedCopies > 0 }]}>{i18n.number(copies.failedCopies)}</dd>
         <dt>{t('copies.missing')}</dt>
-        <dd class="mono" class:tx-bad={copies.missingCopies > 0}>{i18n.number(copies.missingCopies)}</dd>
+        <dd class={['mono', { 'tx-bad': copies.missingCopies > 0 }]}>{i18n.number(copies.missingCopies)}</dd>
         <dt>{t('target.used')}</dt>
         <dd>{formatBytes(copies.storedBytes, i18n.language)}</dd>
       </dl>
@@ -330,7 +330,7 @@
     {:else if artifacts.data.total === 0}
       <p class="msg">{t('target.noBackups')}</p>
     {:else}
-      {@const list = artifacts.data}
+      {const list = $derived(artifacts.data)}
       <table>
         <thead>
           <tr>
@@ -346,7 +346,7 @@
         </thead>
         <tbody>
           {#each list.items as artifact (artifact.id)}
-            {@const copy = artifact.copies.find((entry) => entry.targetId === id)}
+            {const copy = $derived(artifact.copies.find((entry) => entry.targetId === id))}
             <tr>
               <td class="mono">{formatUtc(artifact.startedUtc)}</td>
               <td><a href={hrefFor({ name: 'source', id: artifact.sourceId, tab: 'backups' })}>{sourceNames.get(artifact.sourceId) ?? artifact.sourceId}</a></td>

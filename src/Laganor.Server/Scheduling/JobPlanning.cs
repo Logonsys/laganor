@@ -74,7 +74,7 @@ public sealed partial class SourceUnitCache
     {
         var entries = await _catalog.ListAsync(new CatalogQuery { SourceId = profile.Id, UnitKind = ArtifactNames.DatabaseUnit }, cancellationToken).ConfigureAwait(false);
         var units = entries
-            .GroupBy(e => e.Artifact.Unit, StringComparer.OrdinalIgnoreCase)
+            .GroupBy(e => e.Artifact.Unit, StringComparer.Ordinal)
             .Select(g =>
             {
                 var latestFull = g.Where(e => e.Artifact.BackupKind == ArtifactNames.FullBackup).OrderByDescending(e => e.Artifact.StartedUtc).FirstOrDefault()

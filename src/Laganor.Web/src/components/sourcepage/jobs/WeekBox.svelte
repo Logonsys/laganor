@@ -19,7 +19,7 @@
   const sentences = $derived(week === null ? [] : weekSentences(week, windowForm !== null, jobs.zone, kit));
 </script>
 
-<section class="box wide" class:recalc={jobs.planning} aria-label={t('jobs.week.title')} aria-busy={jobs.planning}>
+<section class={['box wide', { recalc: jobs.planning }]} aria-label={t('jobs.week.title')} aria-busy={jobs.planning}>
   <h2>{t('jobs.week.title')}<span>{jobs.planning ? t('jobs.recalculating') : t('jobs.week.aside')}</span></h2>
   {#if week === null}
     {#if jobs.planError !== null}
@@ -31,8 +31,8 @@
     <div class="chart calc">
       <div class="plot week">
         {#each week.lanes as lane, index (index)}
-          {@const draft = jobs.drafts[index]}
-          {@const runs = draft === undefined ? '' : scheduleText(formSchedule(draft.form), kit)}
+          {const draft = $derived(jobs.drafts[index])}
+          {const runs = $derived(draft === undefined ? '' : scheduleText(formSchedule(draft.form), kit))}
           <div class="lane k-{lane.kind}">
             <span title={lane.jobName}>{lane.jobName}</span>
             <i role="img" aria-label="{lane.jobName}: {laneDescription(lane, runs, kit)}">
@@ -66,7 +66,7 @@
       </div>
     </div>
     <div class="msg sep calc sentences">
-      {#each sentences as sentence, index (index)}<span class:tx-warn={sentence.tone === 'warn'} class:strong={sentence.tone === 'warn'}><MonoText template={sentence.template} values={sentence.values} /></span>{' '}{/each}
+      {#each sentences as sentence, index (index)}<span class={{ 'tx-warn': sentence.tone === 'warn', strong: sentence.tone === 'warn' }}><MonoText template={sentence.template} values={sentence.values} /></span>{' '}{/each}
     </div>
   {/if}
 </section>

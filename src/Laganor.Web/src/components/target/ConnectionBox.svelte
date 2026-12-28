@@ -118,7 +118,7 @@
               <strong class="value" tabindex="-1" bind:this={resultLine}>{account === '' ? t('addTarget.connection.accountConnected') : t('addTarget.connection.accountConnectedAs', { account })}</strong>
             {/if}
             <div class="tb">
-              <button type="button" class:pri={!connected} disabled={target.busy !== null || target.redirecting || missing.length > 0} aria-describedby="t-account-state" onclick={connect}>
+              <button type="button" class={{ pri: !connected }} disabled={target.busy !== null || target.redirecting || missing.length > 0} aria-describedby="t-account-state" onclick={connect}>
                 {connected ? t('addTarget.connection.accountAgain') : t('addTarget.connection.accountConnect', { kind: kind.description.displayName })}
               </button>
             </div>
@@ -152,7 +152,7 @@
           <dt>{t('addTarget.connection.hostKeyFingerprint')}</dt>
           <dd class="mono">{hostKey.fingerprint}</dd>
         </dl>
-        <span class:warn={pinned !== '' && !hostKey.pinned} class:hint={pinned === '' || hostKey.pinned}>{pinned !== '' && !hostKey.pinned ? t('addTarget.connection.hostKeyChangedText') : t('addTarget.connection.hostKeyCompare')}</span>
+        <span class={{ warn: pinned !== '' && !hostKey.pinned, hint: pinned === '' || hostKey.pinned }}>{pinned !== '' && !hostKey.pinned ? t('addTarget.connection.hostKeyChangedText') : t('addTarget.connection.hostKeyCompare')}</span>
         {#if !hostKey.pinned}
           <div class="tb">
             <button type="button" disabled={target.busy !== null} onclick={() => void target.trustHostKey()}>{pinned !== '' ? t('addTarget.connection.hostKeyReplace') : t('addTarget.connection.hostKeyTrust')}</button>

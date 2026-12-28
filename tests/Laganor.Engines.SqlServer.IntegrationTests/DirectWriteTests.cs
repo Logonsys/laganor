@@ -22,6 +22,7 @@ using Laganor.Core.Crypto;
 using Laganor.Core.Notifications;
 using Laganor.Core.Restore;
 using Laganor.Core.Secrets;
+using Laganor.Core.Staging;
 using Laganor.Core.Storage;
 using Laganor.Persistence;
 using Laganor.Persistence.Initialization;
@@ -257,6 +258,54 @@ public sealed class DirectWriteTests : IAsyncLifetime
             SqlConnection.ClearAllPools();
             await ExecuteAsync($"IF DB_ID(N'{restoredName}') IS NOT NULL BEGIN ALTER DATABASE [{restoredName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{restoredName}]; END;");
         }
+    }
+
+    [Fact]
+    public async Task ALogWrittenStraightToS3IsFinishedByTheNextRunWhenTheServiceDiedBeforeItsManifest()
+    {
+        const string Waiting = "LaganorDirectWaiting";
+        var server = Profile();
+        server.Id = "direct-died";
+        server.Databases = new DatabaseSelectionOptions { Mode = DatabaseSelectionMode.ExplicitList, Include = [Waiting] };
+        server.StorageTargets = [TargetId];
+        server.DirectWrite = new DirectWriteSettings { TargetId = TargetId, AcknowledgedBy = "admin", AcknowledgedUtc = DateTimeOffset.UtcNow };
+        var full = new BackupJob { Id = "full", Name = "Full", Kind = BackupKind.Full, Rules = new JobRules { CopyOnly = false } };
+        var log = new BackupJob { Id = "log", Name = "Log", Kind = BackupKind.Log };
+        server.Jobs = [full, log];
+        await ExecuteAsync($"CREATE DATABASE [{Waiting}]; ALTER DATABASE [{Waiting}] SET RECOVERY FULL;");
+        var orchestrator = Services.GetRequiredService<IBackupOrchestrator>();
+        var first = Assert.Single((await orchestrator.RunAsync(new BackupRunRequest { Server = server, Job = full }, cancellationToken: Token)).Results);
+        Assert.Equal(BackupStatus.Success, first.Status);
+
+        var started = DateTimeOffset.UtcNow;
+        var artifactId = ArtifactKeys.NewArtifactId(started);
+        var fileName = BackupFileName.Create(Waiting, started, SqlServerEngine.LogBackupExtension, artifactId);
+        var key = ArtifactKeys.DataKey(ArtifactKeys.Folder(server.EffectiveStoragePrefix, Waiting, artifactId), fileName, encrypted: false);
+        var target = (await Services.GetRequiredService<IStorageTargetStore>().GetAsync(TargetId, Token))!;
+        var staging = new StagingPathMap(server.StagingDirectory!, server.ServerStagingDirectory);
+        await Services.GetRequiredService<IDatabaseEngineRegistry>().Resolve(server).Backup.BackupAsync(
+            new BackupRequest
+            {
+                Server = server,
+                Database = Waiting,
+                Method = new BackupMethod(BackupKind.Log, BackupUnit.Database, SqlServerEngine.LogBackupExtension),
+                Staging = staging,
+                FileName = fileName,
+                Direct = new DirectWriteTarget(Services.GetRequiredService<IStorageProviderRegistry>().DescribeForServerWrite(target)!, key),
+            },
+            cancellationToken: Token);
+        await PendingLogs.SaveAsync(
+            staging.AgentDirectory,
+            new PendingLog { ArtifactId = artifactId, SourceId = server.Id, EngineId = server.Engine, Unit = Waiting, FileName = fileName, JobId = log.Id, ParentArtifactId = first.ArtifactId, StartedUtc = started, TargetId = TargetId, StoredKey = key });
+
+        var next = Assert.Single((await orchestrator.RunAsync(new BackupRunRequest { Server = server, Job = log }, cancellationToken: Token)).Results);
+
+        Assert.Equal((BackupStatus.Success, ArtifactNames.LogBackup, (string?)null), (next.Status, next.BackupKind, next.ChainCode));
+        var entries = await Services.GetRequiredService<IBackupCatalog>().ListAsync(new CatalogQuery { SourceId = server.Id, Unit = Waiting, States = [CopyState.Committed] }, Token);
+        var plan = ChainPlanner.Plan(ChainEntry.Group(entries), Services.GetRequiredService<IDatabaseEngineRegistry>().Resolve(server).Chain)!;
+        Assert.Equal([first.ArtifactId, artifactId, next.ArtifactId], plan.Steps.Select(s => s.Artifact.ArtifactId));
+        Assert.Empty(PendingLogs.Read(staging.AgentDirectory));
+        Assert.Equal(0, (int)(await ScalarAsync("SELECT COUNT(*) FROM sys.credentials WHERE name LIKE N's3:%';"))!);
     }
 
     [Fact]

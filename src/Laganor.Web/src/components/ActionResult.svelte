@@ -27,7 +27,7 @@
 </script>
 
 {#if outcome !== null}
-  <div class="action-result" class:failed={outcome.state === 'failed'} class:running={outcome.state === 'running'} role={outcome.state === 'failed' ? 'alert' : 'status'} tabindex="-1" bind:this={element}>
+  <div class={['action-result', { failed: outcome.state === 'failed', running: outcome.state === 'running' }]} role={outcome.state === 'failed' ? 'alert' : 'status'} tabindex="-1" bind:this={element}>
     <p>
       <strong>{outcome.title}</strong>{#if outcome.text}{' '}<span>{outcome.text}</span>{/if}{#if outcome.code}<span class="code mono">{outcome.code}</span>{/if}
       {#if outcome.time}<span class="mono time">{formatUtcTime(outcome.time)}</span>{/if}

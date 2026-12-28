@@ -112,6 +112,6 @@
       {#if !done}<div class="tb"><button type="button" onclick={() => void check()} disabled={wizard.token.trim() === '' || wizard.tokenState === 'checking'}>{t('wizard.token.check')}</button></div>{/if}
     </div>
     <span>{t('wizard.token.result')}</span>
-    <span id="w-tok-result" class="value" class:bad={wizard.tokenState === 'rejected' && !done} role="status">{resultText}</span>
+    <span id="w-tok-result" class={['value', { bad: wizard.tokenState === 'rejected' && !done }]} role="status">{resultText}</span>
   </div>
 </section>
